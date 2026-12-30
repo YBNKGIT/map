@@ -194,6 +194,8 @@ After visually inspecting a real laptop screenshot (`1366×680`) and Playwright 
 
 6. **Fit-to-single-screen laptop sizing (`1366×680`)** — Tuned outer padding (`12px`), `.map-stage` (`clamp(310px, calc(100vh - 312px), 520px)`), and bottom card heights (`202px` min) so the entire Map Dashboard fits cleanly on one laptop screen with zero scrollbar while remaining naturally scrollable on smaller screens and secondary tabs.
 
+7. **Responsive flex-viewport fitting for all desktop/laptop heights** — Replaced fixed height calculation with desktop flex layout (`#map-view.active { height: calc(100vh - 26px); overflow: hidden; }`, `.map-stage { flex: 1 1 0; min-height: 240px; }`, compact rules for `max-height: 650px`) and auto-adjusted map framing on short viewports (`map.getSize().y < 360`). Verified `exactFit: true` (zero scrollbars) at **`1093×540`**, **`1280×580`**, **`1366×680`**, and **`1440×900`**, plus clean callout placement visually in `verified_1280x580_clean.png`.
+
 ### Remaining External Item (Non-Code)
 - Live **Gemini API** calls return `HTTP 403 PERMISSION_DENIED` on the user's current local key because the Google project requires billing to be enabled (or an OpenAI key added in `config.local.js`). Offline fallback works cleanly for both Chatbot and `AI Vision`.
 
