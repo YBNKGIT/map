@@ -184,6 +184,14 @@ It lets planners, judges, and citizens:
 5. **Missing `/favicon.ico` (`404` console error)** → Added inline SVG data-URI favicon.
 6. **Misleading `AI Vision` fallback message when a key is already configured** → Updated message to guide quota/billing check when key is set.
 
+### Round 2 Visual Inspection & Scrolling Fix (2026-12-30)
+After visually inspecting a real laptop screenshot (`1366×680`) and Playwright full-page screenshots (`verified_laptop.png` → `verified_laptop_v2.png` → `verified_final.png`), caught and fixed **5 additional real UX bugs**:
+1. **Page could not scroll down on laptop screens (`1366×680`)** — `html, body { height: 100%; }` + `.app-shell/.workspace { overflow: hidden; }` locked vertical scroll and cut off the bottom cards. Fixed with natural scrolling (`html, body { min-height: 100%; overflow-y: auto; }`, `overflow: visible` on `.app-shell/.workspace`, sticky `.sidebar`, `height: clamp(390px, 56vh, 520px)` on `.map-stage`). Verified `afterScrollY=59`, `locFullyVisibleAfterScroll=true`, `gaugeFullyVisibleAfterScroll=true`.
+2. **Mouse wheel zoomed map out to all of South India (`zoom ≈ 7`)** — Because scrolling down didn't scroll the page, Leaflet captured the wheel and zoomed out across Bengaluru/Goa/Sri Lanka. Fixed with `minZoom: 12`, `maxBounds: [[12.96, 80.14], [13.18, 80.36]]`, and `scrollWheelZoom: false` (wheel now smoothly scrolls the page; `+` / `−` / double-click zoom the map). Verified `map.setZoom(3)` stays clamped inside Chennai.
+3. **`Swipe` button slightly clipped on `1366px` topbar** — Tightened filter pill padding, shortened `Priority Tier: All (35)` → `Tier: All (35)`, and narrowed search shell. Verified all pills fit on one row unclipped.
+4. **Initial zoom (`13`) clustered dots too tightly on the right** — Changed to `zoomSnap: 0.25` and `setView([13.0715, 80.2680], 13.75)` so Central Chennai fills the map frame cleanly.
+5. **Initial selected patch (`INF-05`) pushed dark callout against north topbar** — Changed default `selectedId` to **`INF-02` (Chintadripet Bend, #2 Critical `72.0`, `38.64 ha`)** so the dark 3-segment callout floats cleanly in the center of the map; removed `margin-left: auto` from `.report-btn` so all 5 Location card chips stay on one clean row.
+
 ### Remaining External Item (Non-Code)
 - Live **Gemini API** calls return `HTTP 403 PERMISSION_DENIED` on the user's current local key because the Google project requires billing to be enabled (or an OpenAI key added in `config.local.js`). Offline fallback works cleanly for both Chatbot and `AI Vision`.
 

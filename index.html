@@ -42,15 +42,21 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; }
+    html {
+      min-height: 100%;
+      background: linear-gradient(135deg, var(--outer-bg-1) 0%, var(--outer-bg-2) 55%, #b1cbcf 100%) fixed;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
     body {
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(135deg, var(--outer-bg-1) 0%, var(--outer-bg-2) 55%, #b1cbcf 100%);
+      background: transparent;
       color: var(--ink);
       min-height: 100vh;
+      width: 100%;
       padding: 18px;
       display: flex;
-      align-items: stretch;
+      align-items: flex-start;
       justify-content: center;
       -webkit-font-smoothing: antialiased;
     }
@@ -65,14 +71,19 @@
       box-shadow: var(--shadow-shell);
       border: 1px solid rgba(255, 255, 255, 0.72);
       display: grid;
-      grid-template-columns: 68px 1fr;
-      overflow: hidden;
+      grid-template-columns: 68px minmax(0, 1fr);
+      overflow: visible;
     }
 
     /* Left Slim Sidebar */
     .sidebar {
       background: var(--sidebar-bg);
       border-right: 1px solid var(--border);
+      border-radius: var(--radius-shell) 0 0 var(--radius-shell);
+      position: sticky;
+      top: 18px;
+      align-self: flex-start;
+      height: calc(100vh - 36px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -157,36 +168,33 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
-      min-height: 0;
-      overflow: hidden;
+      overflow: visible;
     }
     .view-panel {
       display: none;
-      flex: 1;
+      flex: 1 0 auto;
       min-width: 0;
-      min-height: 0;
       padding: 14px;
       gap: 14px;
       flex-direction: column;
     }
     .view-panel.active { display: flex; }
     .view-scroll {
-      overflow-y: auto;
-      padding: 20px 22px 26px;
+      padding: 20px 22px 28px;
     }
 
     /* ======= VIEW 1: MAP DASHBOARD ======= */
     .map-stage {
       position: relative;
-      flex: 1 1 60%;
-      min-height: 410px;
+      height: clamp(390px, 56vh, 520px);
+      min-height: 360px;
       border-radius: 20px;
       overflow: hidden;
       background: #eaeceb;
       border: 1px solid var(--border);
       box-shadow: var(--shadow-card);
     }
-    #map { width: 100%; height: 100%; min-height: 410px; z-index: 1; }
+    #map { width: 100%; height: 100%; z-index: 1; }
 
     /* Floating Top Filter Bar over Map */
     .map-topbar {
@@ -204,9 +212,9 @@
 
     .search-shell {
       position: relative;
-      flex: 1 1 320px;
-      max-width: 460px;
-      min-width: 180px;
+      flex: 1 1 210px;
+      max-width: 310px;
+      min-width: 150px;
     }
     .search-box {
       display: flex;
@@ -277,14 +285,14 @@
     .pill-select {
       appearance: none;
       -webkit-appearance: none;
-      height: 40px;
-      padding: 0 28px 0 13px;
-      border-radius: 12px;
+      height: 38px;
+      padding: 0 24px 0 10px;
+      border-radius: 11px;
       border: 1px solid rgba(17, 19, 21, 0.06);
-      background: rgba(255, 255, 255, 0.96) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234e5653' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+      background: rgba(255, 255, 255, 0.96) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%234e5653' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;
       backdrop-filter: blur(8px);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--ink);
       cursor: pointer;
@@ -296,9 +304,9 @@
     .pill-select:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
 
     .pill-action {
-      height: 40px;
-      padding: 0 13px;
-      border-radius: 12px;
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 11px;
       border: 1px solid rgba(17, 19, 21, 0.06);
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
@@ -1073,14 +1081,13 @@
     .info-chip.danger { background: var(--danger-soft); color: var(--danger); }
     .info-chip.ok { background: var(--teal-soft); color: var(--teal); }
     .report-btn {
-      margin-left: auto;
       border: 1px solid var(--border-strong);
       background: var(--ink);
       color: #fff;
       font-family: inherit;
       font-size: 10.5px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
@@ -1307,6 +1314,9 @@
       body { padding: 8px; }
       .app-shell { grid-template-columns: minmax(0, 1fr); min-height: calc(100vh - 16px); border-radius: 18px; }
       .sidebar {
+        position: static;
+        height: auto;
+        border-radius: 18px 18px 0 0;
         flex-direction: row;
         border-right: none;
         border-bottom: 1px solid var(--border);
@@ -1402,7 +1412,7 @@
 
             <div class="filter-pills">
               <select id="filter-tier" class="pill-select" title="Filter by Priority Tier">
-                <option value="ALL">Priority Tier: All (35)</option>
+                <option value="ALL">Tier: All (35)</option>
                 <option value="Critical">Critical (3)</option>
                 <option value="High">High (4)</option>
                 <option value="Moderate">Moderate (28)</option>
@@ -1870,7 +1880,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
     });
 
     // State
-    let selectedId = "INF-05"; // Highest priority Critical patch on load
+    let selectedId = "INF-02"; // Central #2 Critical patch so dark callout sits cleanly in map center
     let tierFilter = "ALL";
     let activeOverlayKey = null; // Clean editorial map on load (no blurry raster overlay)
     let gaugeMode = "persist";
@@ -1925,9 +1935,17 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
     });
 
     // ======= LEAFLET MAP =======
-    const fitAOI = () => map.fitBounds(BOUNDS, { paddingTopLeft: [30, 125], paddingBottomRight: [30, 36] });
-    const map = L.map("map", { zoomControl: true });
-    fitAOI();
+    const fitAOI = () => map.fitBounds(BOUNDS, { paddingTopLeft: [24, 92], paddingBottomRight: [24, 30], maxZoom: 14.5 });
+    const map = L.map("map", {
+      zoomControl: true,
+      zoomSnap: 0.25,
+      minZoom: 12,
+      maxZoom: 19,
+      maxBounds: [[12.96, 80.14], [13.18, 80.36]],
+      maxBoundsViscosity: 0.85,
+      scrollWheelZoom: false
+    });
+    map.setView([13.0715, 80.2680], 13.75);
     map.zoomControl.setPosition("topright");
 
     map.createPane("swipePane");
