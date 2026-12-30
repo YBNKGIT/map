@@ -5,7 +5,7 @@ for the interactive GitHub Pages / offline demo (index.html).
 import json
 from pathlib import Path
 
-import matplotlib.cm as cm
+import matplotlib
 import numpy as np
 from PIL import Image
 import rasterio
@@ -58,7 +58,7 @@ def main():
 
     # 2. ISLI Continuous Heatmap Overlay PNG
     norm_isli = np.clip(isli, 0.0, 1.0)
-    rgba_isli = (cm.get_cmap("YlOrRd")(norm_isli) * 255).astype(np.uint8)
+    rgba_isli = (matplotlib.colormaps["YlOrRd"](norm_isli) * 255).astype(np.uint8)
     # Fade out low values so basemap shows cleanly
     alpha_isli = np.where(norm_isli < 0.22, 0, np.clip((norm_isli - 0.18) / 0.65 * 225, 0, 225)).astype(np.uint8)
     rgba_isli[..., 3] = alpha_isli
@@ -70,7 +70,7 @@ def main():
 
     # 4. NDVI Overlay PNG
     norm_ndvi = np.clip((ndvi + 0.1) / 0.75, 0.0, 1.0)
-    rgba_ndvi = (cm.get_cmap("RdYlGn")(norm_ndvi) * 255).astype(np.uint8)
+    rgba_ndvi = (matplotlib.colormaps["RdYlGn"](norm_ndvi) * 255).astype(np.uint8)
     rgba_ndvi[..., 3] = 205
     Image.fromarray(rgba_ndvi, mode="RGBA").save(DEMO_DIR / "overlay_ndvi.png", optimize=True)
 
