@@ -110,10 +110,13 @@ It lets planners, judges, and citizens:
    - Installed `@playwright/mcp` (`Version 0.0.88`) globally via `--registry=https://registry.npmmirror.com` into `C:\Users\student\AppData\Roaming\npm\playwright-mcp.cmd`.
    - Configured `C:\Users\student\.gemini\config\mcp_config.json` to launch the local binary directly with `--browser chrome` (using installed Google Chrome).
    - Confirmed **all 25 Playwright MCP tools are live and connected** after Antigravity restart.
-8. **Current Step — Push to GitHub & Prepare for Playwright Testing**
-   - Created this `report.md` file and pushed commit `b959e7e` to `origin/main` (47 tracked files; `config.local.js` excluded).
-   - Added beginner-friendly `instructions.md` covering zero-API-key setup, optional `config.local.js` keys, and Python pipeline reproduction.
-   - Next: push `instructions.md` + updated `report.md`, wait for user go-ahead, then start local server and run full Playwright E2E test suite & append results below.
+8. **Documentation & Instructions**
+   - Created `report.md` and pushed commit `b959e7e` to `origin/main` (47 tracked files; `config.local.js` excluded).
+   - Added beginner-friendly `instructions.md` and pushed commit `ea9d1d0` to `origin/main`.
+9. **Playwright MCP Full End-to-End Test Pass & Fixes (2026-12-30)**
+   - Tested live app at `http://127.0.0.1:8765/index.html` using **Playwright MCP (Google Chrome)** across desktop (`1440×900`) and mobile (`390×844`) viewports.
+   - Caught and fixed **6 real UI/UX issues** in `index.html`, then re-verified every fix to **0 console errors / 0 warnings** (excluding expected Gemini `403` when live AI calls are triggered with an unbilled project key).
+   - Added `.playwright-mcp/` to `.gitignore` so test logs/snapshots are never committed.
 
 ---
 
@@ -146,4 +149,41 @@ It lets planners, judges, and citizens:
 
 ## 7. Playwright Test Log
 
-*Pending — awaiting user go-ahead after GitHub push.*
+**Run Date:** 2026-12-30  
+**Tool:** Playwright MCP (`@playwright/mcp` `v0.0.88`, Google Chrome)  
+**Target:** `http://127.0.0.1:8765/index.html`  
+**Viewports Tested:** Desktop `1440×900` & Mobile `390×844`
+
+### Test Matrix
+
+| # | Area / Feature | Initial Result | Post-Fix Result | Details |
+|---|---|---|---|---|
+| 1 | Initial load & network assets | **24 / 24 HTTP 200**, 1 console error (`404 /favicon.ico`) | **PASS (0 errors, 0 warnings)** | Mapbox High-DPI tiles, Static `@2x` satellite preview, Google Fonts, Leaflet, Chart.js, `demo_data.js`, and all 6 overlays loaded cleanly. Added inline SVG favicon. |
+| 2 | Desktop layout & callout placement (`1440×900`) | **FAIL** (`calloutOverlapsTopbar: true`, `INF-05` callout at `y=37..96` hit topbar bottom `y=88`) | **PASS** (`calloutY.top=183`, `topbarBottom=88`) | Adjusted `fitAOI()` padding (`paddingTopLeft: [30, 125], paddingBottomRight: [30, 36]`) so northern pins sit cleanly below the filter bar. |
+| 3 | Priority Tier filter (`ALL` / `Critical` / `High`) | **FAIL** (orphaned `INF-05` callout remained visible when filtered to `High`) | **PASS** (`highDots=4`, `calloutCount=0`) | `updateCallout(visibleFeatures)` now hides the callout if the selected patch is filtered out. |
+| 4 | Raster Overlays (`ISLI`, `Clean Map`) | **PASS** | **PASS** | Overlay switched cleanly; crop preview tag switched `Mapbox Satellite @2x` ↔ `ISLI Crop`. |
+| 5 | Civic Amenities layer (`Public Toilets`) | **PASS** | **PASS** | Rendered 12 toilet markers + 3 Critical polygons (`15` vector layers total). |
+| 6 | Swipe Curtain (`#btn-swipe`) | **FAIL** (`#swipe-right-tag` at `x=1309..1390` overlapped Zoom control at `x=1358..1392`) | **PASS** (`swipeR.right=1348`, `zoom.x=1358`, `10px` gap) | Moved `#swipe-right-tag` to `right: 58px; top: 64px;`. Clip path verified (`polygon(652px ...)`). |
+| 7 | Search dropdown (`"Adithanar"` → `INF-03`) | **PASS** | **PASS** | Filtered live results, selected `INF-03`, updated Location card & callout. |
+| 8 | Bookmark heart (`localStorage`) | **PASS** | **PASS** | Toggled `saved` state and persisted `["INF-03"]` in `localStorage` (cleaned up after test). |
+| 9 | Arc Gauge mode tabs | **PASS** | **PASS** | Switched cleanly: `Persistence (88.6%)` → `Flood Exposure (51.2%)` → `Model Accuracy (91.5%)`. |
+| 10 | `1-Page Report` modal | **PASS** | **PASS** | Opened `INF-03 • Adithanar Road`, verified KPIs, missing toilets (`742 m • MISSING (>500M)`), commercial check (`Predominantly Residential`), closed via `Escape`. |
+| 11 | `AI Vision` Check modal | **PASS (fallback)** | **PASS (improved copy)** | Expected Gemini `403` (billing required on current key) triggered graceful local heuristic (`Informal Residential Neighbourhood • 78%`). Updated fallback message so it tells users with a key set to check quota/billing rather than telling them to add a key. |
+| 12 | Project Assistant Chatbot | **PASS (fallback)** | **PASS** | Quick prompt *"Missing toilets"* returned exact dataset counts (`30` toilets, `6` hospitals, `3` schools, `3` transit) after Gemini `403` fallback; closed via `Escape`. |
+| 13 | 6-Stop Guided Tour (`#btn-tour-nav`) | **PASS** | **PASS** | Opened tour bar, stepped Next, and closed cleanly. |
+| 14 | Analytics & Maps view | **PASS** | **PASS** | All 4 Chart.js charts rendered (`gapsChart`, `areaChart`, `floodChart`, `featChart`), 3 high-res gallery PNGs loaded (`3000×1520`, `2340×2070`, `2970×972`), 3-year timeline (`3` cards), confusion matrix (`5` rows), Top 5 table (`5` rows), v3 summary boxes (`5`). |
+| 15 | All 35 Patches directory | **PASS** | **PASS** | Rendered all `35` rows; clicking `INF-02` jumped back to Map view and updated card title to `Ayya Mudali Street`. |
+| 16 | Method & Downloads view | **PASS** | **PASS** | All `6` local download links verified (`enriched.geojson`, `enriched.csv`, `enrichment_metrics.json`, `classification_map.tif`, `isli_index.tif`, `temporal_persistence.png`). |
+| 17 | Mobile layout (`390×844`) | **FAIL** (`.location-card` & `.gauge-card` rendered `410px` wide inside `374px` shell, clipped right edge) | **PASS** (`shellW=374`, `locW=352`, `gaugeW=352`) | Fixed CSS grid tracks (`minmax(0, 1fr)`), added `min-width: 0` on cards/tiles, constrained `.map-bottom-left`, and added mobile media-query rules for report/timeline grids. |
+
+### Bugs Found & Fixed (6/6 Resolved)
+1. **Desktop callout overlapped top filter bar on load** → Fixed via `fitAOI()` top padding (`125px`).
+2. **Swipe right tag overlapped Leaflet zoom control** → Moved `#swipe-right-tag` to `right: 58px`.
+3. **Orphaned dark callout when tier filter hid selected patch** → Passed `visibleFeatures` to `updateCallout()`.
+4. **Mobile `390×844` card width clipping (`410px` in `374px` shell)** → Fixed grid `minmax(0, 1fr)` and `min-width: 0` across shell/bento/tiles.
+5. **Missing `/favicon.ico` (`404` console error)** → Added inline SVG data-URI favicon.
+6. **Misleading `AI Vision` fallback message when a key is already configured** → Updated message to guide quota/billing check when key is set.
+
+### Remaining External Item (Non-Code)
+- Live **Gemini API** calls return `HTTP 403 PERMISSION_DENIED` on the user's current local key because the Google project requires billing to be enabled (or an OpenAI key added in `config.local.js`). Offline fallback works cleanly for both Chatbot and `AI Vision`.
+

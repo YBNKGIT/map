@@ -7,6 +7,9 @@ __pycache__/
 # Local private API keys (never commit)
 config.local.js
 
+# Playwright MCP test artifacts
+.playwright-mcp/
+
 # OS / editor noise
 .DS_Store
 Thumbs.db
