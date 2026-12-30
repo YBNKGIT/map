@@ -451,7 +451,7 @@ def main():
         lon, lat = to_wgs84(cx, cy)
         locality = nearest_place_name(cx, cy, osm["named_features"])
 
-        rec = {
+        patch_rec = {
             "patch_id": 0,  # assigned after sorting
             "nearest_locality": locality,
             "area_ha": round(area_m2 / 10000.0, 2),
@@ -466,16 +466,16 @@ def main():
             "centroid_lon": round(float(lon), 5),
         }
         g_wgs84 = shp_transform(to_wgs84, g_utm)
-        patch_records.append((area_m2, rec, mapping(g_wgs84)))
+        patch_records.append((area_m2, patch_rec, mapping(g_wgs84)))
 
     # Sort largest first
     patch_records.sort(key=lambda x: x[0], reverse=True)
     summary_rows = []
-    for i, (_, rec, geom_wgs) in enumerate(patch_records, start=1):
-        rec["patch_id"] = f"INF-{i:02d}"
-        summary_rows.append(rec)
+    for i, (_, patch_rec, geom_wgs) in enumerate(patch_records, start=1):
+        patch_rec["patch_id"] = f"INF-{i:02d}"
+        summary_rows.append(patch_rec)
         geojson_features.append(
-            {"type": "Feature", "properties": rec, "geometry": geom_wgs}
+            {"type": "Feature", "properties": patch_rec, "geometry": geom_wgs}
         )
 
     gj_out = OUTPUT_DIR / "informal_neighbourhoods.geojson"

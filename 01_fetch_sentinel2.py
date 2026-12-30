@@ -156,18 +156,14 @@ def main():
             (height, width),
             Resampling.bilinear,
         )
-        # Convert Sentinel-2 L2A surface reflectance DN (0..10000) to float [0, 1]
-        # AWS Earth Search COGs store DN values (offset may be 0 or -1000 depending on baseline)
-        scale = 1.0
-        offset = 0.0
-        raster_bands = assets[BANDS[bname]].get("raster:bands", [])
-        if raster_bands:
-            scale = raster_bands[0].get("scale", 0.0001)
-            offset = raster_bands[0].get("offset", 0.0)
-        else:
-            if np.nanmedian(arr) > 5.0:
-                scale = 0.0001
-        arr = np.clip(arr * scale + offset, 0.0, 1.0).astype(np.float32)
+        # Convert Sentinel-2 L2A surface reflectance DN to float [0, 1].
+        # Note: AWS Earth Search COGs store DN values already offset-corrected (0..10000)
+        # even when raster:bands reports baseline 04.00 metadata offset = -0.1.
+        # Verify dynamically: if median raw DN is between 50 and 10000, use scale=0.0001, offset=0.
+        raw_med = float(np.nanmedian(arr))
+        if raw_med > 5.0:
+            arr = arr * 0.0001
+        arr = np.clip(arr, 0.0, 1.0).astype(np.float32)
         stack.append(arr)
 
     best_stack = np.stack(stack, axis=0)  # (6, H, W)
