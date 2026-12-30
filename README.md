@@ -3,8 +3,15 @@
 **VIT Mapathon — Geospatial Mapping Challenge (Problem Statement 2)**  
 *"Identify and map informal neighbourhoods in Chennai City using openly available satellite imagery. The analysis should cover a minimum study area of 10 sq. km."*
 
-> **Interactive Web Demo:** Open [`index.html`](index.html) (or enable GitHub Pages on `main` root to serve live at `https://ybnkgit.github.io/map/`).  
-> **3-Minute Judge Walkthrough:** See [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md).
+> **Live Interactive Demo (GitHub Pages):** [https://ybnkgit.github.io/map/](https://ybnkgit.github.io/map/)  
+> **3-Minute Judge Walkthrough:** See [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md).  
+> **Offline Demo:** Open [`index.html`](index.html) directly in any browser (zero setup required).
+
+### Multi-Temporal & Civic Risk Highlights (v2)
+- **1-Year Persistence (`2025-02-13` → `2026-03-05`):** **`88.6%`** of identified informal pixels remain spectrally persistent (mean ΔNDBI `+0.0200`).
+- **Riparian Flood-Risk Exposure:** **`12.0%`** within 100 m, **`33.4%`** within 200 m, and **`51.2%`** (`1.333 km²`) within 300 m of the Cooum River & Buckingham Canal.
+- **Civic Intervention Priority Tiers (0–100):** **3 Critical** (`INF-05` 79.5, `INF-02` 72.0, `INF-01` 70.1), **4 High**, **28 Moderate**.
+- **Interactive Features:** Before/After Swipe Curtain, 6-Stop Guided Judge Tour, OSM Waterway & Rail Corridors, Priority Tier filtering & sorting, Riparian Flood Chart, CSV export, and Print/PDF Report mode.
 
 ---
 
