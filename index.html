@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chennai Informal Neighbourhoods — PS2 Studio</title>
+  <title>Chennai Informal Neighbourhoods</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
@@ -598,17 +598,15 @@
   <div class="header-top">
     <div>
       <div class="badge-row">
-        <span class="badge">Problem Statement 2</span>
-        <span class="badge cyan">Multi-Temporal Satellite + OSM</span>
+        <span class="badge cyan">Urban Geospatial Analysis</span>
       </div>
       <h1>Identification of Informal Neighbourhoods in Chennai</h1>
-      <p class="sub">Central Chennai (Cooum River &amp; Buckingham Canal) • 2025-02-13 vs 2026-03-05 • 8,545 Building Footprints</p>
+      <p class="sub">Central Chennai (Cooum River &amp; Buckingham Canal) • 2026-03-05 • 8,545 Building Footprints</p>
     </div>
     <div class="kpi-strip">
       <div class="kpi"><div class="val" id="kpi-area">16.16 km²</div><div class="lbl">AOI (Min 10)</div></div>
       <div class="kpi"><div class="val" id="kpi-patches">35</div><div class="lbl">Patches ≥ 0.5 ha</div></div>
       <div class="kpi"><div class="val" id="kpi-oa">91.5%</div><div class="lbl">Holdout OA</div></div>
-      <div class="kpi"><div class="val" id="kpi-persist">88.6%</div><div class="lbl">1-Yr Persistent</div></div>
       <div class="kpi"><div class="val" id="kpi-flood">51.2%</div><div class="lbl">&lt; 300 m Water</div></div>
     </div>
   </div>
@@ -618,7 +616,7 @@
   <div class="tabs-inner">
     <div class="tab-group">
       <button class="tab-btn active" data-tab="map-tab">Interactive Map</button>
-      <button class="tab-btn" data-tab="analytics-tab">Analytics &amp; Temporal</button>
+      <button class="tab-btn" data-tab="analytics-tab">Analytics &amp; Maps</button>
       <button class="tab-btn" data-tab="method-tab">Methodology &amp; Limits</button>
       <button class="tab-btn" data-tab="downloads-tab">Data &amp; Downloads</button>
     </div>
@@ -645,13 +643,11 @@
 
         <div class="panel-section">
           <div class="panel-title">Satellite Overlay Layer</div>
-          <div class="btn-group three">
+          <div class="btn-group">
             <button class="pill-btn active" data-overlay="classified">Classified</button>
             <button class="pill-btn" data-overlay="isli">ISLI Risk</button>
             <button class="pill-btn" data-overlay="ndvi">NDVI Veg</button>
-            <button class="pill-btn" data-overlay="truecolor">2026 S2</button>
-            <button class="pill-btn" data-overlay="baseline">2025 Base</button>
-            <button class="pill-btn" data-overlay="dndbi">ΔNDBI 1-Yr</button>
+            <button class="pill-btn" data-overlay="truecolor">True Color</button>
             <button class="pill-btn full" data-overlay="none">Hide Raster Overlay</button>
           </div>
           <div class="slider-row">
@@ -741,13 +737,13 @@
           <div class="priority-bar"><div class="priority-fill" id="ins-bar" style="width:79%;"></div></div>
           <div class="inspector-grid">
             <div class="stat-box"><div class="k">Area</div><div class="v" id="ins-area">—</div></div>
-            <div class="stat-box"><div class="k">1-Yr Persistent</div><div class="v" id="ins-persist">—</div></div>
             <div class="stat-box"><div class="k">Mean ISLI</div><div class="v" id="ins-isli">—</div></div>
             <div class="stat-box"><div class="k">Mean NDVI</div><div class="v" id="ins-ndvi">—</div></div>
+            <div class="stat-box"><div class="k">Mean NDBI</div><div class="v" id="ins-ndbi">—</div></div>
             <div class="stat-box"><div class="k">&lt; 100m Water</div><div class="v" id="ins-w100">—</div></div>
-            <div class="stat-box"><div class="k">ΔNDBI (1-Yr)</div><div class="v" id="ins-dndbi">—</div></div>
             <div class="stat-box"><div class="k">Min Dist. Water</div><div class="v" id="ins-water">—</div></div>
             <div class="stat-box"><div class="k">Min Dist. Rail</div><div class="v" id="ins-rail">—</div></div>
+            <div class="stat-box"><div class="k">Coordinates</div><div class="v" id="ins-coord" style="font-size:10.5px">—</div></div>
           </div>
           <a id="ins-gmap" class="gmap-link" href="#" target="_blank" rel="noopener">Open in Google Maps Satellite &rarr;</a>
         </div>
@@ -755,7 +751,7 @@
     </div>
   </section>
 
-  <!-- TAB 2: ANALYTICS & TEMPORAL -->
+  <!-- TAB 2: ANALYTICS & MAPS -->
   <section id="analytics-tab" class="tab-panel">
     <div class="charts-grid">
       <div class="card">
@@ -791,17 +787,12 @@
         <img src="outputs/informal_neighbourhoods_map.png" alt="Presentation Map" data-zoom />
       </div>
       <div class="card gallery-card">
-        <h2>2. Multi-Temporal Persistence (2025 → 2026)</h2>
-        <p>Baseline (2025-02-13) vs. recent (2026-03-05) vs. ΔNDBI change showing <strong>88.6% persistence</strong>.</p>
-        <img src="outputs/temporal_persistence.png" alt="Temporal Persistence" data-zoom />
-      </div>
-      <div class="card gallery-card">
-        <h2>3. Spectral Indices &amp; ISLI Heatmap</h2>
+        <h2>2. Spectral Indices &amp; ISLI Heatmap</h2>
         <p>False Color (NIR-R-G), NDVI vegetation, NDBI built-up intensity, and composite ISLI.</p>
         <img src="outputs/spectral_indices_and_isli.png" alt="Spectral Indices and ISLI" data-zoom />
       </div>
       <div class="card gallery-card">
-        <h2>4. Validation &amp; Feature Importance Dashboard</h2>
+        <h2>3. Validation &amp; Feature Importance Dashboard</h2>
         <p>Row-normalized confusion matrix, Gini importances, and area summary chart.</p>
         <img src="outputs/validation_and_stats.png" alt="Validation Dashboard" data-zoom />
       </div>
@@ -814,9 +805,9 @@
       <h2>End-to-End Open-Data Geospatial Pipeline</h2>
       <div class="steps-row">
         <div class="step-card">
-          <div class="step-num">Step 1 • Multi-Temporal S2</div>
-          <h3>Two Cloud-Free Scenes</h3>
-          <p>AWS Earth Search STAC (zero API key): <code>2026-03-05</code> (0.01% cloud) + <code>2025-02-13</code> baseline (0.85% cloud), both 99.99% valid AOI pixels.</p>
+          <div class="step-num">Step 1 • Open Imagery</div>
+          <h3>Cloud-Free Imagery</h3>
+          <p>Open STAC archive (zero API key): <code>2026-03-05</code> scene (0.01% cloud cover, 99.99% valid AOI pixels).</p>
         </div>
         <div class="step-card">
           <div class="step-num">Step 2 • Urban Morphology</div>
@@ -829,9 +820,9 @@
           <p>NDVI, NDWI, MNDWI, NDBI, UI, BSI, Brightness, local NIR/Red std, Sobel edges, water/rail proximity, building density &amp; mean footprint area.</p>
         </div>
         <div class="step-card">
-          <div class="step-num">Step 4 • ML + Persistence</div>
-          <h3>RF + K-Means + ΔNDBI</h3>
-          <p>Balanced Random Forest (200 trees, 400 m spatially-blocked holdout: OA 91.5%, κ=0.867), K-Means check (82.5%), 1-yr persistence (88.6%).</p>
+          <div class="step-num">Step 4 • Classification</div>
+          <h3>Random Forest + K-Means</h3>
+          <p>Balanced Random Forest (200 trees, 400 m spatially-blocked holdout: OA 91.5%, κ=0.867) cross-checked with K-Means (82.5%).</p>
         </div>
         <div class="step-card">
           <div class="step-num">Step 5 • Civic Risk</div>
@@ -850,8 +841,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
         <strong>Scientific Honesty &amp; Key Limitations:</strong><br/>
         • <strong>Weak-supervision reference:</strong> Because official municipal slum polygons are not bundled with open satellite imagery, the reported 91.53% OA / κ = 0.867 evaluates generalization against a multi-criteria spectral + OSM-morphology reference. Field verification with GCC / TNUHDB records is recommended before policy decisions.<br/>
         • <strong>10 m satellite resolution:</strong> Captures neighbourhood-scale density and texture effectively, but cannot resolve sub-meter alley widths or roofing materials.<br/>
-        • <strong>Coastal sand edge case:</strong> Dry sandy shoreline along Marina Beach (southeast corner) is non-vegetated and non-water, so it falls into the gray non-informal class.<br/>
-        • <strong>Seasonality:</strong> Grass/turf fields (e.g., Chepauk Stadium, Island Grounds) vary slightly between February 2025 and March 2026 in ΔNDBI, whereas dense built-up settlements remain 88.6% persistent.
+        • <strong>Coastal sand edge case:</strong> Dry sandy shoreline along Marina Beach (southeast corner) is non-vegetated and non-water, so it falls into the gray non-informal class.
       </div>
     </div>
   </section>
@@ -860,7 +850,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
   <section id="downloads-tab" class="tab-panel">
     <div class="dl-grid">
       <div class="dl-card">
-        <div><h3>Enriched Informal Patches (GeoJSON)</h3><p>35 polygons ≥ 0.5 ha with priority score, tier, 1-yr persistence, flood exposure, ISLI, NDVI, and NDBI.</p></div>
+        <div><h3>Enriched Informal Patches (GeoJSON)</h3><p>35 polygons ≥ 0.5 ha with priority score, tier, flood exposure, ISLI, NDVI, and NDBI.</p></div>
         <a class="dl-link" href="outputs/informal_neighbourhoods_enriched.geojson" download>Download Enriched GeoJSON</a>
       </div>
       <div class="dl-card">
@@ -890,7 +880,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
 <div id="lightbox"><img id="lightbox-img" src="" alt="Zoomed Figure" /></div>
 
 <footer>
-  Geospatial Mapping Challenge (Problem Statement 2) • Central Chennai (16.16 km²) • Multi-Temporal Satellite + OpenStreetMap • <a href="https://github.com/YBNKGIT/map" target="_blank" rel="noopener" style="color:#1d4ed8;">github.com/YBNKGIT/map</a>
+  Central Chennai (16.16 km²) • OpenStreetMap + Urban Density Analysis • <a href="https://github.com/YBNKGIT/map" target="_blank" rel="noopener" style="color:#1d4ed8;">github.com/YBNKGIT/map</a>
 </footer>
 
 <script>
@@ -902,7 +892,6 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
   document.getElementById("kpi-area").textContent = M.study_area_sq_km.toFixed(2) + " km²";
   document.getElementById("kpi-patches").textContent = M.mapped_informal_patches_ge_0_5ha;
   document.getElementById("kpi-oa").textContent = (M.validation.overall_accuracy * 100).toFixed(1) + "%";
-  document.getElementById("kpi-persist").textContent = ENR.informal_persistence_pct.toFixed(1) + "%";
   document.getElementById("kpi-flood").textContent = ENR.riparian_exposure.within_300m.pct_of_informal.toFixed(1) + "%";
 
   // Tabs
@@ -919,7 +908,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
 
   // Export CSV button (browser-side from live data)
   document.getElementById("btn-export-csv").addEventListener("click", () => {
-    const cols = ["patch_id","nearest_locality","priority_score","priority_tier","area_ha","area_sq_km","mean_isli","mean_ndvi","mean_ndbi","mean_dndbi","persistence_pct","pct_within_100m_water","min_dist_water_m","min_dist_rail_m","centroid_lat","centroid_lon"];
+    const cols = ["patch_id","nearest_locality","priority_score","priority_tier","area_ha","area_sq_km","mean_isli","mean_ndvi","mean_ndbi","pct_within_100m_water","min_dist_water_m","min_dist_rail_m","centroid_lat","centroid_lon"];
     const rows = [cols.join(",")];
     window.DEMO_PATCHES.features.forEach(f => {
       rows.push(cols.map(c => `"${String(f.properties[c] ?? "").replace(/"/g, '""')}"`).join(","));
@@ -954,8 +943,6 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
     isli: L.imageOverlay("demo/overlay_isli.png", bounds, { opacity: 0.8, pane: "swipePane" }),
     ndvi: L.imageOverlay("demo/overlay_ndvi.png", bounds, { opacity: 0.8, pane: "swipePane" }),
     truecolor: L.imageOverlay("demo/overlay_truecolor.png", bounds, { opacity: 0.8, pane: "swipePane" }),
-    baseline: L.imageOverlay("demo/overlay_baseline.png", bounds, { opacity: 0.8, pane: "swipePane" }),
-    dndbi: L.imageOverlay("demo/overlay_dndbi.png", bounds, { opacity: 0.8, pane: "swipePane" }),
   };
   let activeOverlayKey = "classified";
   overlays.classified.addTo(map);
@@ -1099,7 +1086,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
       onEachFeature: (f, layer) => {
         const p = f.properties;
         layerById[p.patch_id] = layer;
-        layer.bindTooltip(`<b>${p.patch_id} [${p.priority_tier}]</b> — ${p.nearest_locality}<br/>Score ${p.priority_score} | ${p.area_ha} ha | ${p.persistence_pct}% persistent`, { sticky: true });
+        layer.bindTooltip(`<b>${p.patch_id} [${p.priority_tier}]</b> — ${p.nearest_locality}<br/>Score ${p.priority_score} | ${p.area_ha} ha | ISLI ${p.mean_isli}`, { sticky: true });
         layer.on("click", () => selectPatch(p.patch_id));
       }
     }).addTo(map);
@@ -1116,7 +1103,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
           <div class="patch-item-loc">${p.nearest_locality}</div>
           <div class="patch-item-meta">
             <span>ISLI ${p.mean_isli.toFixed(2)}</span>
-            <span>${p.persistence_pct}% persist</span>
+            <span>NDVI ${p.mean_ndvi.toFixed(2)}</span>
             <span>${p.pct_within_100m_water}% &lt;100m</span>
           </div>
         </div>
@@ -1141,13 +1128,13 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
     document.getElementById("ins-score").textContent = `${p.priority_score.toFixed(1)} / 100`;
     document.getElementById("ins-bar").style.width = `${Math.min(100, p.priority_score)}%`;
     document.getElementById("ins-area").textContent = `${p.area_ha.toFixed(2)} ha`;
-    document.getElementById("ins-persist").textContent = `${p.persistence_pct.toFixed(1)}%`;
     document.getElementById("ins-isli").textContent = p.mean_isli.toFixed(3);
     document.getElementById("ins-ndvi").textContent = p.mean_ndvi.toFixed(3);
+    document.getElementById("ins-ndbi").textContent = p.mean_ndbi.toFixed(3);
     document.getElementById("ins-w100").textContent = `${p.pct_within_100m_water.toFixed(1)}%`;
-    document.getElementById("ins-dndbi").textContent = (p.mean_dndbi >= 0 ? "+" : "") + p.mean_dndbi.toFixed(4);
     document.getElementById("ins-water").textContent = `${p.min_dist_water_m} m`;
     document.getElementById("ins-rail").textContent = `${p.min_dist_rail_m} m`;
+    document.getElementById("ins-coord").textContent = `${p.centroid_lat.toFixed(4)}, ${p.centroid_lon.toFixed(4)}`;
     document.getElementById("ins-gmap").href = `https://www.google.com/maps?q=${p.centroid_lat},${p.centroid_lon}&t=k&z=18`;
     document.getElementById("inspector").classList.add("show");
     renderPatches();
@@ -1175,7 +1162,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
 
   // --- 6-Stop Guided Judge Tour ---
   const tourStops = [
-    { title: "Central Chennai AOI (16.16 km²)", desc: "Exceeds 10 km² requirement. Covers Cooum River & Buckingham Canal with 2025 + 2026 satellite scenes (0.01% cloud).", action: () => { map.fitBounds(bounds); document.getElementById("inspector").classList.remove("show"); } },
+    { title: "Central Chennai AOI (16.16 km²)", desc: "Exceeds 10 km² requirement. Covers Cooum River & Buckingham Canal (0.01% cloud cover).", action: () => { map.fitBounds(bounds); document.getElementById("inspector").classList.remove("show"); } },
     { title: "INF-05 • Naniappa Street (#1 Priority: 79.5)", desc: "Critical tier along Buckingham Canal: 12.68 ha, ISLI 0.859, 26.9% within 100 m of waterway.", action: () => selectPatch("INF-05") },
     { title: "INF-02 • Cooum Riverbend (#2 Priority: 72.0)", desc: "Iconic high-density loop (38.64 ha) in Chintadripet hugging the Cooum River directly (0 m min distance).", action: () => selectPatch("INF-02") },
     { title: "INF-01 • Triplicane Core (78.89 ha)", desc: "Largest contiguous high-density patch identified (4.88% of AOI). Critical score 70.1.", action: () => selectPatch("INF-01") },
@@ -1251,9 +1238,9 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
 
     // Top 5 Priority Table
     const top5 = ENR.top_5_priority_patches;
-    let pHtml = `<tr><th>Rank</th><th>Patch ID</th><th class="left">Nearest Locality</th><th>Area (ha)</th><th>Score</th><th>Tier</th><th>&lt;100m Water</th><th>1-Yr Persist</th></tr>`;
+    let pHtml = `<tr><th>Rank</th><th>Patch ID</th><th class="left">Nearest Locality</th><th>Area (ha)</th><th>Score</th><th>Tier</th><th>&lt;100m Water</th></tr>`;
     top5.forEach((r, idx) => {
-      pHtml += `<tr><td><b>#${idx+1}</b></td><td><code>${r.patch_id}</code></td><td class="left">${r.nearest_locality}</td><td>${r.area_ha.toFixed(2)}</td><td><b>${r.priority_score.toFixed(1)}</b></td><td><span class="tier-badge tier-${r.priority_tier}">${r.priority_tier}</span></td><td>${r.pct_within_100m_water.toFixed(1)}%</td><td>${r.persistence_pct.toFixed(1)}%</td></tr>`;
+      pHtml += `<tr><td><b>#${idx+1}</b></td><td><code>${r.patch_id}</code></td><td class="left">${r.nearest_locality}</td><td>${r.area_ha.toFixed(2)}</td><td><b>${r.priority_score.toFixed(1)}</b></td><td><span class="tier-badge tier-${r.priority_tier}">${r.priority_tier}</span></td><td>${r.pct_within_100m_water.toFixed(1)}%</td></tr>`;
     });
     document.getElementById("pri-table").innerHTML = pHtml;
   }
