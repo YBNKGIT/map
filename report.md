@@ -111,9 +111,9 @@ It lets planners, judges, and citizens:
    - Configured `C:\Users\student\.gemini\config\mcp_config.json` to launch the local binary directly with `--browser chrome` (using installed Google Chrome).
    - Confirmed **all 25 Playwright MCP tools are live and connected** after Antigravity restart.
 8. **Current Step — Push to GitHub & Prepare for Playwright Testing**
-   - Created this `report.md` file.
-   - Secrets (`config.local.js`) strictly excluded via `.gitignore`.
-   - Next: push project files + `report.md` to GitHub, wait for user go-ahead, then start local server and run full Playwright E2E test suite & append results below.
+   - Created this `report.md` file and pushed commit `b959e7e` to `origin/main` (47 tracked files; `config.local.js` excluded).
+   - Added beginner-friendly `instructions.md` covering zero-API-key setup, optional `config.local.js` keys, and Python pipeline reproduction.
+   - Next: push `instructions.md` + updated `report.md`, wait for user go-ahead, then start local server and run full Playwright E2E test suite & append results below.
 
 ---
 
