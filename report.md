@@ -192,6 +192,8 @@ After visually inspecting a real laptop screenshot (`1366×680`) and Playwright 
 4. **Initial zoom (`13`) clustered dots too tightly on the right** — Changed to `zoomSnap: 0.25` and `setView([13.0715, 80.2680], 13.75)` so Central Chennai fills the map frame cleanly.
 5. **Initial selected patch (`INF-05`) pushed dark callout against north topbar** — Changed default `selectedId` to **`INF-02` (Chintadripet Bend, #2 Critical `72.0`, `38.64 ha`)** so the dark 3-segment callout floats cleanly in the center of the map; removed `margin-left: auto` from `.report-btn` so all 5 Location card chips stay on one clean row.
 
+6. **Fit-to-single-screen laptop sizing (`1366×680`)** — Tuned outer padding (`12px`), `.map-stage` (`clamp(310px, calc(100vh - 312px), 520px)`), and bottom card heights (`202px` min) so the entire Map Dashboard fits cleanly on one laptop screen with zero scrollbar while remaining naturally scrollable on smaller screens and secondary tabs.
+
 ### Remaining External Item (Non-Code)
 - Live **Gemini API** calls return `HTTP 403 PERMISSION_DENIED` on the user's current local key because the Google project requires billing to be enabled (or an OpenAI key added in `config.local.js`). Offline fallback works cleanly for both Chatbot and `AI Vision`.
 
