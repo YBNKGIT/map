@@ -21,7 +21,7 @@ PIXEL_SIZE_M = 10.0  # Sentinel-2 10m native resolution
 # Sentinel-2 L2A search settings (AWS Earth Search STAC - open, no API key required)
 STAC_URL = "https://earth-search.aws.element84.com/v1"
 STAC_COLLECTION = "sentinel-2-l2a"
-DATE_RANGE = "2025-01-01/2026-06-30"
+DATE_RANGE = "2025-01-01T00:00:00Z/2026-06-30T23:59:59Z"
 MAX_CLOUD_COVER = 15.0
 
 # Classification label scheme

@@ -14,8 +14,15 @@ from config import AOI_BBOX_WGS84, DATA_DIR
 
 OVERPASS_ENDPOINTS = [
     "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
 ]
+
+HEADERS = {
+    "User-Agent": "VIT-Mapathon-PS2-Chennai/1.0 (https://github.com/YBNKGIT/map)",
+    "Accept": "application/json",
+}
 
 
 def overpass_query(ql: str, label: str, max_retries: int = 2) -> dict:
@@ -23,7 +30,7 @@ def overpass_query(ql: str, label: str, max_retries: int = 2) -> dict:
         for attempt in range(max_retries):
             try:
                 print(f"Fetching OSM {label} from {endpoint} (attempt {attempt + 1}) ...")
-                resp = requests.post(endpoint, data={"data": ql}, timeout=90)
+                resp = requests.post(endpoint, data={"data": ql}, headers=HEADERS, timeout=90)
                 resp.raise_for_status()
                 data = resp.json()
                 n = len(data.get("elements", []))
@@ -31,7 +38,7 @@ def overpass_query(ql: str, label: str, max_retries: int = 2) -> dict:
                 return data
             except Exception as e:
                 print(f"  Warning: {label} failed on {endpoint}: {e}")
-                time.sleep(2)
+                time.sleep(3)
     raise RuntimeError(f"Failed to fetch OSM {label} from all Overpass endpoints.")
 
 
