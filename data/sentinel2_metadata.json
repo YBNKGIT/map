@@ -1,0 +1,35 @@
+{
+  "scene_id": "S2C_44PMV_20260305_0_L2A",
+  "datetime": "2026-03-05T05:15:13.198000Z",
+  "tile_cloud_cover_pct": 0.008766,
+  "aoi_valid_fraction_pct": 99.99,
+  "platform": "sentinel-2c",
+  "processing_baseline": "05.12",
+  "mgrs_tile": "MGRS-44PMV",
+  "aoi_bbox_wgs84": [
+    80.2495,
+    13.05,
+    80.2865,
+    13.0862
+  ],
+  "target_crs": "EPSG:32644",
+  "utm_bounds": [
+    418628.9773580475,
+    1442773.811266009,
+    422648.9773580475,
+    1446793.811266009
+  ],
+  "width": 402,
+  "height": 402,
+  "pixel_size_m": 10.0,
+  "study_area_sq_km": 16.16,
+  "bands": [
+    "blue",
+    "green",
+    "red",
+    "nir",
+    "swir16",
+    "swir22"
+  ],
+  "source": "https://earth-search.aws.element84.com/v1 (sentinel-2-l2a)"
+}
