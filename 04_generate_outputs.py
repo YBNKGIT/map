@@ -172,7 +172,7 @@ def main():
         fontweight="bold",
         y=0.975,
     )
-    plt.tight_layout(rect=[0, 0.09, 1, 0.92])
+    plt.tight_layout(rect=[0, 0.125, 1, 0.91])
     main_map_path = OUTPUT_DIR / "informal_neighbourhoods_map.png"
     fig.savefig(main_map_path, dpi=200)
     plt.close(fig)
@@ -280,7 +280,7 @@ def main():
     center_lat = (south + north) / 2
     center_lon = (west + east) / 2
 
-    m = folium.Map(location=[center_lat, center_lon], zoom_start=14, tiles="CartoDB positron")
+    m = folium.Map(location=[center_lat, center_lon], zoom_start=14, tiles="OpenStreetMap")
     folium.TileLayer(
         tiles="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
         attr="Esri World Imagery",

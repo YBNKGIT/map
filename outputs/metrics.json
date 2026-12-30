@@ -1,0 +1,164 @@
+{
+  "aoi_name": "Central Chennai (Cooum River & Buckingham Canal Corridor)",
+  "study_area_sq_km": 16.16,
+  "minimum_required_sq_km": 10.0,
+  "exceeds_minimum": true,
+  "sentinel2_scene_id": "S2C_44PMV_20260305_0_L2A",
+  "sentinel2_date": "2026-03-05T05:15:13.198000Z",
+  "tile_cloud_cover_pct": 0.008766,
+  "aoi_valid_fraction_pct": 99.99,
+  "target_crs": "EPSG:32644",
+  "pixel_size_m": 10.0,
+  "osm_buildings_used": true,
+  "osm_building_count": 8545,
+  "isli_mode": "Sentinel-2 spectral + texture + OSM building morphology + corridor proximity",
+  "isli_threshold": 0.646,
+  "class_areas": [
+    {
+      "class_id": 0,
+      "class_name": "Water Bodies",
+      "pixels": 3761,
+      "area_sq_km": 0.376,
+      "pct_of_aoi": 2.33
+    },
+    {
+      "class_id": 1,
+      "class_name": "Vegetation & Open Space",
+      "pixels": 62627,
+      "area_sq_km": 6.263,
+      "pct_of_aoi": 38.75
+    },
+    {
+      "class_id": 2,
+      "class_name": "Formal Urban / Planned Built-up",
+      "pixels": 69166,
+      "area_sq_km": 6.917,
+      "pct_of_aoi": 42.8
+    },
+    {
+      "class_id": 3,
+      "class_name": "Informal Neighbourhood (High Likelihood)",
+      "pixels": 26050,
+      "area_sq_km": 2.605,
+      "pct_of_aoi": 16.12
+    }
+  ],
+  "mapped_informal_patches_ge_0_5ha": 35,
+  "total_mapped_patch_area_sq_km": 2.464,
+  "validation": {
+    "method": "Spatially-blocked 400m checkerboard holdout (~25% test pixels) against multi-criteria morphological+spectral weak-supervision reference",
+    "overall_accuracy": 0.9153,
+    "cohens_kappa": 0.8674,
+    "confusion_matrix": [
+      [
+        441,
+        109,
+        23,
+        0
+      ],
+      [
+        28,
+        14708,
+        154,
+        1
+      ],
+      [
+        140,
+        0,
+        16232,
+        2495
+      ],
+      [
+        14,
+        0,
+        453,
+        5526
+      ]
+    ],
+    "per_class": [
+      {
+        "class_id": 0,
+        "class_name": "Water Bodies",
+        "precision": 0.7079,
+        "recall": 0.7696,
+        "f1_score": 0.7375,
+        "support_pixels": 573
+      },
+      {
+        "class_id": 1,
+        "class_name": "Vegetation & Open Space",
+        "precision": 0.9926,
+        "recall": 0.9877,
+        "f1_score": 0.9902,
+        "support_pixels": 14891
+      },
+      {
+        "class_id": 2,
+        "class_name": "Formal Urban / Planned Built-up",
+        "precision": 0.9626,
+        "recall": 0.8603,
+        "f1_score": 0.9086,
+        "support_pixels": 18867
+      },
+      {
+        "class_id": 3,
+        "class_name": "Informal Neighbourhood (High Likelihood)",
+        "precision": 0.6889,
+        "recall": 0.9221,
+        "f1_score": 0.7886,
+        "support_pixels": 5993
+      }
+    ],
+    "kmeans_high_density_agreement_pct": 82.5
+  },
+  "top_feature_importances": [
+    {
+      "feature": "NDVI",
+      "importance": 0.1782
+    },
+    {
+      "feature": "NDWI",
+      "importance": 0.1159
+    },
+    {
+      "feature": "Bldg_Density_ha",
+      "importance": 0.0744
+    },
+    {
+      "feature": "SWIR16",
+      "importance": 0.0706
+    },
+    {
+      "feature": "SWIR22",
+      "importance": 0.0651
+    },
+    {
+      "feature": "NIR",
+      "importance": 0.0569
+    },
+    {
+      "feature": "Red",
+      "importance": 0.051
+    },
+    {
+      "feature": "Bldg_Mean_Area_m2",
+      "importance": 0.0502
+    },
+    {
+      "feature": "MNDWI",
+      "importance": 0.0437
+    },
+    {
+      "feature": "UI",
+      "importance": 0.0436
+    },
+    {
+      "feature": "Brightness",
+      "importance": 0.0421
+    },
+    {
+      "feature": "Blue",
+      "importance": 0.0365
+    }
+  ]
+}
