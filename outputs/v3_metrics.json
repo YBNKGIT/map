@@ -1,0 +1,180 @@
+{
+  "aoi_name": "Central Chennai (Cooum River & Buckingham Canal Corridor)",
+  "scenes_3yr": {
+    "2024": {
+      "scene_id": "S2B_44PMV_20240330_0_L2A",
+      "datetime": "2024-03-30T05:15:12.560000Z",
+      "date": "2024-03-30",
+      "tile_cloud_cover_pct": 2.4342,
+      "purpose": "3-year multi-temporal baseline (2024 -> 2025 -> 2026)"
+    },
+    "2025": {
+      "date": "2025-02-13",
+      "scene_id": "S2B_44PMV_20250213_0_L2A",
+      "cloud_pct": 0.85
+    },
+    "2026": {
+      "date": "2026-03-05",
+      "scene_id": "S2C_44PMV_20260305_0_L2A",
+      "cloud_pct": 0.01
+    }
+  },
+  "amenity_counts_in_aoi": {
+    "school": 62,
+    "hospital": 99,
+    "transit": 119,
+    "toilet": 12
+  },
+  "patches_missing_service_within_500m": {
+    "school": 3,
+    "hospital": 6,
+    "transit": 3,
+    "toilet": 30
+  },
+  "elevation_summary_m": {
+    "min": 6.0,
+    "mean": 11.4,
+    "max": 17.0,
+    "patches_low_lying_le_7m": 3
+  },
+  "elevation_grid": [
+    {
+      "lat": 13.05362,
+      "lon": 80.2532,
+      "elevation_m": 14.0
+    },
+    {
+      "lat": 13.05362,
+      "lon": 80.2606,
+      "elevation_m": 11.0
+    },
+    {
+      "lat": 13.05362,
+      "lon": 80.268,
+      "elevation_m": 12.0
+    },
+    {
+      "lat": 13.05362,
+      "lon": 80.2754,
+      "elevation_m": 12.0
+    },
+    {
+      "lat": 13.05362,
+      "lon": 80.2828,
+      "elevation_m": 3.0
+    },
+    {
+      "lat": 13.06086,
+      "lon": 80.2532,
+      "elevation_m": 12.0
+    },
+    {
+      "lat": 13.06086,
+      "lon": 80.2606,
+      "elevation_m": 8.0
+    },
+    {
+      "lat": 13.06086,
+      "lon": 80.268,
+      "elevation_m": 11.0
+    },
+    {
+      "lat": 13.06086,
+      "lon": 80.2754,
+      "elevation_m": 13.0
+    },
+    {
+      "lat": 13.06086,
+      "lon": 80.2828,
+      "elevation_m": 14.0
+    },
+    {
+      "lat": 13.0681,
+      "lon": 80.2532,
+      "elevation_m": 13.0
+    },
+    {
+      "lat": 13.0681,
+      "lon": 80.2606,
+      "elevation_m": 12.0
+    },
+    {
+      "lat": 13.0681,
+      "lon": 80.268,
+      "elevation_m": 12.0
+    },
+    {
+      "lat": 13.0681,
+      "lon": 80.2754,
+      "elevation_m": 7.0
+    },
+    {
+      "lat": 13.0681,
+      "lon": 80.2828,
+      "elevation_m": 0.0
+    },
+    {
+      "lat": 13.07534,
+      "lon": 80.2532,
+      "elevation_m": 9.0
+    },
+    {
+      "lat": 13.07534,
+      "lon": 80.2606,
+      "elevation_m": 14.0
+    },
+    {
+      "lat": 13.07534,
+      "lon": 80.268,
+      "elevation_m": 10.0
+    },
+    {
+      "lat": 13.07534,
+      "lon": 80.2754,
+      "elevation_m": 3.0
+    },
+    {
+      "lat": 13.07534,
+      "lon": 80.2828,
+      "elevation_m": 3.0
+    },
+    {
+      "lat": 13.08258,
+      "lon": 80.2532,
+      "elevation_m": 12.0
+    },
+    {
+      "lat": 13.08258,
+      "lon": 80.2606,
+      "elevation_m": 9.0
+    },
+    {
+      "lat": 13.08258,
+      "lon": 80.268,
+      "elevation_m": 9.0
+    },
+    {
+      "lat": 13.08258,
+      "lon": 80.2754,
+      "elevation_m": 8.0
+    },
+    {
+      "lat": 13.08258,
+      "lon": 80.2828,
+      "elevation_m": 6.0
+    }
+  ],
+  "commercial_check": {
+    "commercial_markers_in_aoi": 221,
+    "patches_mixed_commercial_edge": 3,
+    "note": "Cross-checked with OpenStreetMap commercial/retail/marketplace tags; official GCC/TNUHDB boundaries recommended for legal verification."
+  },
+  "trend_summary": {
+    "densifying_patches": 7,
+    "stable_patches": 28,
+    "cooling_patches": 0,
+    "mean_dndbi_2025_2026": 0.02,
+    "persistence_pct": 88.6
+  },
+  "official_data_note": "Open-data proxy verification only. Official GCC/TNUHDB slum boundary shapefiles can be downloaded via TN State GIS / DataMeet / HDX."
+}

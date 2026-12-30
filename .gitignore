@@ -4,6 +4,9 @@ __pycache__/
 *.pyc
 *.pyo
 
+# Local private API keys (never commit)
+config.local.js
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

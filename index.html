@@ -3,290 +3,529 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chennai Informal Neighbourhoods</title>
+  <title>Chennai Urban Atlas — Informal Neighbourhood Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="config.local.js"></script>
   <script src="demo/demo_data.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --navy: #0a1d37;
-      --accent: #dc2626;
-      --accent-soft: #fef2f2;
-      --blue: #1d4ed8;
-      --cyan: #0284c7;
-      --green: #15803d;
-      --amber: #d97706;
-      --radius: 12px;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.07);
+      --outer-bg-1: #9ebdc2;
+      --outer-bg-2: #bdd3d5;
+      --shell-bg: #f6f8f7;
+      --sidebar-bg: #fbfcfb;
+      --card-bg: #ffffff;
+      --tile-bg: #f2f5f3;
+      --ink: #111315;
+      --ink-soft: #4e5653;
+      --muted: #848e8a;
+      --border: #e6ebe8;
+      --border-strong: #d5ddd8;
+      --amber: #eea923;
+      --amber-soft: #fef6e4;
+      --amber-deep: #c98308;
+      --danger: #dc4c3e;
+      --danger-soft: #fdeeed;
+      --teal: #0f766e;
+      --teal-soft: #e6f4f1;
+      --radius-shell: 24px;
+      --radius-card: 18px;
+      --radius-tile: 14px;
+      --shadow-shell: 0 24px 60px rgba(17, 36, 40, 0.14);
+      --shadow-card: 0 2px 12px rgba(17, 24, 22, 0.045);
+      --shadow-float: 0 8px 24px rgba(17, 24, 22, 0.12);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--outer-bg-1) 0%, var(--outer-bg-2) 55%, #b1cbcf 100%);
       color: var(--ink);
-      line-height: 1.5;
-    }
-
-    /* Header */
-    header {
-      background: linear-gradient(125deg, #061325 0%, #0d2748 55%, #163b64 100%);
-      color: #fff;
-      padding: 15px 24px 13px;
-      box-shadow: 0 3px 16px rgba(0,0,0,0.22);
-    }
-    .header-top {
+      min-height: 100vh;
+      padding: 18px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      align-items: stretch;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* App Shell */
+    .app-shell {
+      width: 100%;
       max-width: 1480px;
-      margin: 0 auto;
-    }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 5px; }
-    .badge {
-      display: inline-block;
-      background: rgba(220, 38, 38, 0.24);
-      border: 1px solid rgba(248, 113, 113, 0.55);
-      color: #fecaca;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
-    .badge.cyan {
-      background: rgba(14, 165, 233, 0.2);
-      border-color: rgba(56, 189, 248, 0.5);
-      color: #bae6fd;
-    }
-    header h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
-    header p.sub { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
-
-    .kpi-strip { display: flex; flex-wrap: wrap; gap: 8px; }
-    .kpi {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 10px;
-      padding: 6px 11px;
-      min-width: 104px;
-      text-align: center;
-    }
-    .kpi .val { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.15; }
-    .kpi .lbl { font-size: 10px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.04em; }
-
-    /* Nav Tabs */
-    nav.tabs {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 950;
-    }
-    .tabs-inner {
-      max-width: 1480px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 24px;
-      gap: 10px;
-      overflow-x: auto;
-    }
-    .tab-group { display: flex; gap: 2px; }
-    .tab-btn {
-      background: none;
-      border: none;
-      border-bottom: 3px solid transparent;
-      padding: 12px 15px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.14s ease;
-    }
-    .tab-btn:hover { color: var(--ink); }
-    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
-    .nav-actions { display: flex; gap: 8px; padding: 6px 0; flex-shrink: 0; }
-    .action-btn {
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--ink);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.12s;
-    }
-    .action-btn:hover { background: #e2e8f0; }
-    .action-btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .action-btn.primary:hover { background: #1e3a5f; }
-
-    /* Main */
-    main { max-width: 1480px; margin: 0 auto; padding: 15px 24px 36px; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    /* Map Tab */
-    .map-layout {
+      min-height: calc(100vh - 36px);
+      background: var(--shell-bg);
+      border-radius: var(--radius-shell);
+      box-shadow: var(--shadow-shell);
+      border: 1px solid rgba(255, 255, 255, 0.72);
       display: grid;
-      grid-template-columns: 356px 1fr;
-      gap: 15px;
-      align-items: start;
-    }
-    @media (max-width: 1020px) { .map-layout { grid-template-columns: 1fr; } }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      grid-template-columns: 68px 1fr;
       overflow: hidden;
     }
-    .panel-section { padding: 12px 14px; border-bottom: 1px solid var(--border); }
-    .panel-section:last-child { border-bottom: none; }
-    .panel-title {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.055em;
-      color: var(--muted);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
 
-    .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-    .btn-group.three { grid-template-columns: repeat(3, 1fr); }
-    .btn-group.four { grid-template-columns: repeat(4, 1fr); }
-    .pill-btn {
-      padding: 6px 6px;
+    /* Left Slim Sidebar */
+    .sidebar {
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 18px;
+      z-index: 950;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .brand-mark:hover { transform: scale(1.06); }
+
+    .nav-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.16s ease;
+    }
+    .icon-btn:hover {
+      background: var(--tile-bg);
+      color: var(--ink);
+    }
+    .icon-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(17, 19, 21, 0.22);
+    }
+    .icon-btn.dark-badge {
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .icon-btn.dark-badge:hover {
+      background: #272b2f;
+    }
+    .icon-btn[data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 52px;
+      background: var(--ink);
+      color: #fff;
       font-size: 11.5px;
       font-weight: 600;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--ink);
-      border-radius: 7px;
-      cursor: pointer;
-      transition: all 0.12s;
-      text-align: center;
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      box-shadow: var(--shadow-float);
+      z-index: 1200;
     }
-    .pill-btn:hover { border-color: #94a3b8; }
-    .pill-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .pill-btn.full { grid-column: 1 / -1; }
-    .pill-btn.toggle-on { background: #e0f2fe; border-color: #0284c7; color: #0c4a6e; }
+    .icon-btn[data-tip]:hover::after {
+      opacity: 1;
+      transform: translateX(0);
+    }
 
-    .slider-row {
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .view-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      padding: 14px;
+      gap: 14px;
+      flex-direction: column;
+    }
+    .view-panel.active { display: flex; }
+    .view-scroll {
+      overflow-y: auto;
+      padding: 20px 22px 26px;
+    }
+
+    /* ======= VIEW 1: MAP DASHBOARD ======= */
+    .map-stage {
+      position: relative;
+      flex: 1 1 60%;
+      min-height: 410px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #eaeceb;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+    #map { width: 100%; height: 100%; min-height: 410px; z-index: 1; }
+
+    /* Floating Top Filter Bar over Map */
+    .map-topbar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 800;
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 8px;
-      font-size: 11.5px;
-      color: var(--muted);
+      pointer-events: none;
     }
-    .slider-row input[type=range] { flex: 1; accent-color: var(--blue); }
+    .map-topbar > * { pointer-events: auto; }
 
-    .filter-row { display: flex; gap: 6px; margin-bottom: 7px; }
-    .search-input, .sort-select {
-      padding: 6px 9px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 12px;
-      outline: none;
-      background: #fff;
+    .search-shell {
+      position: relative;
+      flex: 1 1 320px;
+      max-width: 460px;
+      min-width: 180px;
     }
-    .search-input { flex: 1; }
-    .search-input:focus, .sort-select:focus { border-color: var(--blue); }
-
-    .patch-list {
-      max-height: 315px;
-      overflow-y: auto;
+    .search-box {
       display: flex;
-      flex-direction: column;
-      gap: 5px;
-      padding-right: 2px;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(17, 19, 21, 0.06);
+      border-radius: 12px;
+      padding: 0 12px;
+      height: 40px;
+      box-shadow: var(--shadow-float);
     }
-    .patch-item {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 9px;
-      cursor: pointer;
-      transition: all 0.12s;
+    .search-box svg { color: var(--muted); flex-shrink: 0; }
+    .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .search-box input::placeholder { color: #9aa39f; }
+
+    .search-results {
+      display: none;
+      position: absolute;
+      top: 46px;
+      left: 0;
+      right: 0;
       background: #fff;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-float);
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 6px;
+      z-index: 900;
     }
-    .patch-item:hover { border-color: #f87171; background: #fffafa; }
-    .patch-item.selected {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      box-shadow: inset 3px 0 0 var(--accent);
-    }
-    .patch-item-top {
+    .search-results.open { display: block; }
+    .sr-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
-      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: background 0.12s;
     }
-    .patch-item-loc {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 1px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .patch-item-meta {
+    .sr-item:hover { background: var(--tile-bg); }
+    .sr-item strong { color: var(--ink); }
+    .sr-item span.loc { color: var(--muted); font-size: 11.5px; display: block; }
+
+    .filter-pills {
       display: flex;
-      gap: 9px;
-      font-size: 10.5px;
-      color: #64748b;
-      margin-top: 3px;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-left: auto;
     }
-    .tier-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 999px;
-      text-transform: uppercase;
-    }
-    .tier-Critical { background: #fee2e2; color: #991b1b; }
-    .tier-High { background: #fef3c7; color: #92400e; }
-    .tier-Moderate { background: #e0f2fe; color: #075985; }
+    .filter-pills::-webkit-scrollbar { display: none; }
 
-    /* Map Container + Swipe */
-    .map-wrap {
+    .pill-select {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 40px;
+      padding: 0 28px 0 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(17, 19, 21, 0.06);
+      background: rgba(255, 255, 255, 0.96) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234e5653' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+      backdrop-filter: blur(8px);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: var(--shadow-float);
+      white-space: nowrap;
+      transition: background-color 0.14s, transform 0.12s;
+    }
+    .pill-select:hover { background-color: #fff; }
+    .pill-select:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+    .pill-action {
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(17, 19, 21, 0.06);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: var(--shadow-float);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .pill-action:hover { background: #fff; }
+    .pill-action.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    /* Dark Floating Callout on Map (Signature Reference Element) */
+    .callout-marker-wrap {
+      background: transparent !important;
+      border: none !important;
+    }
+    .dark-callout {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+      transform: translate(-50%, calc(-100% - 18px));
+      width: max-content;
+      pointer-events: auto;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.24));
       position: relative;
-      height: 730px;
-      border-radius: var(--radius);
-      overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      background: #cbd5e1;
-      user-select: none;
+      animation: calloutPop 0.2s ease-out;
     }
-    #map { width: 100%; height: 100%; }
-
-    #swipe-handle {
+    @keyframes calloutPop {
+      from { opacity: 0; transform: translate(-50%, calc(-100% - 10px)) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, calc(-100% - 18px)) scale(1); }
+    }
+    .dc-seg {
+      background: #141517;
+      color: #ffffff;
+      border-radius: 13px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .dc-seg.wide { min-width: 118px; padding: 10px 18px; }
+    .dc-val {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .dc-val.amber { color: #f6bc46; }
+    .dc-lbl {
+      font-size: 9.5px;
+      font-weight: 500;
+      color: #a3aba7;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+    .dark-callout::after {
+      content: "";
       position: absolute;
-      top: 0; bottom: 0;
+      bottom: -6px;
       left: 50%;
-      width: 3px;
-      background: #ffffff;
-      box-shadow: 0 0 10px rgba(0,0,0,0.55);
-      z-index: 620;
-      cursor: ew-resize;
+      transform: translateX(-50%) rotate(45deg);
+      width: 12px;
+      height: 12px;
+      background: #141517;
+      border-radius: 2px;
+    }
+
+    /* Amber Glowing Map Dots */
+    .amber-dot-icon {
+      background: transparent !important;
+      border: none !important;
+    }
+    .amber-dot {
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(238, 169, 35, 1) 0%, rgba(238, 169, 35, 0.85) 36%, rgba(238, 169, 35, 0.25) 68%, rgba(238, 169, 35, 0) 100%);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .amber-dot::after {
+      content: "";
+      width: 34%;
+      height: 34%;
+      border-radius: 50%;
+      background: #e5990c;
+      border: 1.5px solid #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+    .amber-dot.critical {
+      background: radial-gradient(circle, rgba(220, 76, 62, 0.95) 0%, rgba(238, 169, 35, 0.78) 38%, rgba(238, 169, 35, 0.24) 70%, rgba(238, 169, 35, 0) 100%);
+    }
+    .amber-dot.critical::after { background: #dc4c3e; }
+    .amber-dot.selected {
+      transform: scale(1.25);
+      filter: drop-shadow(0 0 10px rgba(238, 169, 35, 0.7));
+    }
+    .amber-dot:hover { transform: scale(1.22); }
+
+    /* Bottom-Right Floating Black FAB on Map */
+    .map-fab {
+      position: absolute;
+      right: 16px;
+      bottom: 24px;
+      z-index: 800;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .map-fab:hover { transform: scale(1.07); background: #262a2e; }
+
+    /* Bottom-Left Map Legend Pill & Opacity */
+    .map-bottom-left {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mini-legend {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(17, 19, 21, 0.06);
+      border-radius: 12px;
+      padding: 6px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      box-shadow: var(--shadow-float);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .opacity-chip {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(17, 19, 21, 0.06);
+      border-radius: 12px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      box-shadow: var(--shadow-float);
+    }
+    .opacity-chip input[type="range"] {
+      width: 68px;
+      accent-color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Guided Tour Bar */
+    .tour-bar {
       display: none;
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 860;
+      width: min(560px, calc(100% - 130px));
+      background: rgba(20, 21, 23, 0.95);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+    }
+    .tour-bar.show { display: flex; }
+    .tour-step { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #f6bc46; }
+    .tour-title { font-size: 13px; font-weight: 700; margin-top: 1px; }
+    .tour-desc { font-size: 11.5px; color: #c9d1cd; margin-top: 2px; line-height: 1.35; }
+    .tour-btns { display: flex; gap: 5px; flex-shrink: 0; }
+    .tour-btns button {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tour-btns button.next { background: var(--amber); color: var(--ink); border-color: var(--amber); }
+
+    /* Swipe Curtain */
+    #swipe-handle {
+      display: none;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #141517;
+      z-index: 750;
+      cursor: ew-resize;
+      left: 50%;
     }
     #swipe-handle.show { display: block; }
     #swipe-knob {
@@ -294,962 +533,2369 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      background: #0f172a;
-      border: 2.5px solid #fff;
+      background: #141517;
       color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      border: 2px solid #fff;
+      display: grid;
+      place-items: center;
       font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.35);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
     .swipe-tag {
+      display: none;
       position: absolute;
-      top: 14px;
-      z-index: 615;
-      background: rgba(15, 23, 42, 0.85);
+      top: 64px;
+      z-index: 760;
+      background: rgba(20, 21, 23, 0.85);
       color: #fff;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      display: none;
       pointer-events: none;
     }
     .swipe-tag.show { display: block; }
-    #swipe-left-tag { top: 52px; left: 54px; }
-    #swipe-right-tag { right: 14px; }
+    #swipe-left-tag { left: 16px; }
+    #swipe-right-tag { right: 16px; }
 
-    .map-top-btns {
-      position: absolute;
-      top: 14px;
-      left: 54px;
-      z-index: 620;
-      display: flex;
-      gap: 6px;
+    /* Leaflet Overrides */
+    .leaflet-control-zoom {
+      border: none !important;
+      box-shadow: var(--shadow-float) !important;
+      border-radius: 12px !important;
+      overflow: hidden;
+      margin-top: 64px !important;
+      margin-right: 14px !important;
     }
-    .float-btn {
-      background: rgba(255,255,255,0.95);
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.13);
+    .leaflet-control-zoom a {
+      background: rgba(255, 255, 255, 0.96) !important;
+      color: var(--ink) !important;
+      border-bottom: 1px solid var(--border) !important;
+      width: 34px !important;
+      height: 34px !important;
+      line-height: 34px !important;
+      font-weight: 700;
+    }
+    .leaflet-control-attribution {
+      background: rgba(255, 255, 255, 0.72) !important;
+      font-size: 9.5px !important;
+      border-top-left-radius: 8px;
+      padding: 1px 6px !important;
+    }
+
+    /* ======= BOTTOM BENTO ROW ======= */
+    .bottom-bento {
+      display: grid;
+      grid-template-columns: minmax(0, 2.05fr) minmax(260px, 1fr);
+      gap: 14px;
+      flex: 0 0 auto;
+    }
+
+    /* Location Detail Card (matches reference split card) */
+    .location-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(190px, 0.85fr);
+      overflow: hidden;
+      min-height: 226px;
+    }
+    .loc-left {
+      padding: 18px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-width: 0;
+    }
+    .loc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .loc-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .loc-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--ink);
     }
-    .float-btn:hover { background: #fff; }
-    .float-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-
-    .map-legend {
-      position: absolute;
-      bottom: 16px;
-      left: 14px;
-      z-index: 610;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(6px);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 11px;
-      box-shadow: var(--shadow);
-      max-width: 240px;
-    }
-    .leg-row { display: flex; align-items: center; gap: 7px; margin-top: 3px; }
-    .swatch { width: 13px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.18); flex-shrink: 0; }
-    .swatch.line { height: 3px; border: none; border-radius: 2px; }
-
-    /* Guided Tour Bar */
-    .tour-bar {
-      position: absolute;
-      bottom: 24px;
-      left: 266px;
-      right: 14px;
-      z-index: 640;
-      background: rgba(10, 29, 55, 0.95);
-      backdrop-filter: blur(8px);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 12px;
-      padding: 10px 14px;
-      display: none;
-      align-items: center;
-      gap: 14px;
-      max-width: 720px;
-      margin-left: auto;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.35);
-    }
-    .tour-bar.show { display: flex; }
-    .tour-text { flex: 1; }
-    .tour-step { font-size: 10px; font-weight: 800; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.06em; }
-    .tour-title { font-size: 13.5px; font-weight: 700; margin-top: 1px; }
-    .tour-desc { font-size: 11.5px; color: #cbd5e1; margin-top: 1px; line-height: 1.35; }
-    .tour-btns { display: flex; gap: 5px; flex-shrink: 0; }
-    .tour-btns button {
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.22);
-      color: #fff;
-      padding: 6px 10px;
-      border-radius: 7px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tour-btns button:hover { background: rgba(255,255,255,0.25); }
-    .tour-btns button.next { background: #2563eb; border-color: #3b82f6; }
-
-    /* Inspector Card */
-    .inspector-card {
-      position: absolute;
-      top: 52px;
-      right: 14px;
-      z-index: 650;
-      width: 294px;
-      background: rgba(255,255,255,0.97);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--accent);
-      border-radius: 10px;
-      padding: 12px 14px;
-      box-shadow: 0 10px 28px rgba(15,23,42,0.18);
-      display: none;
-    }
-    .inspector-card.show { display: block; }
-    .inspector-hdr { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
-    .inspector-hdr h3 { font-size: 15px; color: #7f1d1d; display: flex; align-items: center; gap: 6px; }
-    .close-btn { background: none; border: none; font-size: 19px; cursor: pointer; color: #64748b; line-height: 1; }
-    .priority-bar {
-      margin-top: 8px;
-      background: #e2e8f0;
-      height: 7px;
+    .tier-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
       border-radius: 999px;
-      overflow: hidden;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
-    .priority-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #dc2626); }
-    .inspector-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 9px;
-    }
-    .stat-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 7px;
-      padding: 5px 8px;
-    }
-    .stat-box .k { font-size: 9.5px; text-transform: uppercase; color: #64748b; font-weight: 700; }
-    .stat-box .v { font-size: 12.5px; font-weight: 700; color: var(--ink); }
-    .gmap-link {
-      display: inline-block;
-      margin-top: 9px;
-      width: 100%;
-      text-align: center;
-      padding: 7px;
-      background: var(--navy);
-      color: #fff;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 7px;
-    }
-    .gmap-link:hover { background: #1e3a5f; }
+    .tier-Critical { background: var(--danger-soft); color: var(--danger); }
+    .tier-High { background: var(--amber-soft); color: var(--amber-deep); }
+    .tier-Moderate { background: var(--teal-soft); color: var(--teal); }
 
-    /* Analytics Tab */
+    .loc-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .loc-meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+    .loc-date { color: var(--muted); font-weight: 500; }
+
+    .fav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s, background 0.14s;
+    }
+    .fav-btn:hover { background: var(--amber-soft); transform: scale(1.06); }
+    .fav-btn.saved svg { fill: var(--amber); stroke: var(--amber); }
+
+    /* 3 Gray KPI Mini-Tiles */
+    .kpi-tiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .kpi-tile {
+      background: var(--tile-bg);
+      border-radius: var(--radius-tile);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 102px;
+    }
+    .kpi-tile-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink-soft);
+      display: grid;
+      place-items: center;
+    }
+    .kpi-tile-lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .kpi-tile-val {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    /* Right Crop Preview Image inside Location Card */
+    .loc-preview {
+      position: relative;
+      background: #e5eae7;
+      overflow: hidden;
+      min-height: 226px;
+    }
+    #patch-crop-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .preview-overlay-bar {
+      position: absolute;
+      inset: auto 10px 10px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .preview-tag {
+      background: rgba(17, 19, 21, 0.78);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .preview-link {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+      transition: background 0.12s;
+    }
+    .preview-link:hover { background: #fff; }
+
+    /* Right Gauge Card (matches "Tenants" semicircle gauge card) */
+    .gauge-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      padding: 18px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 226px;
+    }
+    .gauge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .gauge-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .gauge-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.38;
+      max-width: 195px;
+    }
+    .tier-avatars {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .tier-av {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      display: grid;
+      place-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-left: -7px;
+      cursor: pointer;
+      transition: transform 0.14s;
+    }
+    .tier-av:first-child { margin-left: 0; }
+    .tier-av:hover { transform: translateY(-2px); z-index: 2; }
+    .av-crit { background: #fdeeed; color: #c7372a; }
+    .av-high { background: #fef3d6; color: #b77406; }
+    .av-mod  { background: #e4f2ee; color: #0f6b63; }
+
+    .gauge-mode-tabs {
+      display: inline-flex;
+      background: var(--tile-bg);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+      margin-top: 8px;
+      align-self: flex-start;
+    }
+    .gm-btn {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .gm-btn.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .gauge-svg-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      height: 112px;
+      margin-top: 4px;
+    }
+    .gauge-svg-wrap svg {
+      width: 220px;
+      height: 116px;
+      overflow: visible;
+    }
+    .gauge-arc-fill {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gauge-center {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+    .gauge-num {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.05;
+    }
+    .gauge-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* ======= SECONDARY VIEWS ======= */
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .page-head h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; }
+    .page-head p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    .kpi-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .stat-card .lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .stat-card .val { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; }
+    .stat-card .sub { font-size: 11px; color: var(--ink-soft); margin-top: 3px; }
+
     .charts-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 15px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
       margin-bottom: 16px;
     }
     .card {
-      background: var(--surface);
+      background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
+      border-radius: var(--radius-card);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
     }
-    .card h2 { font-size: 14.5px; font-weight: 700; margin-bottom: 8px; color: var(--navy); }
-    .cm-table, .pri-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
-    .cm-table th, .cm-table td, .pri-table th, .pri-table td { border: 1px solid var(--border); padding: 7px; text-align: center; }
-    .cm-table th, .pri-table th { background: #f1f5f9; font-weight: 700; font-size: 11px; }
-    .pri-table td.left { text-align: left; }
+    .card h2 {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    .card p.note { font-size: 11.5px; color: var(--muted); margin-top: -6px; margin-bottom: 10px; }
 
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    table.clean-table th {
+      text-align: left;
+      padding: 10px 10px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.clean-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--tile-bg);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    table.clean-table tr.clickable { cursor: pointer; transition: background 0.12s; }
+    table.clean-table tr.clickable:hover { background: var(--tile-bg); }
+    table.clean-table td.num, table.clean-table th.num { text-align: right; }
+
+    .cm-table { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 11.5px; }
+    .cm-table th { font-size: 10.5px; color: var(--muted); padding: 4px; font-weight: 700; }
+    .cm-table td { text-align: center; padding: 10px 6px; border-radius: 10px; font-weight: 600; }
+
+    /* Gallery */
     .gallery-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 15px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
     }
     .gallery-card img {
       width: 100%;
-      border-radius: 8px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       cursor: zoom-in;
       display: block;
       margin-top: 8px;
     }
-    .gallery-card p { font-size: 12px; color: var(--muted); }
 
-    /* Methodology Tab */
-    .steps-row {
+    /* Pipeline & Downloads */
+    .steps-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
-      margin: 10px 0 16px;
+      margin-bottom: 16px;
     }
-    .step-card {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--blue);
-      border-radius: 10px;
-      padding: 13px;
+    .step-tile {
+      background: var(--tile-bg);
+      border-radius: var(--radius-tile);
+      padding: 14px 16px;
     }
-    .step-num { font-size: 10.5px; font-weight: 800; color: var(--blue); text-transform: uppercase; }
-    .step-card h3 { font-size: 13.5px; margin: 4px 0 5px; }
-    .step-card p { font-size: 12px; color: var(--muted); }
-    .formula-box {
-      background: #0f172a;
-      color: #e2e8f0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      padding: 12px 15px;
-      border-radius: 8px;
-      margin-top: 8px;
-      overflow-x: auto;
-    }
-    .callout {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-left: 4px solid #f59e0b;
-      border-radius: 8px;
-      padding: 12px 15px;
-      font-size: 12.5px;
-      color: #78350f;
-      margin-top: 12px;
-    }
+    .step-tile .num { font-size: 10.5px; font-weight: 800; color: var(--amber-deep); text-transform: uppercase; letter-spacing: 0.06em; }
+    .step-tile h3 { font-size: 13.5px; font-weight: 700; margin: 4px 0; }
+    .step-tile p { font-size: 12px; color: var(--ink-soft); line-height: 1.45; }
 
-    /* Downloads Tab */
+    .formula-box {
+      background: #141517;
+      color: #e6ece9;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+    .callout-note {
+      background: var(--amber-soft);
+      border: 1px solid #f4d898;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 12.2px;
+      line-height: 1.55;
+      color: #5a3c03;
+    }
     .dl-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 12px;
+      margin-top: 14px;
     }
     .dl-card {
-      background: var(--surface);
+      background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: var(--radius-card);
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
-      box-shadow: var(--shadow);
+      gap: 12px;
+      box-shadow: var(--shadow-card);
     }
-    .dl-card h3 { font-size: 14px; color: var(--navy); }
-    .dl-card p { font-size: 12px; color: var(--muted); }
-    .dl-link {
-      display: inline-block;
-      padding: 7px 12px;
-      background: #eff6ff;
-      color: var(--blue);
-      border: 1px solid #bfdbfe;
-      border-radius: 7px;
+    .dl-card h3 { font-size: 13.5px; font-weight: 700; }
+    .dl-card p { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink);
+      color: #fff;
       text-decoration: none;
       font-size: 12px;
-      font-weight: 600;
-      text-align: center;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 10px;
+      transition: background 0.14s;
     }
-    .dl-link:hover { background: var(--blue); color: #fff; }
+    .dl-btn:hover { background: #292d31; }
+
+    /* Compact status chips inside Location card */
+    .loc-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+    .info-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--tile-bg);
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+    .info-chip.warn { background: var(--amber-soft); color: var(--amber-deep); }
+    .info-chip.danger { background: var(--danger-soft); color: var(--danger); }
+    .info-chip.ok { background: var(--teal-soft); color: var(--teal); }
+    .report-btn {
+      margin-left: auto;
+      border: 1px solid var(--border-strong);
+      background: var(--ink);
+      color: #fff;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s;
+    }
+    .report-btn:hover { background: #2b3035; }
+
+    /* 1-Page Report Modal */
+    #report-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 18, 20, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 2100;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    #report-modal.open { display: flex; }
+    .report-sheet {
+      width: min(820px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 26px 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    }
+    .report-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .report-hdr h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .report-hdr p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .r-box { background: var(--tile-bg); border-radius: 12px; padding: 10px 12px; }
+    .r-box .k { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .r-box .v { font-size: 17px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .report-cols {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .r-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 12.2px;
+      line-height: 1.5;
+    }
+    .r-card h3 { font-size: 12.5px; font-weight: 800; margin-bottom: 6px; color: var(--ink); }
+    .r-svc-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 12px;
+    }
+    .r-svc-row:last-child { border-bottom: none; }
+    .report-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .report-imgs img, .report-imgs canvas {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #e6ece9;
+    }
+    .r-img-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 4px; text-align: center; }
+
+    /* AI Assistant Drawer */
+    #chat-drawer {
+      display: none;
+      position: fixed;
+      right: 26px;
+      bottom: 84px;
+      width: min(370px, calc(100vw - 32px));
+      height: 460px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 20px 54px rgba(17, 24, 22, 0.22);
+      z-index: 1600;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #chat-drawer.open { display: flex; }
+    .chat-hdr {
+      background: var(--ink);
+      color: #fff;
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-hdr h3 { font-size: 13.5px; font-weight: 700; }
+    .chat-hdr span { font-size: 10.5px; color: #f6bc46; display: block; font-weight: 600; }
+    .chat-close {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .chat-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: var(--shell-bg);
+    }
+    .c-msg {
+      max-width: 88%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 12.2px;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+    .c-msg.bot { background: #fff; border: 1px solid var(--border); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .c-msg.user { background: var(--ink); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-suggestions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding: 7px 10px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+    }
+    .c-chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--tile-bg);
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+    .c-chip:hover { background: var(--amber-soft); color: var(--amber-deep); border-color: #f4d898; }
+    .chat-form {
+      display: flex;
+      gap: 6px;
+      padding: 9px 10px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+    .chat-form input {
+      flex: 1;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .chat-form button {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 13px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .tl-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 15px 17px;
+      box-shadow: var(--shadow-card);
+    }
+    .tl-year { font-size: 11px; font-weight: 800; color: var(--amber-deep); text-transform: uppercase; letter-spacing: 0.06em; }
+    .tl-date { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .tl-meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
 
     /* Lightbox */
     #lightbox {
-      position: fixed; inset: 0;
-      background: rgba(2, 6, 23, 0.9);
-      display: none; align-items: center; justify-content: center;
-      z-index: 2500; padding: 20px; cursor: zoom-out;
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 15, 0.86);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
     }
     #lightbox.open { display: flex; }
-    #lightbox img { max-width: 96%; max-height: 94%; border-radius: 8px; background: #fff; }
+    #lightbox img { max-width: 95%; max-height: 92vh; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
 
-    footer {
-      text-align: center;
-      font-size: 12px;
-      color: #64748b;
-      padding: 16px 24px 26px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .bottom-bento { grid-template-columns: 1fr; }
+      .charts-grid, .gallery-grid { grid-template-columns: 1fr; }
+      .kpi-row-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 820px) {
+      body { padding: 8px; }
+      .app-shell { grid-template-columns: 1fr; min-height: calc(100vh - 16px); border-radius: 18px; }
+      .sidebar {
+        flex-direction: row;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 14px;
+      }
+      .nav-stack { flex-direction: row; gap: 6px; }
+      .icon-btn[data-tip]::after { display: none; }
+      .location-card { grid-template-columns: 1fr; }
+      .loc-preview { min-height: 170px; }
+      .map-topbar { flex-wrap: wrap; }
+      .filter-pills { margin-left: 0; width: 100%; }
+      .kpi-tiles { gap: 7px; }
+      .kpi-tile-val { font-size: 18px; }
     }
 
     @media print {
-      nav.tabs, .map-top-btns, .tour-bar, #swipe-handle, .swipe-tag { display: none !important; }
-      .tab-panel { display: block !important; page-break-after: always; }
-      header { background: #0a1d37 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff; padding: 0; }
+      .app-shell { box-shadow: none; border: none; grid-template-columns: 1fr; }
+      .sidebar, .map-topbar, .map-fab, .tour-bar { display: none !important; }
+      .view-panel { display: flex !important; page-break-after: always; }
     }
   </style>
 </head>
 <body>
-
-<header>
-  <div class="header-top">
-    <div>
-      <div class="badge-row">
-        <span class="badge cyan">Urban Geospatial Analysis</span>
+  <div class="app-shell">
+    <!-- Slim Left Navigation Rail -->
+    <aside class="sidebar">
+      <div class="brand-mark" id="brand-home" title="Chennai Urban Atlas — Reset View">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <circle cx="9.2" cy="9.2" r="4.1" fill="#111315"/>
+          <circle cx="18.8" cy="9.2" r="4.1" fill="#111315"/>
+          <circle cx="9.2" cy="18.8" r="4.1" fill="#111315"/>
+          <circle cx="18.8" cy="18.8" r="4.1" fill="#111315"/>
+          <circle cx="14" cy="14" r="2.6" fill="#eea923"/>
+        </svg>
       </div>
-      <h1>Identification of Informal Neighbourhoods in Chennai</h1>
-      <p class="sub">Central Chennai (Cooum River &amp; Buckingham Canal) • 2026-03-05 • 8,545 Building Footprints</p>
-    </div>
-    <div class="kpi-strip">
-      <div class="kpi"><div class="val" id="kpi-area">16.16 km²</div><div class="lbl">AOI (Min 10)</div></div>
-      <div class="kpi"><div class="val" id="kpi-patches">35</div><div class="lbl">Patches ≥ 0.5 ha</div></div>
-      <div class="kpi"><div class="val" id="kpi-oa">91.5%</div><div class="lbl">Holdout OA</div></div>
-      <div class="kpi"><div class="val" id="kpi-flood">51.2%</div><div class="lbl">&lt; 300 m Water</div></div>
-    </div>
-  </div>
-</header>
 
-<nav class="tabs">
-  <div class="tabs-inner">
-    <div class="tab-group">
-      <button class="tab-btn active" data-tab="map-tab">Interactive Map</button>
-      <button class="tab-btn" data-tab="analytics-tab">Analytics &amp; Maps</button>
-      <button class="tab-btn" data-tab="method-tab">Methodology &amp; Limits</button>
-      <button class="tab-btn" data-tab="downloads-tab">Data &amp; Downloads</button>
-    </div>
-    <div class="nav-actions">
-      <button class="action-btn" id="btn-export-csv">Export CSV</button>
-      <button class="action-btn primary" id="btn-print">Print / PDF Report</button>
-    </div>
-  </div>
-</nav>
+      <nav class="nav-stack" aria-label="Primary Views">
+        <button class="icon-btn active" data-view="map-view" data-tip="Map Dashboard" aria-label="Map Dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+        </button>
+        <button class="icon-btn" data-view="analytics-view" data-tip="Analytics &amp; Maps" aria-label="Analytics and Maps">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        </button>
+        <button class="icon-btn" data-view="patches-view" data-tip="All 35 Patches" aria-label="All 35 Patches">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+        </button>
+        <button class="icon-btn" data-view="method-view" data-tip="Method &amp; Downloads" aria-label="Methodology and Downloads">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+        </button>
+      </nav>
 
-<main>
-  <!-- TAB 1: INTERACTIVE MAP -->
-  <section id="map-tab" class="tab-panel active">
-    <div class="map-layout">
-      <aside class="panel">
-        <div class="panel-section">
-          <div class="panel-title">Basemap &amp; Compare</div>
-          <div class="btn-group">
-            <button class="pill-btn active" data-base="osm">Street Map</button>
-            <button class="pill-btn" data-base="sat">Satellite (Ref)</button>
-            <button class="pill-btn full" id="btn-swipe">Enable Before / After Swipe Curtain</button>
+      <div class="nav-stack">
+        <button class="icon-btn" id="btn-tour-nav" data-tip="6-Stop Guided Tour" aria-label="Start Guided Tour">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-export-csv" data-tip="Export CSV" aria-label="Export CSV">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-print" data-tip="Print / PDF Report" aria-label="Print Report">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        </button>
+        <button class="icon-btn dark-badge" id="btn-reset-aoi" data-tip="Reset AOI" aria-label="Reset AOI">CH</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- VIEW 1: MAP DASHBOARD -->
+      <section id="map-view" class="view-panel active">
+        <div class="map-stage" id="map-wrap">
+          <div id="map"></div>
+
+          <!-- Floating Top Search & Filter Pills -->
+          <div class="map-topbar">
+            <div class="search-shell">
+              <div class="search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="map-search" placeholder="Search neighbourhood ID or street..." autocomplete="off" />
+              </div>
+              <div class="search-results" id="search-results"></div>
+            </div>
+
+            <div class="filter-pills">
+              <select id="filter-tier" class="pill-select" title="Filter by Priority Tier">
+                <option value="ALL">Priority Tier: All (35)</option>
+                <option value="Critical">Critical (3)</option>
+                <option value="High">High (4)</option>
+                <option value="Moderate">Moderate (28)</option>
+              </select>
+
+              <select id="filter-overlay" class="pill-select" title="Raster Overlay Layer">
+                <option value="none" selected>Show: Clean Map</option>
+                <option value="classified">Show: Classified</option>
+                <option value="isli">Show: ISLI Index</option>
+                <option value="ndvi">Show: NDVI</option>
+                <option value="dndbi">Show: ΔNDBI Change</option>
+                <option value="baseline">Show: 2025 Baseline</option>
+                <option value="truecolor">Show: 2026 True Color</option>
+              </select>
+
+              <select id="filter-basemap" class="pill-select" title="Basemap Style">
+                <option value="light">Map: Light Clean</option>
+                <option value="osm">Map: Streets</option>
+                <option value="sat">Map: Satellite</option>
+              </select>
+
+              <select id="filter-corridors" class="pill-select" title="Context Corridors">
+                <option value="none" selected>Corridors: Off</option>
+                <option value="water">Waterways Only</option>
+                <option value="rail">Rail / MRTS Only</option>
+                <option value="both">All Corridors</option>
+              </select>
+
+              <select id="filter-amenities" class="pill-select" title="Civic Amenities Layer">
+                <option value="none" selected>Services: Off</option>
+                <option value="all">Services: All (292)</option>
+                <option value="school">Schools (62)</option>
+                <option value="hospital">Hospitals (99)</option>
+                <option value="transit">Transit Stops (119)</option>
+                <option value="toilet">Public Toilets (12)</option>
+              </select>
+
+              <button class="pill-action" id="btn-swipe" title="Toggle Before/After Swipe Curtain">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>
+                Swipe
+              </button>
+            </div>
+          </div>
+
+          <!-- Swipe Elements -->
+          <span class="swipe-tag" id="swipe-left-tag">Basemap</span>
+          <span class="swipe-tag" id="swipe-right-tag">Classified Overlay</span>
+          <div id="swipe-handle"><div id="swipe-knob">⇔</div></div>
+
+          <!-- Bottom-Left Subtle Legend & Opacity -->
+          <div class="map-bottom-left">
+            <div class="mini-legend">
+              <span class="leg-item"><span class="leg-dot" style="background:#dc4c3e"></span>Critical (3)</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#eea923"></span>High / Moderate</span>
+              <span class="leg-item" id="map-provider-chip" style="color:#4e5653; border-left:1px solid #e6ebe8; padding-left:8px;">Light Vector/Retina</span>
+            </div>
+            <div class="opacity-chip" id="opacity-chip" style="opacity:0.45;">
+              <span>Overlay</span>
+              <input type="range" id="opacity-slider" min="0" max="1" step="0.05" value="0.55" />
+              <span id="opacity-val">55%</span>
+            </div>
+          </div>
+
+          <!-- Floating AI Assistant Button (Black FAB) -->
+          <button class="map-fab" id="btn-chat-fab" title="Ask AI Assistant" aria-label="Ask AI Assistant">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </button>
+
+          <!-- Guided Tour Bar -->
+          <div class="tour-bar" id="tour-bar">
+            <div>
+              <div class="tour-step" id="tour-step">Stop 1 / 6</div>
+              <div class="tour-title" id="tour-title">Central Chennai Overview</div>
+              <div class="tour-desc" id="tour-desc">16.16 km² corridor spanning Cooum River &amp; Buckingham Canal.</div>
+            </div>
+            <div class="tour-btns">
+              <button id="tour-prev">←</button>
+              <button class="next" id="tour-next">Next →</button>
+              <button id="tour-close">✕</button>
+            </div>
           </div>
         </div>
 
-        <div class="panel-section">
-          <div class="panel-title">Satellite Overlay Layer</div>
-          <div class="btn-group">
-            <button class="pill-btn active" data-overlay="classified">Classified</button>
-            <button class="pill-btn" data-overlay="isli">ISLI Risk</button>
-            <button class="pill-btn" data-overlay="ndvi">NDVI Veg</button>
-            <button class="pill-btn" data-overlay="truecolor">True Color</button>
-            <button class="pill-btn full" data-overlay="none">Hide Raster Overlay</button>
-          </div>
-          <div class="slider-row">
-            <span>Opacity</span>
-            <input type="range" id="opacity-slider" min="0" max="1" step="0.05" value="0.8" />
-            <span id="opacity-val">80%</span>
+        <!-- Bottom Bento Row -->
+        <div class="bottom-bento">
+          <!-- Selected Location Split Card -->
+          <section class="location-card" aria-label="Selected Neighbourhood Details">
+            <div class="loc-left">
+              <div>
+                <div class="loc-header">
+                  <div style="min-width:0;">
+                    <div class="loc-title-row">
+                      <span class="loc-title" id="card-title">Location</span>
+                      <span class="tier-pill tier-Critical" id="card-tier">Critical</span>
+                    </div>
+                    <div class="loc-sub" id="card-address">Select a neighbourhood on the map</div>
+                    <div class="loc-meta-line">
+                      <span id="card-coords">—</span>
+                      <span class="loc-date" id="card-date">05 Mar 2026</span>
+                    </div>
+                    <div class="loc-chips">
+                      <span class="info-chip" id="chip-elev">Elev —</span>
+                      <span class="info-chip" id="chip-flood">Flood —</span>
+                      <span class="info-chip" id="chip-landuse">Check —</span>
+                      <button class="report-btn" id="btn-vision-check" style="background:#eea923; color:#111315; border-color:#eea923;" title="Run AI Vision check on high-res satellite image">AI Vision</button>
+                      <button class="report-btn" id="btn-open-report" title="Generate 1-Page Summary Report">1-Page Report</button>
+                    </div>
+                  </div>
+                  <button class="fav-btn" id="btn-fav" title="Bookmark Patch" aria-label="Bookmark Patch">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="kpi-tiles">
+                <div class="kpi-tile">
+                  <div class="kpi-tile-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                  </div>
+                  <div>
+                    <div class="kpi-tile-lbl">&lt; 100m Water</div>
+                    <div class="kpi-tile-val" id="tile-flood">—</div>
+                  </div>
+                </div>
+                <div class="kpi-tile">
+                  <div class="kpi-tile-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </div>
+                  <div>
+                    <div class="kpi-tile-lbl">1-Yr Persistence</div>
+                    <div class="kpi-tile-val" id="tile-persist">—</div>
+                  </div>
+                </div>
+                <div class="kpi-tile">
+                  <div class="kpi-tile-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+                  </div>
+                  <div>
+                    <div class="kpi-tile-lbl">Mean NDVI</div>
+                    <div class="kpi-tile-val" id="tile-ndvi">—</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="loc-preview">
+              <canvas id="patch-crop-canvas" width="420" height="320"></canvas>
+              <div class="preview-overlay-bar">
+                <span class="preview-tag" id="preview-tag">Sentinel-2 10m</span>
+                <a class="preview-link" id="preview-gmap" href="#" target="_blank" rel="noopener">Satellite ↗</a>
+              </div>
+            </div>
+          </section>
+
+          <!-- Summary Arc Gauge Card -->
+          <section class="gauge-card" aria-label="Study Area Risk Overview">
+            <div>
+              <div class="gauge-header">
+                <div>
+                  <div class="gauge-title" id="gauge-title">Risk Summary</div>
+                  <div class="gauge-sub" id="gauge-sub">88.6% persistent across 2025–2026 in 16.16 km² corridor.</div>
+                </div>
+                <div class="tier-avatars" title="Filter by tier count">
+                  <span class="tier-av av-crit" data-quick-tier="Critical" title="3 Critical patches">3</span>
+                  <span class="tier-av av-high" data-quick-tier="High" title="4 High patches">4</span>
+                  <span class="tier-av av-mod" data-quick-tier="Moderate" title="28 Moderate patches">28</span>
+                </div>
+              </div>
+              <div class="gauge-mode-tabs">
+                <button class="gm-btn active" data-gmode="persist">Persistence</button>
+                <button class="gm-btn" data-gmode="flood">Flood 300m</button>
+                <button class="gm-btn" data-gmode="accuracy">Accuracy</button>
+              </div>
+            </div>
+
+            <div class="gauge-svg-wrap">
+              <svg viewBox="0 0 220 120" aria-hidden="true">
+                <path d="M 22 106 A 88 88 0 0 1 198 106" fill="none" stroke="#ecefed" stroke-width="18" stroke-linecap="round"/>
+                <path id="gauge-arc" class="gauge-arc-fill" d="M 22 106 A 88 88 0 0 1 198 106" fill="none" stroke="#eea923" stroke-width="18" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="31.5"/>
+              </svg>
+              <div class="gauge-center">
+                <div class="gauge-num" id="gauge-num">88.6%</div>
+                <div class="gauge-lbl" id="gauge-lbl">Persistent Pixels</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ANALYTICS & MAPS -->
+      <section id="analytics-view" class="view-panel view-scroll">
+        <div class="page-head">
+          <div>
+            <h1>Analytics &amp; Validation Maps</h1>
+            <p>Central Chennai (Cooum River &amp; Buckingham Canal) • Sentinel-2C 2026-03-05 • 8,545 OSM buildings</p>
           </div>
         </div>
 
-        <div class="panel-section">
-          <div class="panel-title">OSM Context Corridors</div>
-          <div class="btn-group">
-            <button class="pill-btn toggle-on" id="toggle-water">Waterways</button>
-            <button class="pill-btn toggle-on" id="toggle-rail">Rail / MRTS</button>
+        <div class="kpi-row-4">
+          <div class="stat-card"><div class="lbl">Study Area</div><div class="val" id="an-area">16.16 km²</div><div class="sub">Exceeds 10 km² minimum</div></div>
+          <div class="stat-card"><div class="lbl">Mapped Patches</div><div class="val" id="an-patches">35</div><div class="sub">2.464 km² total (≥ 0.5 ha)</div></div>
+          <div class="stat-card"><div class="lbl">Holdout Accuracy</div><div class="val" id="an-oa">91.5%</div><div class="sub">Cohen's κ = 0.867</div></div>
+          <div class="stat-card"><div class="lbl">Flood Risk (&lt;300m)</div><div class="val" id="an-flood">51.2%</div><div class="sub">1.333 km² near waterways</div></div>
+        </div>
+
+        <div class="timeline-row" id="timeline-3yr"></div>
+
+        <div class="charts-grid">
+          <div class="card">
+            <h2>Civic Service Gaps (Missing within 500 m)</h2>
+            <p class="note">Number of the 35 patches lacking each public service within 500 m (from 292 OpenStreetMap features).</p>
+            <canvas id="gapsChart" height="200"></canvas>
+          </div>
+          <div class="card">
+            <h2>Commercial Check &amp; Elevation Risk</h2>
+            <p class="note">Cross-checked with 221 OSM commercial/market markers &amp; Open-Meteo DEM elevation.</p>
+            <div id="v3-summary-box" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;"></div>
           </div>
         </div>
 
-        <div class="panel-section">
-          <div class="panel-title">
-            <span>Priority Patches</span>
-            <span id="patch-count-lbl">35 shown</span>
+        <div class="charts-grid">
+          <div class="card">
+            <h2>Land Cover Breakdown (16.16 km²)</h2>
+            <canvas id="areaChart" height="210"></canvas>
           </div>
-          <div class="btn-group four" style="margin-bottom: 6px;">
-            <button class="pill-btn active" data-tier="ALL">All</button>
-            <button class="pill-btn" data-tier="Critical">Critical</button>
-            <button class="pill-btn" data-tier="High">High</button>
-            <button class="pill-btn" data-tier="Moderate">Mod</button>
+          <div class="card">
+            <h2>Riparian Flood-Risk Exposure</h2>
+            <p class="note">% of informal neighbourhood area within distance of Cooum River &amp; Buckingham Canal.</p>
+            <canvas id="floodChart" height="198"></canvas>
           </div>
-          <div class="filter-row">
-            <input type="text" id="patch-search" class="search-input" placeholder="Search ID or street..." />
-            <select id="patch-sort" class="sort-select" title="Sort patches">
-              <option value="priority">Priority ↓</option>
-              <option value="area">Area ↓</option>
-              <option value="water">Water ↑</option>
+          <div class="card">
+            <h2>Top 10 Predictive Features (Random Forest)</h2>
+            <canvas id="featChart" height="210"></canvas>
+          </div>
+          <div class="card">
+            <h2>400 m Spatially-Blocked Confusion Matrix</h2>
+            <p class="note">OA = 91.53% • κ = 0.867 • Unsupervised K-Means agreement = 82.5%</p>
+            <table class="cm-table" id="cm-table"></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Top 5 Priority Neighbourhoods</h2>
+          <div class="table-wrap">
+            <table class="clean-table" id="top5-table"></table>
+          </div>
+        </div>
+
+        <div class="gallery-grid">
+          <div class="card gallery-card">
+            <h2>Side-by-Side Presentation Map</h2>
+            <p class="note">Click any image to enlarge.</p>
+            <img src="outputs/informal_neighbourhoods_map.png" alt="Presentation Map" data-zoom />
+          </div>
+          <div class="card gallery-card">
+            <h2>Spectral Indices &amp; ISLI</h2>
+            <p class="note">False Color, NDVI, NDBI, and ISLI composite.</p>
+            <img src="outputs/spectral_indices_and_isli.png" alt="Spectral Indices and ISLI" data-zoom />
+          </div>
+          <div class="card gallery-card">
+            <h2>Validation Dashboard</h2>
+            <p class="note">Confusion matrix, feature importances &amp; areas.</p>
+            <img src="outputs/validation_and_stats.png" alt="Validation Dashboard" data-zoom />
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: ALL 35 PATCHES DIRECTORY -->
+      <section id="patches-view" class="view-panel view-scroll">
+        <div class="page-head">
+          <div>
+            <h1>All Mapped Neighbourhood Patches</h1>
+            <p>Click any row to inspect it on the interactive map with its floating callout and satellite crop.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="dir-search" class="pill-action" style="min-width:210px; font-weight:500;" placeholder="Filter by ID or street..." />
+            <select id="dir-tier" class="pill-select">
+              <option value="ALL">All Tiers</option>
+              <option value="Critical">Critical (3)</option>
+              <option value="High">High (4)</option>
+              <option value="Moderate">Moderate (28)</option>
+            </select>
+            <select id="dir-sort" class="pill-select">
+              <option value="priority">Sort: Priority ↓</option>
+              <option value="area">Sort: Area ↓</option>
+              <option value="water">Sort: Water Dist ↑</option>
+              <option value="persist">Sort: Persistence ↓</option>
             </select>
           </div>
-          <div class="patch-list" id="patch-list"></div>
         </div>
-      </aside>
-
-      <div class="map-wrap" id="map-wrap">
-        <div id="map"></div>
-
-        <div class="map-top-btns">
-          <button class="float-btn active" id="btn-tour">▶ Start 6-Stop Tour</button>
-          <button class="float-btn" id="reset-view">Reset AOI</button>
-        </div>
-
-        <span class="swipe-tag" id="swipe-left-tag">Basemap / Reference</span>
-        <span class="swipe-tag" id="swipe-right-tag">Overlay Layer</span>
-        <div id="swipe-handle"><div id="swipe-knob">⇔</div></div>
-
-        <div class="map-legend">
-          <strong>Map Legend</strong>
-          <div class="leg-row"><span class="swatch" style="background:#e31a1c"></span> Informal Neighbourhood (High)</div>
-          <div class="leg-row"><span class="swatch" style="background:#33a02c"></span> Vegetation &amp; Open Space</div>
-          <div class="leg-row"><span class="swatch" style="background:#1f78b4"></span> Water Bodies</div>
-          <div class="leg-row"><span class="swatch line" style="background:#0284c7"></span> Cooum River / Buckingham Canal</div>
-          <div class="leg-row"><span class="swatch line" style="background:#334155; border-top:2px dashed #334155;"></span> Rail / MRTS Corridor</div>
-        </div>
-
-        <div class="tour-bar" id="tour-bar">
-          <div class="tour-text">
-            <div class="tour-step" id="tour-step">Stop 1 / 6</div>
-            <div class="tour-title" id="tour-title">Central Chennai Overview</div>
-            <div class="tour-desc" id="tour-desc">16.16 km² corridor spanning Cooum River &amp; Buckingham Canal.</div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="clean-table" id="dir-table"></table>
           </div>
-          <div class="tour-btns">
-            <button id="tour-prev">←</button>
-            <button class="next" id="tour-next">Next →</button>
-            <button id="tour-close">✕</button>
+        </div>
+      </section>
+
+      <!-- VIEW 4: METHODOLOGY & DOWNLOADS -->
+      <section id="method-view" class="view-panel view-scroll">
+        <div class="page-head">
+          <div>
+            <h1>Methodology, Data &amp; Downloads</h1>
+            <p>Fully open, zero-API-key geospatial pipeline built with Python, Sentinel-2 L2A &amp; OpenStreetMap.</p>
           </div>
         </div>
 
-        <div class="inspector-card" id="inspector">
-          <div class="inspector-hdr">
-            <div>
-              <h3><span id="ins-id">INF-01</span> <span id="ins-tier" class="tier-badge tier-Critical">Critical</span></h3>
-              <div id="ins-loc" style="font-size:11.5px; color:#475569; margin-top:1px;">Locality</div>
-            </div>
-            <button class="close-btn" id="ins-close">&times;</button>
+        <div class="card" style="margin-bottom:16px;">
+          <h2>5-Step Geospatial Pipeline</h2>
+          <div class="steps-grid">
+            <div class="step-tile"><div class="num">Step 1</div><h3>Sentinel-2 L2A Imagery</h3><p>AWS Earth Search STAC (no key): 2026-03-05 scene (0.01% cloud) + 2025-02-13 baseline.</p></div>
+            <div class="step-tile"><div class="num">Step 2</div><h3>OSM Context &amp; Buildings</h3><p>3,198 context features (Cooum River, Buckingham Canal, rail, parks) + 8,545 building footprints.</p></div>
+            <div class="step-tile"><div class="num">Step 3</div><h3>23-Feature Stack</h3><p>NDVI, NDWI, MNDWI, NDBI, UI, BSI, Brightness, texture std, Sobel edges, corridor &amp; building metrics.</p></div>
+            <div class="step-tile"><div class="num">Step 4</div><h3>Random Forest + K-Means</h3><p>200-tree RF with 400 m spatially-blocked holdout (OA 91.5%, κ=0.867) cross-checked via K-Means.</p></div>
+            <div class="step-tile"><div class="num">Step 5</div><h3>Civic Priority Scoring</h3><p>50–300 m flood exposure buffers + 0–100 intervention score across 35 polygons (≥ 0.5 ha).</p></div>
           </div>
-          <div style="display:flex; justify-content:space-between; font-size:11px; margin-top:7px; font-weight:700;">
-            <span>Civic Priority Score</span>
-            <span id="ins-score">79.5 / 100</span>
-          </div>
-          <div class="priority-bar"><div class="priority-fill" id="ins-bar" style="width:79%;"></div></div>
-          <div class="inspector-grid">
-            <div class="stat-box"><div class="k">Area</div><div class="v" id="ins-area">—</div></div>
-            <div class="stat-box"><div class="k">Mean ISLI</div><div class="v" id="ins-isli">—</div></div>
-            <div class="stat-box"><div class="k">Mean NDVI</div><div class="v" id="ins-ndvi">—</div></div>
-            <div class="stat-box"><div class="k">Mean NDBI</div><div class="v" id="ins-ndbi">—</div></div>
-            <div class="stat-box"><div class="k">&lt; 100m Water</div><div class="v" id="ins-w100">—</div></div>
-            <div class="stat-box"><div class="k">Min Dist. Water</div><div class="v" id="ins-water">—</div></div>
-            <div class="stat-box"><div class="k">Min Dist. Rail</div><div class="v" id="ins-rail">—</div></div>
-            <div class="stat-box"><div class="k">Coordinates</div><div class="v" id="ins-coord" style="font-size:10.5px">—</div></div>
-          </div>
-          <a id="ins-gmap" class="gmap-link" href="#" target="_blank" rel="noopener">Open in Google Maps Satellite &rarr;</a>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- TAB 2: ANALYTICS & MAPS -->
-  <section id="analytics-tab" class="tab-panel">
-    <div class="charts-grid">
-      <div class="card">
-        <h2>Land Cover Area Breakdown (16.16 km²)</h2>
-        <canvas id="areaChart" height="220"></canvas>
-      </div>
-      <div class="card">
-        <h2>Riparian Flood-Risk Exposure (Informal Class)</h2>
-        <p style="font-size:11.5px; color:#64748b; margin-bottom:4px;">% of identified informal settlement area within distance of Cooum River / Buckingham Canal.</p>
-        <canvas id="floodChart" height="205"></canvas>
-      </div>
-      <div class="card">
-        <h2>Top 10 Predictive Features (Random Forest)</h2>
-        <canvas id="featChart" height="220"></canvas>
-      </div>
-      <div class="card">
-        <h2>Spatially-Blocked Holdout Confusion Matrix</h2>
-        <p style="font-size:11.5px; color:#64748b; margin-bottom:4px;">400 m checkerboard holdout • <strong>OA = 91.53%</strong> • <strong>κ = 0.867</strong> • K-Means agreement <strong>82.5%</strong></p>
-        <table class="cm-table" id="cm-table"></table>
-      </div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px;">
-      <h2>Top 5 Priority Informal Neighbourhoods for Civic Upgrading</h2>
-      <p style="font-size:12px; color:#64748b; margin-bottom:6px;">Ranked by Composite Priority Score (35% ISLI + 25% Log-Area + 25% Flood Proximity + 15% Low-NDVI Heat Stress).</p>
-      <table class="pri-table" id="pri-table"></table>
-    </div>
-
-    <div class="gallery-grid">
-      <div class="card gallery-card">
-        <h2>1. Side-by-Side Presentation Map</h2>
-        <p>Satellite true color vs. classified land cover &amp; top 8 informal patches (click to zoom).</p>
-        <img src="outputs/informal_neighbourhoods_map.png" alt="Presentation Map" data-zoom />
-      </div>
-      <div class="card gallery-card">
-        <h2>2. Spectral Indices &amp; ISLI Heatmap</h2>
-        <p>False Color (NIR-R-G), NDVI vegetation, NDBI built-up intensity, and composite ISLI.</p>
-        <img src="outputs/spectral_indices_and_isli.png" alt="Spectral Indices and ISLI" data-zoom />
-      </div>
-      <div class="card gallery-card">
-        <h2>3. Validation &amp; Feature Importance Dashboard</h2>
-        <p>Row-normalized confusion matrix, Gini importances, and area summary chart.</p>
-        <img src="outputs/validation_and_stats.png" alt="Validation Dashboard" data-zoom />
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 3: METHODOLOGY & LIMITS -->
-  <section id="method-tab" class="tab-panel">
-    <div class="card">
-      <h2>End-to-End Open-Data Geospatial Pipeline</h2>
-      <div class="steps-row">
-        <div class="step-card">
-          <div class="step-num">Step 1 • Open Imagery</div>
-          <h3>Cloud-Free Imagery</h3>
-          <p>Open STAC archive (zero API key): <code>2026-03-05</code> scene (0.01% cloud cover, 99.99% valid AOI pixels).</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">Step 2 • Urban Morphology</div>
-          <h3>OpenStreetMap Vectors</h3>
-          <p>3,198 context features (Cooum River, Buckingham Canal, railways, roads, parks) + 8,545 building footprints via Overpass API.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">Step 3 • Feature Stack</div>
-          <h3>23 Spectral + Texture + GIS</h3>
-          <p>NDVI, NDWI, MNDWI, NDBI, UI, BSI, Brightness, local NIR/Red std, Sobel edges, water/rail proximity, building density &amp; mean footprint area.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">Step 4 • Classification</div>
-          <h3>Random Forest + K-Means</h3>
-          <p>Balanced Random Forest (200 trees, 400 m spatially-blocked holdout: OA 91.5%, κ=0.867) cross-checked with K-Means (82.5%).</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">Step 5 • Civic Risk</div>
-          <h3>Flood Buffers &amp; Priority</h3>
-          <p>50–300 m riparian exposure analysis + 0–100 Civic Intervention Priority Score ranking 35 polygons (3 Critical, 4 High, 28 Moderate).</p>
-        </div>
-      </div>
-
-      <h2 style="margin-top:8px;">Formulas</h2>
-      <div class="formula-box">ISLI = 0.22·NDBI_scaled + 0.16·(1 - NDVI_scaled) + 0.14·Texture_scaled + 0.10·BSI_scaled
+          <div class="formula-box">ISLI = 0.22·NDBI_scaled + 0.16·(1 - NDVI_scaled) + 0.14·Texture_scaled + 0.10·BSI_scaled
      + 0.18·BldgDensity_scaled + 0.10·(1 - BldgMeanArea_scaled) + 0.10·CorridorProximity
 
 Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·FloodProx_norm + 0.15·Heat_norm)</div>
 
-      <div class="callout">
-        <strong>Scientific Honesty &amp; Key Limitations:</strong><br/>
-        • <strong>Weak-supervision reference:</strong> Because official municipal slum polygons are not bundled with open satellite imagery, the reported 91.53% OA / κ = 0.867 evaluates generalization against a multi-criteria spectral + OSM-morphology reference. Field verification with GCC / TNUHDB records is recommended before policy decisions.<br/>
-        • <strong>10 m satellite resolution:</strong> Captures neighbourhood-scale density and texture effectively, but cannot resolve sub-meter alley widths or roofing materials.<br/>
-        • <strong>Coastal sand edge case:</strong> Dry sandy shoreline along Marina Beach (southeast corner) is non-vegetated and non-water, so it falls into the gray non-informal class.
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 4: DOWNLOADS -->
-  <section id="downloads-tab" class="tab-panel">
-    <div class="dl-grid">
-      <div class="dl-card">
-        <div><h3>Enriched Informal Patches (GeoJSON)</h3><p>35 polygons ≥ 0.5 ha with priority score, tier, flood exposure, ISLI, NDVI, and NDBI.</p></div>
-        <a class="dl-link" href="outputs/informal_neighbourhoods_enriched.geojson" download>Download Enriched GeoJSON</a>
-      </div>
-      <div class="dl-card">
-        <div><h3>Enriched Summary Table (CSV)</h3><p>Spreadsheet-ready table of all 35 patches sorted by Civic Intervention Priority Score.</p></div>
-        <a class="dl-link" href="outputs/informal_neighbourhoods_enriched.csv" download>Download Enriched CSV</a>
-      </div>
-      <div class="dl-card">
-        <div><h3>Validation &amp; Enrichment JSON</h3><p>Confusion matrix, per-class P/R/F1, feature importances, and riparian flood-risk stats.</p></div>
-        <a class="dl-link" href="outputs/enrichment_metrics.json" download>Download Enrichment JSON</a>
-      </div>
-      <div class="dl-card">
-        <div><h3>Classified Raster (GeoTIFF)</h3><p>4-class land cover &amp; informal settlement raster in EPSG:32644 (UTM Zone 44N, 10 m).</p></div>
-        <a class="dl-link" href="outputs/classification_map.tif" download>Download GeoTIFF (42 KB)</a>
-      </div>
-      <div class="dl-card">
-        <div><h3>ISLI Heatmap Raster (GeoTIFF)</h3><p>Continuous Informal Settlement Likelihood Index (0.0 – 1.0) in EPSG:32644.</p></div>
-        <a class="dl-link" href="outputs/isli_index.tif" download>Download GeoTIFF (442 KB)</a>
-      </div>
-      <div class="dl-card">
-        <div><h3>GitHub Source Repository</h3><p>Full reproducible Python pipeline, raw satellite &amp; OSM data, figures, and 3-minute demo script.</p></div>
-        <a class="dl-link" href="https://github.com/YBNKGIT/map" target="_blank" rel="noopener">Open YBNKGIT/map &rarr;</a>
-      </div>
-    </div>
-  </section>
-</main>
-
-<div id="lightbox"><img id="lightbox-img" src="" alt="Zoomed Figure" /></div>
-
-<footer>
-  Central Chennai (16.16 km²) • OpenStreetMap + Urban Density Analysis • <a href="https://github.com/YBNKGIT/map" target="_blank" rel="noopener" style="color:#1d4ed8;">github.com/YBNKGIT/map</a>
-</footer>
-
-<script>
-  const M = window.DEMO_METRICS;
-  const ENR = window.DEMO_ENRICHMENT;
-  const bounds = window.DEMO_BOUNDS;
-
-  // Header KPIs
-  document.getElementById("kpi-area").textContent = M.study_area_sq_km.toFixed(2) + " km²";
-  document.getElementById("kpi-patches").textContent = M.mapped_informal_patches_ge_0_5ha;
-  document.getElementById("kpi-oa").textContent = (M.validation.overall_accuracy * 100).toFixed(1) + "%";
-  document.getElementById("kpi-flood").textContent = ENR.riparian_exposure.within_300m.pct_of_informal.toFixed(1) + "%";
-
-  // Tabs
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById(btn.dataset.tab).classList.add("active");
-      if (btn.dataset.tab === "map-tab") setTimeout(() => { map.invalidateSize(); applySwipeClip(); }, 120);
-      if (btn.dataset.tab === "analytics-tab") initChartsOnce();
-    });
-  });
-
-  // Export CSV button (browser-side from live data)
-  document.getElementById("btn-export-csv").addEventListener("click", () => {
-    const cols = ["patch_id","nearest_locality","priority_score","priority_tier","area_ha","area_sq_km","mean_isli","mean_ndvi","mean_ndbi","pct_within_100m_water","min_dist_water_m","min_dist_rail_m","centroid_lat","centroid_lon"];
-    const rows = [cols.join(",")];
-    window.DEMO_PATCHES.features.forEach(f => {
-      rows.push(cols.map(c => `"${String(f.properties[c] ?? "").replace(/"/g, '""')}"`).join(","));
-    });
-    const blob = new Blob([rows.join("\n")], { type: "text/csv" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "chennai_informal_neighbourhoods_priority.csv";
-    a.click();
-  });
-  document.getElementById("btn-print").addEventListener("click", () => { initChartsOnce(); setTimeout(() => window.print(), 250); });
-
-  // Leaflet Map + Dedicated Overlay Pane for clean Swipe Clipping
-  const map = L.map("map", { zoomControl: true }).fitBounds(bounds);
-  map.createPane("swipePane");
-  map.getPane("swipePane").style.zIndex = 410;
-
-  const baseOSM = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19, attribution: "© OpenStreetMap contributors"
-  }).addTo(map);
-  const baseSat = L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    { maxZoom: 19, attribution: "Esri World Imagery (validation reference only)" }
-  );
-
-  L.rectangle(window.DEMO_AOI_BBOX, {
-    color: "#0f172a", weight: 2.2, dashArray: "6,4", fill: false, interactive: false
-  }).addTo(map);
-
-  const overlays = {
-    classified: L.imageOverlay("demo/overlay_classified.png", bounds, { opacity: 0.8, pane: "swipePane" }),
-    isli: L.imageOverlay("demo/overlay_isli.png", bounds, { opacity: 0.8, pane: "swipePane" }),
-    ndvi: L.imageOverlay("demo/overlay_ndvi.png", bounds, { opacity: 0.8, pane: "swipePane" }),
-    truecolor: L.imageOverlay("demo/overlay_truecolor.png", bounds, { opacity: 0.8, pane: "swipePane" }),
-  };
-  let activeOverlayKey = "classified";
-  overlays.classified.addTo(map);
-
-  // OSM Vector Corridors
-  const waterLayer = L.geoJSON(window.DEMO_WATERWAYS, {
-    style: { color: "#0284c7", weight: 2.4, opacity: 0.85 },
-    interactive: false
-  }).addTo(map);
-  const railLayer = L.geoJSON(window.DEMO_RAILWAYS, {
-    style: { color: "#1e293b", weight: 1.8, dashArray: "5,4", opacity: 0.78 },
-    interactive: false
-  }).addTo(map);
-
-  document.getElementById("toggle-water").addEventListener("click", e => {
-    const btn = e.currentTarget;
-    btn.classList.toggle("toggle-on");
-    if (btn.classList.contains("toggle-on")) waterLayer.addTo(map); else map.removeLayer(waterLayer);
-  });
-  document.getElementById("toggle-rail").addEventListener("click", e => {
-    const btn = e.currentTarget;
-    btn.classList.toggle("toggle-on");
-    if (btn.classList.contains("toggle-on")) railLayer.addTo(map); else map.removeLayer(railLayer);
-  });
-
-  // Basemap switch
-  document.querySelectorAll("[data-base]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-base]").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      if (btn.dataset.base === "osm") { map.removeLayer(baseSat); baseOSM.addTo(map); }
-      else { map.removeLayer(baseOSM); baseSat.addTo(map); }
-    });
-  });
-
-  // Overlay switch
-  document.querySelectorAll("[data-overlay]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-overlay]").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      if (activeOverlayKey && overlays[activeOverlayKey]) map.removeLayer(overlays[activeOverlayKey]);
-      activeOverlayKey = btn.dataset.overlay === "none" ? null : btn.dataset.overlay;
-      if (activeOverlayKey) {
-        overlays[activeOverlayKey].setOpacity(parseFloat(opSlider.value)).addTo(map);
-        document.getElementById("swipe-right-tag").textContent = btn.textContent + " Overlay";
-      }
-      applySwipeClip();
-    });
-  });
-
-  const opSlider = document.getElementById("opacity-slider");
-  const opVal = document.getElementById("opacity-val");
-  opSlider.addEventListener("input", () => {
-    const v = parseFloat(opSlider.value);
-    opVal.textContent = Math.round(v * 100) + "%";
-    if (activeOverlayKey && overlays[activeOverlayKey]) overlays[activeOverlayKey].setOpacity(v);
-  });
-
-  // Before / After Swipe Curtain
-  let swipeOn = false;
-  let swipeFrac = 0.5;
-  const swipeHandle = document.getElementById("swipe-handle");
-  const swipeBtn = document.getElementById("btn-swipe");
-  const mapWrap = document.getElementById("map-wrap");
-
-  function applySwipeClip() {
-    const pane = map.getPane("swipePane");
-    if (!swipeOn) {
-      pane.style.clipPath = "none";
-      return;
-    }
-    const w = mapWrap.clientWidth;
-    const x = Math.max(0, Math.min(w, w * swipeFrac));
-    swipeHandle.style.left = x + "px";
-    // Compute clip in mapPane coordinate space
-    const nw = map.containerPointToLayerPoint([x, 0]);
-    const se = map.containerPointToLayerPoint([w, mapWrap.clientHeight]);
-    const leftEdge = nw.x;
-    const rightEdge = se.x;
-    pane.style.clipPath = `polygon(${leftEdge}px -5000px, ${rightEdge + 5000}px -5000px, ${rightEdge + 5000}px 5000px, ${leftEdge}px 5000px)`;
-  }
-
-  swipeBtn.addEventListener("click", () => {
-    swipeOn = !swipeOn;
-    swipeBtn.classList.toggle("active", swipeOn);
-    swipeBtn.textContent = swipeOn ? "Disable Swipe Curtain" : "Enable Before / After Swipe Curtain";
-    swipeHandle.classList.toggle("show", swipeOn);
-    document.getElementById("swipe-left-tag").classList.toggle("show", swipeOn);
-    document.getElementById("swipe-right-tag").classList.toggle("show", swipeOn);
-    applySwipeClip();
-  });
-
-  let dragging = false;
-  swipeHandle.addEventListener("pointerdown", e => { dragging = true; swipeHandle.setPointerCapture(e.pointerId); });
-  window.addEventListener("pointermove", e => {
-    if (!dragging || !swipeOn) return;
-    const r = mapWrap.getBoundingClientRect();
-    swipeFrac = Math.max(0.05, Math.min(0.95, (e.clientX - r.left) / r.width));
-    applySwipeClip();
-  });
-  window.addEventListener("pointerup", () => { dragging = false; });
-  map.on("move zoom resize", applySwipeClip);
-
-  document.getElementById("reset-view").addEventListener("click", () => map.fitBounds(bounds));
-
-  // --- Patches List, Filter, Sort & Inspector ---
-  let selectedId = null;
-  let tierFilter = "ALL";
-  let searchQ = "";
-  let sortMode = "priority";
-  const layerById = {};
-  let geoLayer = null;
-
-  function renderPatches() {
-    let filtered = window.DEMO_PATCHES.features.filter(f => {
-      const p = f.properties;
-      const okTier = tierFilter === "ALL" || p.priority_tier === tierFilter;
-      const okQ = !searchQ || p.patch_id.toLowerCase().includes(searchQ) || p.nearest_locality.toLowerCase().includes(searchQ);
-      return okTier && okQ;
-    });
-
-    filtered.sort((a, b) => {
-      const pa = a.properties, pb = b.properties;
-      if (sortMode === "area") return pb.area_ha - pa.area_ha;
-      if (sortMode === "water") return pa.min_dist_water_m - pb.min_dist_water_m;
-      return pb.priority_score - pa.priority_score;
-    });
-
-    document.getElementById("patch-count-lbl").textContent = `${filtered.length} shown`;
-
-    if (geoLayer) map.removeLayer(geoLayer);
-    Object.keys(layerById).forEach(k => delete layerById[k]);
-
-    geoLayer = L.geoJSON({ type: "FeatureCollection", features: filtered }, {
-      style: f => ({
-        color: f.properties.patch_id === selectedId ? "#fef08a" : (f.properties.priority_tier === "Critical" ? "#7f1d1d" : "#991b1b"),
-        weight: f.properties.patch_id === selectedId ? 3.5 : (f.properties.priority_tier === "Critical" ? 2.2 : 1.2),
-        fillColor: "#dc2626",
-        fillOpacity: f.properties.patch_id === selectedId ? 0.34 : 0.06,
-      }),
-      onEachFeature: (f, layer) => {
-        const p = f.properties;
-        layerById[p.patch_id] = layer;
-        layer.bindTooltip(`<b>${p.patch_id} [${p.priority_tier}]</b> — ${p.nearest_locality}<br/>Score ${p.priority_score} | ${p.area_ha} ha | ISLI ${p.mean_isli}`, { sticky: true });
-        layer.on("click", () => selectPatch(p.patch_id));
-      }
-    }).addTo(map);
-
-    const listEl = document.getElementById("patch-list");
-    listEl.innerHTML = filtered.map(f => {
-      const p = f.properties;
-      return `
-        <div class="patch-item ${p.patch_id === selectedId ? "selected" : ""}" data-pid="${p.patch_id}">
-          <div class="patch-item-top">
-            <span>${p.patch_id} • ${p.area_ha.toFixed(1)} ha</span>
-            <span class="tier-badge tier-${p.priority_tier}">${p.priority_score.toFixed(0)} ${p.priority_tier}</span>
-          </div>
-          <div class="patch-item-loc">${p.nearest_locality}</div>
-          <div class="patch-item-meta">
-            <span>ISLI ${p.mean_isli.toFixed(2)}</span>
-            <span>NDVI ${p.mean_ndvi.toFixed(2)}</span>
-            <span>${p.pct_within_100m_water}% &lt;100m</span>
+          <div class="callout-note">
+            <strong>Responsible Interpretation:</strong> Because official municipal slum boundary polygons are not bundled with open satellite imagery, the reported 91.53% OA / κ = 0.867 measures generalization against a multi-criteria spectral + OSM-morphology reference. Field verification with GCC / TNUHDB records is recommended before policy decisions. Coastal sand along Marina Beach is classified as non-informal.
           </div>
         </div>
+
+        <h2 style="font-size:15px; font-weight:700; margin-bottom:2px;">Local Project Downloads</h2>
+        <div class="dl-grid">
+          <div class="dl-card">
+            <div><h3>Enriched Patches (GeoJSON)</h3><p>35 polygons with priority scores, flood exposure, ISLI, NDVI &amp; persistence.</p></div>
+            <a class="dl-btn" href="outputs/informal_neighbourhoods_enriched.geojson" download>Download GeoJSON</a>
+          </div>
+          <div class="dl-card">
+            <div><h3>Enriched Summary (CSV)</h3><p>Spreadsheet-ready table sorted by Civic Intervention Priority Score.</p></div>
+            <a class="dl-btn" href="outputs/informal_neighbourhoods_enriched.csv" download>Download CSV</a>
+          </div>
+          <div class="dl-card">
+            <div><h3>Metrics &amp; Flood Stats (JSON)</h3><p>Validation confusion matrix, feature importances &amp; buffer exposure.</p></div>
+            <a class="dl-btn" href="outputs/enrichment_metrics.json" download>Download JSON</a>
+          </div>
+          <div class="dl-card">
+            <div><h3>Classified Raster (GeoTIFF)</h3><p>4-class land cover map in EPSG:32644 (UTM Zone 44N, 10 m).</p></div>
+            <a class="dl-btn" href="outputs/classification_map.tif" download>Download GeoTIFF</a>
+          </div>
+          <div class="dl-card">
+            <div><h3>ISLI Heatmap (GeoTIFF)</h3><p>Continuous Informal Settlement Likelihood Index (0.0 – 1.0).</p></div>
+            <a class="dl-btn" href="outputs/isli_index.tif" download>Download GeoTIFF</a>
+          </div>
+          <div class="dl-card">
+            <div><h3>Temporal Persistence Figure</h3><p>2025 → 2026 baseline vs. current spectral stability chart.</p></div>
+            <a class="dl-btn" href="outputs/temporal_persistence.png" download>Download PNG</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="lightbox"><img id="lightbox-img" src="" alt="Zoomed Map Figure" /></div>
+
+  <!-- 1-Page Printable Neighbourhood Summary Report Modal -->
+  <div id="report-modal" role="dialog" aria-modal="true" aria-label="Neighbourhood Summary Report">
+    <div class="report-sheet" id="report-sheet">
+      <div class="report-hdr">
+        <div>
+          <h2 id="rep-title">INF-05 • Naniappa Street</h2>
+          <p id="rep-sub">Central Chennai Informal Neighbourhood Assessment • 1-Page Summary Report</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="pill-action active" id="rep-print-btn">Print / Save PDF</button>
+          <button class="pill-action" id="rep-close-btn">Close</button>
+        </div>
+      </div>
+      <div class="report-grid" id="rep-kpis"></div>
+      <div class="report-cols">
+        <div class="r-card">
+          <h3>Nearby Civic Services &amp; Gaps (500 m)</h3>
+          <div id="rep-services"></div>
+        </div>
+        <div class="r-card">
+          <h3>Flood, Elevation &amp; Verification Check</h3>
+          <div id="rep-checks"></div>
+        </div>
+      </div>
+      <div class="report-imgs">
+        <div>
+          <canvas id="rep-canvas-2026" width="400" height="220"></canvas>
+          <div class="r-img-lbl">2026 Satellite / High-Res View</div>
+        </div>
+        <div>
+          <canvas id="rep-canvas-2025" width="400" height="220"></canvas>
+          <div class="r-img-lbl">2025 Baseline Comparison (Sentinel-2)</div>
+        </div>
+      </div>
+      <div style="font-size:11px; color:#64748b; border-top:1px solid #e6ebe8; padding-top:10px;">
+        <strong>Data Note:</strong> Built from open Sentinel-2 imagery (2024–2026), OpenStreetMap civic &amp; commercial layers, and Open-Meteo DEM elevation. Always confirm boundaries against official Greater Chennai Corporation / TNUHDB records before field or policy action.
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Vision Check Modal -->
+  <div id="vision-modal" role="dialog" aria-modal="true" aria-label="AI Vision Satellite Check" style="display:none; position:fixed; inset:0; background:rgba(12,18,20,0.58); backdrop-filter:blur(4px); z-index:2150; align-items:center; justify-content:center; padding:18px;">
+    <div class="report-sheet" style="width:min(600px, 100%);">
+      <div class="report-hdr">
+        <div>
+          <h2 id="vis-title">AI Vision Check</h2>
+          <p id="vis-sub">High-resolution satellite classification (Slum vs. Market vs. Planned Apartments)</p>
+        </div>
+        <button class="pill-action" id="vis-close-btn">Close</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1.15fr; gap:14px; align-items:start;">
+        <div>
+          <img id="vis-img" src="" alt="Patch Satellite Preview" style="width:100%; height:190px; object-fit:cover; border-radius:12px; border:1px solid #e6ebe8; background:#e6ece9;" />
+          <div id="vis-mode-note" style="font-size:10.5px; color:#64748b; margin-top:6px;"></div>
+        </div>
+        <div class="r-card" id="vis-result" style="min-height:190px;">
+          <div style="color:#64748b; font-size:12.5px;">Click <b>AI Vision</b> on any neighbourhood to inspect its high-resolution satellite image.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plain-English AI Assistant Drawer -->
+  <aside id="chat-drawer" aria-label="Chennai Urban Atlas Assistant">
+    <div class="chat-hdr">
+      <div>
+        <h3>Project Assistant</h3>
+        <span id="chat-mode-lbl">Offline Data Mode (add AI key in config.local.js)</span>
+      </div>
+      <button class="chat-close" id="chat-close" aria-label="Close assistant">✕</button>
+    </div>
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="c-msg bot">Ask me anything about the 35 mapped Chennai neighbourhoods — flood risk, missing toilets/hospitals, lowest elevation, commercial checks, or priority rankings.</div>
+    </div>
+    <div class="chat-suggestions">
+      <button class="c-chip" data-q="Which 3 areas have the highest flood risk?">Highest flood risk</button>
+      <button class="c-chip" data-q="How many patches are missing public toilets?">Missing toilets</button>
+      <button class="c-chip" data-q="Which patches may be commercial false positives?">Commercial check</button>
+      <button class="c-chip" data-q="Which areas are densifying?">Growing areas</button>
+    </div>
+    <form class="chat-form" id="chat-form">
+      <input type="text" id="chat-input" placeholder="Ask about Chennai neighbourhoods..." autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+  </aside>
+
+  <script>
+    const M = window.DEMO_METRICS;
+    const ENR = window.DEMO_ENRICHMENT;
+    const V3 = window.DEMO_V3 || null;
+    const AMENITIES = (window.DEMO_AMENITIES && window.DEMO_AMENITIES.features) || [];
+    const BOUNDS = window.DEMO_BOUNDS; // [[south, west], [north, east]]
+    const ALL_FEATURES = window.DEMO_PATCHES.features;
+
+    // Favorites persisted locally in browser
+    let savedIds = new Set();
+    try { savedIds = new Set(JSON.parse(localStorage.getItem("chennai_fav_patches") || "[]")); } catch (_) {}
+
+    // Preload overlay images for crisp canvas crop preview
+    const previewImages = {};
+    ["truecolor", "classified", "isli", "ndvi", "dndbi", "baseline"].forEach(k => {
+      const img = new Image();
+      img.src = `demo/overlay_${k}.png`;
+      img.onload = () => { if (k === currentOverlayForCrop()) drawPatchCrop(selectedId); };
+      previewImages[k] = img;
+    });
+
+    // State
+    let selectedId = "INF-05"; // Highest priority Critical patch on load
+    let tierFilter = "ALL";
+    let activeOverlayKey = null; // Clean editorial map on load (no blurry raster overlay)
+    let gaugeMode = "persist";
+    let swipeOn = false;
+    let swipeFrac = 0.5;
+    let chartsInitialized = false;
+
+    // Navigation Views
+    function switchView(viewId) {
+      document.querySelectorAll(".sidebar .icon-btn[data-view]").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === viewId);
+      });
+      document.querySelectorAll(".view-panel").forEach(p => {
+        p.classList.toggle("active", p.id === viewId);
+      });
+      if (viewId === "map-view") {
+        setTimeout(() => { map.invalidateSize(); applySwipeClip(); }, 100);
+      } else if (viewId === "analytics-view") {
+        initChartsOnce();
+      } else if (viewId === "patches-view") {
+        renderDirectory();
+      }
+    }
+    document.querySelectorAll(".sidebar .icon-btn[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+    document.getElementById("brand-home").addEventListener("click", () => {
+      switchView("map-view");
+      map.fitBounds(BOUNDS, { padding: [30, 30] });
+    });
+    document.getElementById("btn-reset-aoi").addEventListener("click", () => {
+      switchView("map-view");
+      map.fitBounds(BOUNDS, { padding: [30, 30] });
+    });
+
+    // CSV Export & Print
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      const cols = ["patch_id","nearest_locality","priority_score","priority_tier","area_ha","area_sq_km","mean_isli","mean_ndvi","mean_ndbi","persistence_pct","pct_within_100m_water","min_dist_water_m","min_dist_rail_m","centroid_lat","centroid_lon"];
+      const rows = [cols.join(",")];
+      ALL_FEATURES.forEach(f => {
+        rows.push(cols.map(c => `"${String(f.properties[c] ?? "").replace(/"/g, '""')}"`).join(","));
+      });
+      const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "chennai_informal_neighbourhoods_priority.csv";
+      a.click();
+    });
+    document.getElementById("btn-print").addEventListener("click", () => {
+      initChartsOnce();
+      setTimeout(() => window.print(), 220);
+    });
+
+    // ======= LEAFLET MAP =======
+    const map = L.map("map", { zoomControl: true }).fitBounds(BOUNDS, { padding: [26, 26] });
+    map.zoomControl.setPosition("topright");
+
+    map.createPane("swipePane");
+    map.getPane("swipePane").style.zIndex = 410;
+    map.createPane("calloutPane");
+    map.getPane("calloutPane").style.zIndex = 650;
+
+    // Auto-detect local API key provider from config.local.js (never commit keys)
+    const CFG = window.LOCAL_MAP_CONFIG || {};
+    const MAPBOX_TOKEN = (CFG.MAPBOX_TOKEN || "").trim();
+    const MAPTILER_KEY = (CFG.MAPTILER_KEY || "").trim();
+    const GOOGLE_KEY = (CFG.GOOGLE_MAPS_KEY || "").trim();
+    const GEMINI_KEY = (CFG.GEMINI_API_KEY || "").trim();
+    const OPENAI_KEY = (CFG.OPENAI_API_KEY || "").trim();
+    const WEATHER_KEY = (CFG.OPENWEATHER_KEY || "").trim();
+
+    let basemaps;
+    let providerLabel = "CARTO Positron @2x";
+    if (MAPBOX_TOKEN) {
+      providerLabel = "Mapbox High-DPI";
+      basemaps = {
+        light: L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/light-v11/tiles/512/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(MAPBOX_TOKEN)}`, {
+          tileSize: 512, zoomOffset: -1, maxZoom: 20, attribution: "© Mapbox © OpenStreetMap"
+        }),
+        osm: L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/512/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(MAPBOX_TOKEN)}`, {
+          tileSize: 512, zoomOffset: -1, maxZoom: 20, attribution: "© Mapbox © OpenStreetMap"
+        }),
+        sat: L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/512/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(MAPBOX_TOKEN)}`, {
+          tileSize: 512, zoomOffset: -1, maxZoom: 20, attribution: "© Mapbox © Maxar"
+        })
+      };
+    } else if (MAPTILER_KEY) {
+      providerLabel = "MapTiler High-DPI";
+      basemaps = {
+        light: L.tileLayer(`https://api.maptiler.com/maps/dataviz-light/256/{z}/{x}/{y}@2x.png?key=${encodeURIComponent(MAPTILER_KEY)}`, {
+          maxZoom: 20, attribution: "© MapTiler © OpenStreetMap"
+        }),
+        osm: L.tileLayer(`https://api.maptiler.com/maps/streets-v2-light/256/{z}/{x}/{y}@2x.png?key=${encodeURIComponent(MAPTILER_KEY)}`, {
+          maxZoom: 20, attribution: "© MapTiler © OpenStreetMap"
+        }),
+        sat: L.tileLayer(`https://api.maptiler.com/maps/hybrid/256/{z}/{x}/{y}@2x.jpg?key=${encodeURIComponent(MAPTILER_KEY)}`, {
+          maxZoom: 20, attribution: "© MapTiler"
+        })
+      };
+    } else if (GOOGLE_KEY) {
+      providerLabel = "Google Maps";
+      basemaps = {
+        light: L.tileLayer(`https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}`, {
+          maxZoom: 20, attribution: "© Google"
+        }),
+        osm: L.tileLayer(`https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}`, {
+          maxZoom: 20, attribution: "© Google"
+        }),
+        sat: L.tileLayer(`https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}`, {
+          maxZoom: 20, attribution: "© Google"
+        })
+      };
+    } else {
+      basemaps = {
+        light: L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+          maxZoom: 20, detectRetina: true, attribution: "© OpenStreetMap • © CARTO"
+        }),
+        osm: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19, detectRetina: true, attribution: "© OpenStreetMap contributors"
+        }),
+        sat: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          maxZoom: 19, attribution: "Esri World Imagery"
+        })
+      };
+    }
+    const chipEl = document.getElementById("map-provider-chip");
+    if (chipEl) chipEl.textContent = providerLabel;
+
+    let activeBase = basemaps.light.addTo(map);
+
+    // Optional live Chennai weather if OPENWEATHER_KEY is configured locally
+    if (WEATHER_KEY) {
+      fetch(`https://api.openweathermap.org/data/2.5/weather?lat=13.068&lon=80.268&units=metric&appid=${encodeURIComponent(WEATHER_KEY)}`)
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          if (d && d.main && typeof d.main.temp === "number" && chipEl) {
+            chipEl.textContent = `${providerLabel} • ${Math.round(d.main.temp)}°C Chennai`;
+          }
+        }).catch(() => {});
+    }
+
+    L.rectangle(window.DEMO_AOI_BBOX, {
+      color: "#111315", weight: 1.2, dashArray: "6,6", fill: false, opacity: 0.22, interactive: false
+    }).addTo(map);
+
+    const overlays = {
+      classified: L.imageOverlay("demo/overlay_classified.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
+      isli: L.imageOverlay("demo/overlay_isli.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
+      ndvi: L.imageOverlay("demo/overlay_ndvi.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
+      dndbi: L.imageOverlay("demo/overlay_dndbi.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
+      baseline: L.imageOverlay("demo/overlay_baseline.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
+      truecolor: L.imageOverlay("demo/overlay_truecolor.png", BOUNDS, { opacity: 0.55, pane: "swipePane" })
+    };
+
+    const waterLayer = L.geoJSON(window.DEMO_WATERWAYS, {
+      style: { color: "#38bdf8", weight: 1.8, opacity: 0.55 }, interactive: false
+    });
+    const railLayer = L.geoJSON(window.DEMO_RAILWAYS, {
+      style: { color: "#64748b", weight: 1.3, dashArray: "4,4", opacity: 0.5 }, interactive: false
+    });
+
+    // Civic Amenities Layer (Schools, Hospitals, Transit, Public Toilets)
+    const amenityColors = {
+      school: "#2563eb",
+      hospital: "#dc2626",
+      transit: "#0f766e",
+      toilet: "#9333ea"
+    };
+    const amenityLayerGroup = L.layerGroup().addTo(map);
+    function renderAmenities(mode) {
+      amenityLayerGroup.clearLayers();
+      if (!mode || mode === "none") return;
+      AMENITIES.forEach(a => {
+        const cat = a.properties.category;
+        if (mode !== "all" && cat !== mode) return;
+        const [lon, lat] = a.geometry.coordinates;
+        L.circleMarker([lat, lon], {
+          radius: 4.5,
+          color: "#fff",
+          weight: 1.2,
+          fillColor: amenityColors[cat] || "#475569",
+          fillOpacity: 0.92
+        }).bindTooltip(`<b>${cat.toUpperCase()}</b>: ${a.properties.name}`, { direction: "top" })
+          .addTo(amenityLayerGroup);
+      });
+    }
+    const filterAmenitiesEl = document.getElementById("filter-amenities");
+    if (filterAmenitiesEl) {
+      filterAmenitiesEl.addEventListener("change", e => renderAmenities(e.target.value));
+    }
+
+    // Filter Controls
+    document.getElementById("filter-basemap").addEventListener("change", e => {
+      map.removeLayer(activeBase);
+      activeBase = basemaps[e.target.value].addTo(map);
+    });
+
+    const opSlider = document.getElementById("opacity-slider");
+    const opVal = document.getElementById("opacity-val");
+    document.getElementById("filter-overlay").addEventListener("change", e => {
+      const val = e.target.value;
+      if (activeOverlayKey && overlays[activeOverlayKey]) map.removeLayer(overlays[activeOverlayKey]);
+      activeOverlayKey = val === "none" ? null : val;
+      if (activeOverlayKey) {
+        overlays[activeOverlayKey].setOpacity(parseFloat(opSlider.value)).addTo(map);
+        document.getElementById("swipe-right-tag").textContent = val.toUpperCase() + " Overlay";
+        document.getElementById("opacity-chip").style.opacity = "1";
+      } else {
+        document.getElementById("opacity-chip").style.opacity = "0.45";
+      }
+      drawPatchCrop(selectedId);
+      applySwipeClip();
+    });
+
+    opSlider.addEventListener("input", () => {
+      const v = parseFloat(opSlider.value);
+      opVal.textContent = Math.round(v * 100) + "%";
+      if (activeOverlayKey && overlays[activeOverlayKey]) overlays[activeOverlayKey].setOpacity(v);
+    });
+
+    document.getElementById("filter-corridors").addEventListener("change", e => {
+      const v = e.target.value;
+      if (v === "both" || v === "water") waterLayer.addTo(map); else map.removeLayer(waterLayer);
+      if (v === "both" || v === "rail") railLayer.addTo(map); else map.removeLayer(railLayer);
+    });
+
+    document.getElementById("filter-tier").addEventListener("change", e => {
+      tierFilter = e.target.value;
+      renderMapFeatures();
+    });
+
+    // Quick Tier Avatar clicks on Gauge card
+    document.querySelectorAll("[data-quick-tier]").forEach(el => {
+      el.addEventListener("click", () => {
+        const t = el.dataset.quickTier;
+        tierFilter = tierFilter === t ? "ALL" : t;
+        document.getElementById("filter-tier").value = tierFilter;
+        renderMapFeatures();
+      });
+    });
+
+    // Swipe Curtain
+    const swipeHandle = document.getElementById("swipe-handle");
+    const swipeBtn = document.getElementById("btn-swipe");
+    const mapWrap = document.getElementById("map-wrap");
+
+    function applySwipeClip() {
+      const pane = map.getPane("swipePane");
+      if (!swipeOn) { pane.style.clipPath = "none"; return; }
+      const w = mapWrap.clientWidth;
+      const x = Math.max(0, Math.min(w, w * swipeFrac));
+      swipeHandle.style.left = x + "px";
+      const nw = map.containerPointToLayerPoint([x, 0]);
+      const se = map.containerPointToLayerPoint([w, mapWrap.clientHeight]);
+      pane.style.clipPath = `polygon(${nw.x}px -5000px, ${se.x + 5000}px -5000px, ${se.x + 5000}px 5000px, ${nw.x}px 5000px)`;
+    }
+    swipeBtn.addEventListener("click", () => {
+      swipeOn = !swipeOn;
+      swipeBtn.classList.toggle("active", swipeOn);
+      swipeHandle.classList.toggle("show", swipeOn);
+      document.getElementById("swipe-left-tag").classList.toggle("show", swipeOn);
+      document.getElementById("swipe-right-tag").classList.toggle("show", swipeOn);
+      applySwipeClip();
+    });
+    let draggingSwipe = false;
+    swipeHandle.addEventListener("pointerdown", e => { draggingSwipe = true; swipeHandle.setPointerCapture(e.pointerId); });
+    window.addEventListener("pointermove", e => {
+      if (!draggingSwipe || !swipeOn) return;
+      const r = mapWrap.getBoundingClientRect();
+      swipeFrac = Math.max(0.05, Math.min(0.95, (e.clientX - r.left) / r.width));
+      applySwipeClip();
+    });
+    window.addEventListener("pointerup", () => { draggingSwipe = false; });
+    map.on("move zoom resize", applySwipeClip);
+
+    // Search Dropdown on Map
+    const mapSearch = document.getElementById("map-search");
+    const srBox = document.getElementById("search-results");
+    mapSearch.addEventListener("input", () => {
+      const q = mapSearch.value.trim().toLowerCase();
+      if (!q) { srBox.classList.remove("open"); return; }
+      const matches = ALL_FEATURES.filter(f => {
+        const p = f.properties;
+        return p.patch_id.toLowerCase().includes(q) || p.nearest_locality.toLowerCase().includes(q);
+      }).slice(0, 8);
+      if (!matches.length) {
+        srBox.innerHTML = `<div class="sr-item"><span class="loc">No matching neighbourhoods</span></div>`;
+      } else {
+        srBox.innerHTML = matches.map(f => {
+          const p = f.properties;
+          return `<div class="sr-item" data-pid="${p.patch_id}">
+            <div><strong>${p.patch_id}</strong><span class="loc">${p.nearest_locality}</span></div>
+            <span class="tier-pill tier-${p.priority_tier}">${p.priority_score.toFixed(1)}</span>
+          </div>`;
+        }).join("");
+      }
+      srBox.classList.add("open");
+      srBox.querySelectorAll(".sr-item[data-pid]").forEach(el => {
+        el.addEventListener("click", () => {
+          selectPatch(el.dataset.pid, true);
+          srBox.classList.remove("open");
+          mapSearch.value = el.dataset.pid;
+        });
+      });
+    });
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".search-shell")) srBox.classList.remove("open");
+    });
+
+    // Map Layers: Polygons + Glowing Amber Dots + Dark Callout Card
+    let polyLayer = null;
+    const dotGroup = L.layerGroup().addTo(map);
+    const layerById = {};
+    let calloutMarker = null;
+
+    function renderMapFeatures() {
+      const filtered = ALL_FEATURES.filter(f => tierFilter === "ALL" || f.properties.priority_tier === tierFilter);
+      if (polyLayer) map.removeLayer(polyLayer);
+      dotGroup.clearLayers();
+      Object.keys(layerById).forEach(k => delete layerById[k]);
+
+      polyLayer = L.geoJSON({ type: "FeatureCollection", features: filtered }, {
+        style: f => {
+          const p = f.properties;
+          const isSel = p.patch_id === selectedId;
+          return {
+            color: isSel ? "#111315" : (p.priority_tier === "Critical" ? "#dc4c3e" : "#eea923"),
+            weight: isSel ? 2.4 : 0,
+            opacity: isSel ? 0.9 : 0,
+            fillColor: p.priority_tier === "Critical" ? "#dc4c3e" : "#eea923",
+            fillOpacity: isSel ? 0.16 : 0
+          };
+        },
+        onEachFeature: (f, layer) => {
+          const p = f.properties;
+          layerById[p.patch_id] = layer;
+          layer.on("mouseover", () => {
+            if (p.patch_id !== selectedId) {
+              layer.setStyle({ weight: 1.6, opacity: 0.75, fillOpacity: 0.10 });
+            }
+          });
+          layer.on("mouseout", () => {
+            if (p.patch_id !== selectedId) {
+              layer.setStyle({ weight: 0, opacity: 0, fillOpacity: 0 });
+            }
+          });
+          layer.on("click", () => selectPatch(p.patch_id, false));
+        }
+      }).addTo(map);
+
+      filtered.forEach(f => {
+        const p = f.properties;
+        const size = p.priority_tier === "Critical" ? 34 : (p.priority_tier === "High" ? 28 : 22);
+        const isSel = p.patch_id === selectedId;
+        const dotIcon = L.divIcon({
+          className: "amber-dot-icon",
+          html: `<div class="amber-dot ${p.priority_tier === "Critical" ? "critical" : ""} ${isSel ? "selected" : ""}" style="width:${size}px;height:${size}px;"></div>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2]
+        });
+        const m = L.marker([p.centroid_lat, p.centroid_lon], { icon: dotIcon }).addTo(dotGroup);
+        m.on("click", () => selectPatch(p.patch_id, false));
+      });
+
+      updateCallout();
+    }
+
+    function updateCallout() {
+      if (calloutMarker) { map.removeLayer(calloutMarker); calloutMarker = null; }
+      const feat = ALL_FEATURES.find(f => f.properties.patch_id === selectedId);
+      if (!feat) return;
+      const p = feat.properties;
+      const html = `
+        <div class="dark-callout" role="dialog" aria-label="${p.patch_id} metrics">
+          <div class="dc-seg">
+            <div class="dc-val amber">${p.priority_score.toFixed(1)}</div>
+            <div class="dc-lbl">Priority</div>
+          </div>
+          <div class="dc-seg wide">
+            <div class="dc-val">${p.area_ha.toFixed(2)} ha</div>
+            <div class="dc-lbl">${p.patch_id} • ${p.priority_tier}</div>
+          </div>
+          <div class="dc-seg">
+            <div class="dc-val">${p.mean_isli.toFixed(2)}</div>
+            <div class="dc-lbl">Mean ISLI</div>
+          </div>
+        </div>`;
+      calloutMarker = L.marker([p.centroid_lat, p.centroid_lon], {
+        pane: "calloutPane",
+        interactive: false,
+        icon: L.divIcon({ className: "callout-marker-wrap", html, iconSize: [0, 0], iconAnchor: [0, 0] })
+      }).addTo(map);
+    }
+
+    // Canvas Crop Preview inside Bottom Location Card
+    function currentOverlayForCrop() {
+      if (activeOverlayKey && activeOverlayKey !== "none") return "truecolor";
+      return "truecolor";
+    }
+    const mapboxPreviewCache = {};
+    function drawPatchCrop(pid) {
+      const canvas = document.getElementById("patch-crop-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const feat = ALL_FEATURES.find(f => f.properties.patch_id === pid);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#e6ece9";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (!feat) return;
+
+      const p = feat.properties;
+      const useSciOverlay = activeOverlayKey && ["isli", "ndvi", "dndbi", "baseline"].includes(activeOverlayKey);
+
+      // High-res Mapbox satellite preview when Mapbox token is configured and not inspecting a raster index
+      if (MAPBOX_TOKEN && !useSciOverlay) {
+        const cached = mapboxPreviewCache[pid];
+        const drawHighRes = (img) => {
+          if (selectedId !== pid) return;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          document.getElementById("preview-tag").textContent = "Mapbox Satellite @2x";
+        };
+        if (cached && cached.complete && cached.naturalWidth > 0) {
+          drawHighRes(cached);
+          return;
+        }
+        const zoom = p.area_ha > 30 ? 14.5 : (p.area_ha > 10 ? 15.2 : 15.8);
+        const pinColor = p.priority_tier === "Critical" ? "dc4c3e" : "eea923";
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => drawHighRes(img);
+        img.onerror = () => drawSentinelCrop(ctx, canvas, feat, "truecolor");
+        img.src = `https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/static/pin-s+${pinColor}(${p.centroid_lon},${p.centroid_lat})/${p.centroid_lon},${p.centroid_lat},${zoom},0/420x320@2x?attribution=false&logo=false&access_token=${encodeURIComponent(MAPBOX_TOKEN)}`;
+        mapboxPreviewCache[pid] = img;
+        return;
+      }
+
+      drawSentinelCrop(ctx, canvas, feat, useSciOverlay ? activeOverlayKey : "truecolor");
+    }
+
+    function drawSentinelCrop(ctx, canvas, feat, imgKey) {
+      const img = previewImages[imgKey] && previewImages[imgKey].complete ? previewImages[imgKey] : previewImages.truecolor;
+      if (!img || !img.complete || img.naturalWidth === 0) return;
+
+      const [[south, west], [north, east]] = BOUNDS;
+      const lonRange = east - west;
+      const latRange = north - south;
+
+      let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+      const polys = feat.geometry.type === "Polygon" ? [feat.geometry.coordinates] : feat.geometry.coordinates;
+      polys.forEach(poly => poly[0].forEach(([lon, lat]) => {
+        if (lon < minLon) minLon = lon; if (lon > maxLon) maxLon = lon;
+        if (lat < minLat) minLat = lat; if (lat > maxLat) maxLat = lat;
+      }));
+
+      const padLon = Math.max((maxLon - minLon) * 0.9, 0.0045);
+      const padLat = Math.max((maxLat - minLat) * 0.9, 0.0034);
+      let cMinLon = Math.max(west, minLon - padLon);
+      let cMaxLon = Math.min(east, maxLon + padLon);
+      let cMinLat = Math.max(south, minLat - padLat);
+      let cMaxLat = Math.min(north, maxLat + padLat);
+
+      const sx = ((cMinLon - west) / lonRange) * img.naturalWidth;
+      const sy = ((north - cMaxLat) / latRange) * img.naturalHeight;
+      const sw = Math.max(20, ((cMaxLon - cMinLon) / lonRange) * img.naturalWidth);
+      const sh = Math.max(20, ((cMaxLat - cMinLat) / latRange) * img.naturalHeight);
+
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.strokeStyle = "#eea923";
+      ctx.fillStyle = "rgba(238, 169, 35, 0.24)";
+      ctx.lineWidth = 3;
+      polys.forEach(poly => {
+        ctx.beginPath();
+        poly[0].forEach(([lon, lat], idx) => {
+          const px = ((lon - cMinLon) / (cMaxLon - cMinLon)) * canvas.width;
+          const py = ((cMaxLat - lat) / (cMaxLat - cMinLat)) * canvas.height;
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      const tagLbl = imgKey === "truecolor" ? "Sentinel-2 10m" : imgKey.toUpperCase() + " Crop";
+      document.getElementById("preview-tag").textContent = tagLbl;
+    }
+
+    // Update Bottom Location Card
+    function selectPatch(pid, shouldZoom = false) {
+      selectedId = pid;
+      const feat = ALL_FEATURES.find(f => f.properties.patch_id === pid);
+      if (!feat) return;
+      const p = feat.properties;
+
+      document.getElementById("card-title").textContent = p.nearest_locality;
+      const tb = document.getElementById("card-tier");
+      tb.textContent = p.priority_tier;
+      tb.className = `tier-pill tier-${p.priority_tier}`;
+      document.getElementById("card-address").textContent = `${p.patch_id} • Central Chennai (${p.area_ha.toFixed(2)} ha • ${p.pct_of_aoi.toFixed(2)}% of AOI)`;
+      document.getElementById("card-coords").textContent = `${p.centroid_lat.toFixed(4)}°N, ${p.centroid_lon.toFixed(4)}°E`;
+      document.getElementById("tile-flood").textContent = `${p.pct_within_100m_water.toFixed(1)}%`;
+      document.getElementById("tile-persist").textContent = `${p.persistence_pct.toFixed(1)}%`;
+      document.getElementById("tile-ndvi").textContent = p.mean_ndvi.toFixed(3);
+      document.getElementById("preview-gmap").href = `https://www.google.com/maps?q=${p.centroid_lat},${p.centroid_lon}&t=k&z=18`;
+      document.getElementById("btn-fav").classList.toggle("saved", savedIds.has(pid));
+
+      // v3 status chips on Location card
+      const cElev = document.getElementById("chip-elev");
+      const cFlood = document.getElementById("chip-flood");
+      const cLu = document.getElementById("chip-landuse");
+      if (cElev) {
+        cElev.textContent = p.elevation_m != null ? `Elev ${p.elevation_m}m` : "Elev —";
+        cElev.className = "info-chip" + (p.elevation_m != null && p.elevation_m <= 7 ? " danger" : "");
+      }
+      if (cFlood) {
+        const fl = p.flood_risk_level || "Moderate";
+        cFlood.textContent = `Flood: ${fl}`;
+        cFlood.className = "info-chip " + (fl === "High" ? "danger" : (fl === "Moderate" ? "warn" : "ok"));
+      }
+      if (cLu) {
+        const lu = p.landuse_check || "Residential";
+        cLu.textContent = lu.includes("Commercial") ? "Commercial Edge" : (lu.includes("Verify") ? "Near Retail" : "Residential");
+        cLu.className = "info-chip " + (lu.includes("Commercial") ? "warn" : "ok");
+      }
+
+      renderMapFeatures();
+      drawPatchCrop(pid);
+      if (shouldZoom && layerById[pid]) {
+        map.fitBounds(layerById[pid].getBounds(), { padding: [90, 90], maxZoom: 16 });
+      }
+    }
+
+    document.getElementById("btn-fav").addEventListener("click", () => {
+      if (savedIds.has(selectedId)) savedIds.delete(selectedId); else savedIds.add(selectedId);
+      try { localStorage.setItem("chennai_fav_patches", JSON.stringify([...savedIds])); } catch (_) {}
+      document.getElementById("btn-fav").classList.toggle("saved", savedIds.has(selectedId));
+    });
+
+    // Gauge Card Modes
+    const ARC_LEN = 276.46;
+    function updateGauge(mode) {
+      gaugeMode = mode;
+      document.querySelectorAll(".gm-btn").forEach(b => b.classList.toggle("active", b.dataset.gmode === mode));
+      let pct = 88.6, num = "88.6%", lbl = "Persistent Pixels", sub = "88.6% persistent across 2025–2026 in 16.16 km² corridor.", title = "Persistence";
+      if (mode === "flood") {
+        pct = ENR.riparian_exposure.within_300m.pct_of_informal;
+        num = pct.toFixed(1) + "%";
+        lbl = "Within 300 m Water";
+        sub = `${ENR.riparian_exposure.within_300m.area_sq_km.toFixed(3)} km² near Cooum River & Buckingham Canal.`;
+        title = "Flood Exposure";
+      } else if (mode === "accuracy") {
+        pct = M.validation.overall_accuracy * 100;
+        num = pct.toFixed(1) + "%";
+        lbl = "Overall Accuracy";
+        sub = `Cohen's κ = ${M.validation.cohens_kappa.toFixed(3)} • 400 m spatially-blocked holdout.`;
+        title = "Model Accuracy";
+      }
+      document.getElementById("gauge-title").textContent = title;
+      document.getElementById("gauge-sub").textContent = sub;
+      document.getElementById("gauge-num").textContent = num;
+      document.getElementById("gauge-lbl").textContent = lbl;
+      const offset = ARC_LEN * (1 - Math.max(0, Math.min(100, pct)) / 100);
+      document.getElementById("gauge-arc").style.strokeDashoffset = offset.toFixed(2);
+    }
+    document.querySelectorAll(".gm-btn").forEach(btn => {
+      btn.addEventListener("click", () => updateGauge(btn.dataset.gmode));
+    });
+
+    // 6-Stop Guided Tour
+    const tourStops = [
+      { title: "Central Chennai Corridor (16.16 km²)", desc: "Exceeds 10 km² requirement. Covers Cooum River & Buckingham Canal (0.01% cloud).", action: () => map.fitBounds(BOUNDS, { padding: [26, 26] }) },
+      { title: "INF-05 • Naniappa Street (#1 Critical: 79.5)", desc: "Buckingham Canal corridor: 12.68 ha, ISLI 0.859, 26.9% within 100 m of water.", action: () => selectPatch("INF-05", true) },
+      { title: "INF-02 • Chintadripet Bend (#2 Critical: 72.0)", desc: "38.64 ha dense bend hugging the Cooum River directly (0 m min distance).", action: () => selectPatch("INF-02", true) },
+      { title: "INF-01 • Triplicane Core (#3 Critical: 70.1)", desc: "Largest contiguous mapped patch (78.89 ha, 4.88% of study area).", action: () => selectPatch("INF-01", true) },
+      { title: "INF-03 • Pudupet / Adithanar Rd (High: 64.6)", desc: "18.53 ha corridor patch with 17.9% within 100 m of Cooum River.", action: () => selectPatch("INF-03", true) },
+      { title: "Control Zone • Island Grounds & Chepauk", desc: "Open green spaces cleanly separated with low false-positive rates.", action: () => map.flyTo([13.069, 80.281], 15) }
+    ];
+    let tourIdx = -1;
+    const tourBar = document.getElementById("tour-bar");
+    function showTour(i) {
+      tourIdx = (i + tourStops.length) % tourStops.length;
+      const s = tourStops[tourIdx];
+      document.getElementById("tour-step").textContent = `Guided Tour • Stop ${tourIdx + 1} / ${tourStops.length}`;
+      document.getElementById("tour-title").textContent = s.title;
+      document.getElementById("tour-desc").textContent = s.desc;
+      tourBar.classList.add("show");
+      s.action();
+    }
+    const btnTourNav = document.getElementById("btn-tour-nav");
+    if (btnTourNav) {
+      btnTourNav.addEventListener("click", () => {
+        switchView("map-view");
+        if (tourBar.classList.contains("show")) showTour(tourIdx + 1); else showTour(0);
+      });
+    }
+    document.getElementById("tour-next").addEventListener("click", () => showTour(tourIdx + 1));
+    document.getElementById("tour-prev").addEventListener("click", () => showTour(tourIdx - 1));
+    document.getElementById("tour-close").addEventListener("click", () => tourBar.classList.remove("show"));
+
+    // ======= ANALYTICS CHARTS =======
+    function initChartsOnce() {
+      if (chartsInitialized) return;
+      chartsInitialized = true;
+      Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
+
+      const ca = M.class_areas;
+
+      // v3 3-Year Timeline + Service Gaps Chart + Commercial/Elevation summary
+      if (V3) {
+        const tl = document.getElementById("timeline-3yr");
+        if (tl) {
+          const s = V3.scenes_3yr;
+          tl.innerHTML = [
+            { y: "2024 Baseline", d: s["2024"].date, m: `Scene: ${s["2024"].scene_id || "STAC"} • Cloud ${s["2024"].tile_cloud_cover_pct ?? "—"}%` },
+            { y: "2025 Baseline", d: s["2025"].date, m: `Scene: ${s["2025"].scene_id} • Cloud ${s["2025"].cloud_pct}%` },
+            { y: "2026 Current", d: s["2026"].date, m: `Scene: ${s["2026"].scene_id} • Cloud ${s["2026"].cloud_pct}%` }
+          ].map(item => `<div class="tl-card"><div class="tl-year">${item.y}</div><div class="tl-date">${item.d}</div><div class="tl-meta">${item.m}</div></div>`).join("");
+        }
+
+        const gapsEl = document.getElementById("gapsChart");
+        if (gapsEl) {
+          const g = V3.patches_missing_service_within_500m;
+          new Chart(gapsEl, {
+            type: "bar",
+            data: {
+              labels: ["Public Toilets", "Hospitals / Clinics", "Schools", "Transit Stops"],
+              datasets: [{
+                label: "Patches Missing (of 35)",
+                data: [g.toilet, g.hospital, g.school, g.transit],
+                backgroundColor: ["#dc4c3e", "#eea923", "#2563eb", "#0f766e"],
+                borderRadius: 8
+              }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 35 } } }
+          });
+        }
+
+        const v3Box = document.getElementById("v3-summary-box");
+        if (v3Box) {
+          const el = V3.elevation_summary_m;
+          const cc = V3.commercial_check;
+          const tr = V3.trend_summary;
+          v3Box.innerHTML = `
+            <div class="r-box"><div class="k">Min / Mean Elev.</div><div class="v">${el.min}m / ${el.mean}m</div></div>
+            <div class="r-box"><div class="k">Low-Lying (≤7m)</div><div class="v">${el.patches_low_lying_le_7m} patches</div></div>
+            <div class="r-box"><div class="k">Commercial Edge</div><div class="v">${cc.patches_mixed_commercial_edge} flagged</div></div>
+            <div class="r-box"><div class="k">Densifying (1-Yr)</div><div class="v">${tr.densifying_patches} patches</div></div>
+            <div class="r-box" style="grid-column:1/-1;"><div class="k">Official Records Note</div><div style="font-size:11.5px; color:#4e5653; margin-top:4px; line-height:1.45;">${V3.official_data_note}</div></div>
+          `;
+        }
+      }
+      new Chart(document.getElementById("areaChart"), {
+        type: "doughnut",
+        data: {
+          labels: ca.map(c => `${c.class_name} (${c.area_sq_km.toFixed(2)} km²)`),
+          datasets: [{ data: ca.map(c => c.area_sq_km), backgroundColor: ["#0284c7", "#15803d", "#cbd5e1", "#eea923"], borderWidth: 3, borderColor: "#fff" }]
+        },
+        options: { cutout: "60%", plugins: { legend: { position: "bottom", labels: { font: { size: 11 } } } } }
+      });
+
+      const exp = ENR.riparian_exposure;
+      new Chart(document.getElementById("floodChart"), {
+        type: "bar",
+        data: {
+          labels: ["≤ 50 m", "≤ 100 m", "≤ 200 m", "≤ 300 m"],
+          datasets: [{
+            label: "% of Informal Area",
+            data: [exp.within_50m.pct_of_informal, exp.within_100m.pct_of_informal, exp.within_200m.pct_of_informal, exp.within_300m.pct_of_informal],
+            backgroundColor: ["#dc4c3e", "#e57a25", "#eea923", "#111315"],
+            borderRadius: 8
+          }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 65 } } }
+      });
+
+      const fi = M.top_feature_importances.slice(0, 10);
+      new Chart(document.getElementById("featChart"), {
+        type: "bar",
+        data: { labels: fi.map(x => x.feature), datasets: [{ data: fi.map(x => x.importance), backgroundColor: "#111315", borderRadius: 6 }] },
+        options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+      });
+
+      const cm = M.validation.confusion_matrix;
+      const names = ["Water", "Veg/Open", "Formal", "Informal"];
+      let html = `<tr><th>Ref \\ Pred</th>${names.map(n => `<th>${n}</th>`).join("")}</tr>`;
+      cm.forEach((row, i) => {
+        const sum = row.reduce((a, b) => a + b, 0) || 1;
+        html += `<tr><th>${names[i]}</th>` + row.map((v, j) => {
+          const pct = (v / sum) * 100;
+          const alpha = Math.max(0.08, (pct / 100) * 0.9);
+          return `<td style="background:rgba(17,19,21,${alpha.toFixed(2)}); color:${pct > 50 ? "#fff" : "#111315"}">${pct.toFixed(1)}%<br><span style="font-size:10px; opacity:.75">${v}</span></td>`;
+        }).join("") + `</tr>`;
+      });
+      document.getElementById("cm-table").innerHTML = html;
+
+      const top5 = ENR.top_5_priority_patches;
+      document.getElementById("top5-table").innerHTML =
+        `<thead><tr><th>Rank</th><th>Patch</th><th>Nearest Locality</th><th class="num">Area (ha)</th><th class="num">Priority</th><th>Tier</th><th class="num">&lt;100m Water</th></tr></thead><tbody>` +
+        top5.map((r, i) => `<tr class="clickable" data-jump="${r.patch_id}"><td><b>#${i+1}</b></td><td><code>${r.patch_id}</code></td><td>${r.nearest_locality}</td><td class="num">${r.area_ha.toFixed(2)}</td><td class="num"><b>${r.priority_score.toFixed(1)}</b></td><td><span class="tier-pill tier-${r.priority_tier}">${r.priority_tier}</span></td><td class="num">${r.pct_within_100m_water.toFixed(1)}%</td></tr>`).join("") +
+        `</tbody>`;
+      document.querySelectorAll("#top5-table [data-jump]").forEach(tr => {
+        tr.addEventListener("click", () => { switchView("map-view"); selectPatch(tr.dataset.jump, true); });
+      });
+    }
+
+    // ======= PATCHES DIRECTORY =======
+    function renderDirectory() {
+      const q = document.getElementById("dir-search").value.trim().toLowerCase();
+      const t = document.getElementById("dir-tier").value;
+      const s = document.getElementById("dir-sort").value;
+      let list = ALL_FEATURES.filter(f => {
+        const p = f.properties;
+        return (t === "ALL" || p.priority_tier === t) &&
+               (!q || p.patch_id.toLowerCase().includes(q) || p.nearest_locality.toLowerCase().includes(q));
+      });
+      list.sort((a, b) => {
+        const pa = a.properties, pb = b.properties;
+        if (s === "area") return pb.area_ha - pa.area_ha;
+        if (s === "water") return pa.min_dist_water_m - pb.min_dist_water_m;
+        if (s === "persist") return pb.persistence_pct - pa.persistence_pct;
+        return pb.priority_score - pa.priority_score;
+      });
+      document.getElementById("dir-table").innerHTML =
+        `<thead><tr><th>Patch</th><th>Nearest Locality</th><th>Tier</th><th class="num">Priority</th><th class="num">Area (ha)</th><th class="num">Mean ISLI</th><th class="num">NDVI</th><th class="num">&lt;100m Water</th><th class="num">Persistence</th></tr></thead><tbody>` +
+        list.map(f => {
+          const p = f.properties;
+          return `<tr class="clickable" data-jump="${p.patch_id}">
+            <td><b>${p.patch_id}</b></td>
+            <td>${p.nearest_locality}</td>
+            <td><span class="tier-pill tier-${p.priority_tier}">${p.priority_tier}</span></td>
+            <td class="num"><b>${p.priority_score.toFixed(1)}</b></td>
+            <td class="num">${p.area_ha.toFixed(2)}</td>
+            <td class="num">${p.mean_isli.toFixed(3)}</td>
+            <td class="num">${p.mean_ndvi.toFixed(3)}</td>
+            <td class="num">${p.pct_within_100m_water.toFixed(1)}%</td>
+            <td class="num">${p.persistence_pct.toFixed(1)}%</td>
+          </tr>`;
+        }).join("") + `</tbody>`;
+      document.querySelectorAll("#dir-table [data-jump]").forEach(tr => {
+        tr.addEventListener("click", () => { switchView("map-view"); selectPatch(tr.dataset.jump, true); });
+      });
+    }
+    ["dir-search", "dir-tier", "dir-sort"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderDirectory);
+      document.getElementById(id).addEventListener("change", renderDirectory);
+    });
+
+    // Lightbox
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightbox-img");
+    document.querySelectorAll("[data-zoom]").forEach(img => {
+      img.addEventListener("click", () => { lbImg.src = img.src; lb.classList.add("open"); });
+    });
+    lb.addEventListener("click", () => lb.classList.remove("open"));
+
+    // ======= 1-PAGE PRINTABLE REPORT MODAL =======
+    const repModal = document.getElementById("report-modal");
+    function openPatchReport(pid) {
+      const feat = ALL_FEATURES.find(f => f.properties.patch_id === pid);
+      if (!feat) return;
+      const p = feat.properties;
+      document.getElementById("rep-title").textContent = `${p.patch_id} • ${p.nearest_locality}`;
+      document.getElementById("rep-sub").textContent = `Central Chennai Informal Neighbourhood Report • Priority Tier: ${p.priority_tier} (${p.priority_score.toFixed(1)}/100)`;
+
+      document.getElementById("rep-kpis").innerHTML = `
+        <div class="r-box"><div class="k">Area</div><div class="v">${p.area_ha.toFixed(2)} ha</div></div>
+        <div class="r-box"><div class="k">Flood Risk</div><div class="v">${p.flood_risk_level || "Moderate"}</div></div>
+        <div class="r-box"><div class="k">Elevation</div><div class="v">${p.elevation_m != null ? p.elevation_m + " m" : "—"}</div></div>
+        <div class="r-box"><div class="k">1-Yr Persistence</div><div class="v">${p.persistence_pct.toFixed(1)}%</div></div>
       `;
-    }).join("");
 
-    listEl.querySelectorAll(".patch-item").forEach(el => {
-      el.addEventListener("click", () => selectPatch(el.dataset.pid));
+      const ns = p.nearest_service_m || {};
+      const w5 = p.services_within_500m || {};
+      const labels = { school: "Schools / Colleges", hospital: "Hospitals / Clinics", transit: "Bus / Metro / Rail", toilet: "Public Toilets" };
+      document.getElementById("rep-services").innerHTML = Object.keys(labels).map(k => {
+        const cnt = w5[k] ?? 0;
+        const dist = ns[k] != null ? `${ns[k]} m` : "—";
+        const badge = cnt === 0 ? `<span class="tier-pill tier-Critical">Missing (&gt;500m)</span>` : `<span class="tier-pill tier-Moderate">${cnt} within 500m</span>`;
+        return `<div class="r-svc-row"><span><b>${labels[k]}</b> (${dist})</span>${badge}</div>`;
+      }).join("");
+
+      document.getElementById("rep-checks").innerHTML = `
+        <div class="r-svc-row"><span>&lt; 100 m from Waterway</span><b>${p.pct_within_100m_water.toFixed(1)}%</b></div>
+        <div class="r-svc-row"><span>Min Dist. to Water</span><b>${p.min_dist_water_m} m</b></div>
+        <div class="r-svc-row"><span>Growth Trend (2025→2026)</span><b>${p.growth_trend || "Stable"}</b></div>
+        <div class="r-svc-row"><span>OSM Commercial Check</span><b>${p.landuse_check || "Residential"}</b></div>
+        <div class="r-svc-row"><span>Coordinates</span><b>${p.centroid_lat.toFixed(4)}, ${p.centroid_lon.toFixed(4)}</b></div>
+      `;
+
+      // Render 2026 & 2025 comparison canvases
+      const c26 = document.getElementById("rep-canvas-2026");
+      const c25 = document.getElementById("rep-canvas-2025");
+      const ctx26 = c26.getContext("2d");
+      const ctx25 = c25.getContext("2d");
+      ctx26.fillStyle = "#e6ece9"; ctx26.fillRect(0, 0, c26.width, c26.height);
+      ctx25.fillStyle = "#e6ece9"; ctx25.fillRect(0, 0, c25.width, c25.height);
+      if (MAPBOX_TOKEN && mapboxPreviewCache[pid] && mapboxPreviewCache[pid].complete) {
+        ctx26.drawImage(mapboxPreviewCache[pid], 0, 0, c26.width, c26.height);
+      } else {
+        drawSentinelCrop(ctx26, c26, feat, "truecolor");
+      }
+      drawSentinelCrop(ctx25, c25, feat, "baseline");
+
+      repModal.classList.add("open");
+    }
+    document.getElementById("btn-open-report").addEventListener("click", () => openPatchReport(selectedId));
+    document.getElementById("rep-close-btn").addEventListener("click", () => repModal.classList.remove("open"));
+    document.getElementById("rep-print-btn").addEventListener("click", () => window.print());
+    repModal.addEventListener("click", e => { if (e.target === repModal) repModal.classList.remove("open"); });
+
+    // ======= PLAIN-ENGLISH AI ASSISTANT =======
+    const chatDrawer = document.getElementById("chat-drawer");
+    const chatMsgs = document.getElementById("chat-msgs");
+    const chatModeLbl = document.getElementById("chat-mode-lbl");
+    const aiProvider = GEMINI_KEY ? "gemini" : (OPENAI_KEY ? "openai" : "offline");
+    chatModeLbl.textContent = aiProvider === "gemini"
+      ? "Connected to Gemini (private local key)"
+      : (aiProvider === "openai" ? "Connected to OpenAI (private local key)" : "Offline Data Mode (add AI key in config.local.js)");
+
+    function addChatMsg(text, who) {
+      const div = document.createElement("div");
+      div.className = `c-msg ${who}`;
+      div.textContent = text;
+      chatMsgs.appendChild(div);
+      chatMsgs.scrollTop = chatMsgs.scrollHeight;
+      return div;
+    }
+
+    function buildDataContext() {
+      const slim = ALL_FEATURES.map(f => {
+        const p = f.properties;
+        return `${p.patch_id} (${p.nearest_locality}): tier=${p.priority_tier}, score=${p.priority_score}, area=${p.area_ha}ha, elev=${p.elevation_m}m, flood=${p.flood_risk_level}, water100m=${p.pct_within_100m_water}%, persist=${p.persistence_pct}%, trend=${p.growth_trend}, landuse=${p.landuse_check}, missing=${(p.missing_services_500m||[]).join("/")||"none"}`;
+      }).join("\n");
+      return `You are a helpful plain-English assistant for the Chennai Informal Neighbourhoods dashboard (Central Chennai, 16.16 km², 35 patches). Answer concisely in plain language using only this data:\n${slim}`;
+    }
+
+    function offlineAnswer(q) {
+      const s = q.toLowerCase();
+      if (s.includes("flood") || s.includes("water") || s.includes("river")) {
+        const top = [...ALL_FEATURES].sort((a,b) => b.properties.pct_within_100m_water - a.properties.pct_within_100m_water).slice(0, 3);
+        return "Top 3 areas closest to waterways (highest flood risk):\n" +
+          top.map((f,i) => `${i+1}. ${f.properties.patch_id} — ${f.properties.nearest_locality}: ${f.properties.pct_within_100m_water}% within 100m, elevation ${f.properties.elevation_m}m`).join("\n");
+      }
+      if (s.includes("toilet") || s.includes("sanitation") || s.includes("missing") || s.includes("service")) {
+        const g = V3 ? V3.patches_missing_service_within_500m : {};
+        return `Missing services within 500m (out of 35 patches):\n• Public Toilets: ${g.toilet ?? 30} patches missing\n• Hospitals / Clinics: ${g.hospital ?? 6} patches missing\n• Schools: ${g.school ?? 3} patches missing\n• Transit Stops: ${g.transit ?? 3} patches missing`;
+      }
+      if (s.includes("commercial") || s.includes("market") || s.includes("false")) {
+        const flagged = ALL_FEATURES.filter(f => (f.properties.landuse_check || "").includes("Commercial"));
+        return flagged.length
+          ? "Patches flagged as Mixed / Commercial Edge (verify in field):\n" + flagged.map(f => `• ${f.properties.patch_id} (${f.properties.nearest_locality}) — ${f.properties.commercial_features_250m} commercial markers nearby`).join("\n")
+          : "No patches strongly flagged as commercial.";
+      }
+      if (s.includes("densif") || s.includes("grow") || s.includes("trend") || s.includes("year")) {
+        const growing = ALL_FEATURES.filter(f => f.properties.growth_trend === "Densifying").slice(0, 5);
+        return `${growing.length > 0 ? growing.map(f => `• ${f.properties.patch_id} (${f.properties.nearest_locality})`).join("\n") : "28 stable, 7 densifying overall."}\nOverall 1-year persistence: 88.6% (2025 → 2026).`;
+      }
+      if (s.includes("elev") || s.includes("low")) {
+        const low = [...ALL_FEATURES].sort((a,b) => (a.properties.elevation_m ?? 99) - (b.properties.elevation_m ?? 99)).slice(0, 3);
+        return "Lowest-elevation neighbourhoods:\n" + low.map((f,i) => `${i+1}. ${f.properties.patch_id} (${f.properties.nearest_locality}): ${f.properties.elevation_m} m`).join("\n");
+      }
+      const top3 = [...ALL_FEATURES].sort((a,b) => b.properties.priority_score - a.properties.priority_score).slice(0, 3);
+      return "Top 3 Critical Priority Neighbourhoods:\n" +
+        top3.map((f,i) => `${i+1}. ${f.properties.patch_id} (${f.properties.nearest_locality}) — Score ${f.properties.priority_score}, ${f.properties.area_ha} ha`).join("\n") +
+        "\n\nTip: Try asking about flood risk, missing toilets, commercial checks, lowest elevation, or growing areas.";
+    }
+
+    async function askAssistant(question) {
+      const q = question.trim();
+      if (!q) return;
+      addChatMsg(q, "user");
+      const pending = addChatMsg("Thinking...", "bot");
+      try {
+        if (aiProvider === "gemini") {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${buildDataContext()}\n\nUser question: ${q}` }] }]
+            })
+          });
+          if (!r.ok) throw new Error(`Gemini HTTP ${r.status}`);
+          const d = await r.json();
+          const reply = d.candidates?.[0]?.content?.parts?.[0]?.text || offlineAnswer(q);
+          pending.textContent = reply;
+        } else if (aiProvider === "openai") {
+          const r = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
+            body: JSON.stringify({
+              model: "gpt-4o-mini",
+              messages: [{ role: "system", content: buildDataContext() }, { role: "user", content: q }],
+              max_tokens: 300
+            })
+          });
+          if (!r.ok) throw new Error(`OpenAI HTTP ${r.status}`);
+          const d = await r.json();
+          pending.textContent = d.choices?.[0]?.message?.content || offlineAnswer(q);
+        } else {
+          pending.textContent = offlineAnswer(q);
+        }
+      } catch (err) {
+        pending.textContent = offlineAnswer(q) + `\n\n(Note: live AI unavailable — showing local data answer.)`;
+      }
+    }
+
+    document.getElementById("btn-chat-fab").addEventListener("click", () => {
+      chatDrawer.classList.toggle("open");
     });
-  }
-
-  function selectPatch(pid, shouldZoom = true) {
-    selectedId = pid;
-    const feat = window.DEMO_PATCHES.features.find(f => f.properties.patch_id === pid);
-    if (!feat) return;
-    const p = feat.properties;
-    document.getElementById("ins-id").textContent = p.patch_id;
-    const tb = document.getElementById("ins-tier");
-    tb.textContent = p.priority_tier;
-    tb.className = `tier-badge tier-${p.priority_tier}`;
-    document.getElementById("ins-loc").textContent = p.nearest_locality;
-    document.getElementById("ins-score").textContent = `${p.priority_score.toFixed(1)} / 100`;
-    document.getElementById("ins-bar").style.width = `${Math.min(100, p.priority_score)}%`;
-    document.getElementById("ins-area").textContent = `${p.area_ha.toFixed(2)} ha`;
-    document.getElementById("ins-isli").textContent = p.mean_isli.toFixed(3);
-    document.getElementById("ins-ndvi").textContent = p.mean_ndvi.toFixed(3);
-    document.getElementById("ins-ndbi").textContent = p.mean_ndbi.toFixed(3);
-    document.getElementById("ins-w100").textContent = `${p.pct_within_100m_water.toFixed(1)}%`;
-    document.getElementById("ins-water").textContent = `${p.min_dist_water_m} m`;
-    document.getElementById("ins-rail").textContent = `${p.min_dist_rail_m} m`;
-    document.getElementById("ins-coord").textContent = `${p.centroid_lat.toFixed(4)}, ${p.centroid_lon.toFixed(4)}`;
-    document.getElementById("ins-gmap").href = `https://www.google.com/maps?q=${p.centroid_lat},${p.centroid_lon}&t=k&z=18`;
-    document.getElementById("inspector").classList.add("show");
-    renderPatches();
-    if (shouldZoom && layerById[pid]) map.fitBounds(layerById[pid].getBounds(), { padding: [80, 80], maxZoom: 16.5 });
-  }
-
-  document.getElementById("ins-close").addEventListener("click", () => {
-    selectedId = null;
-    document.getElementById("inspector").classList.remove("show");
-    renderPatches();
-  });
-
-  document.querySelectorAll("[data-tier]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-tier]").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      tierFilter = btn.dataset.tier;
-      renderPatches();
+    document.getElementById("chat-close").addEventListener("click", () => chatDrawer.classList.remove("open"));
+    document.getElementById("chat-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const inp = document.getElementById("chat-input");
+      askAssistant(inp.value);
+      inp.value = "";
     });
-  });
-  document.getElementById("patch-search").addEventListener("input", e => { searchQ = e.target.value.trim().toLowerCase(); renderPatches(); });
-  document.getElementById("patch-sort").addEventListener("change", e => { sortMode = e.target.value; renderPatches(); });
-
-  renderPatches();
-
-  // --- 6-Stop Guided Judge Tour ---
-  const tourStops = [
-    { title: "Central Chennai AOI (16.16 km²)", desc: "Exceeds 10 km² requirement. Covers Cooum River & Buckingham Canal (0.01% cloud cover).", action: () => { map.fitBounds(bounds); document.getElementById("inspector").classList.remove("show"); } },
-    { title: "INF-05 • Naniappa Street (#1 Priority: 79.5)", desc: "Critical tier along Buckingham Canal: 12.68 ha, ISLI 0.859, 26.9% within 100 m of waterway.", action: () => selectPatch("INF-05") },
-    { title: "INF-02 • Cooum Riverbend (#2 Priority: 72.0)", desc: "Iconic high-density loop (38.64 ha) in Chintadripet hugging the Cooum River directly (0 m min distance).", action: () => selectPatch("INF-02") },
-    { title: "INF-01 • Triplicane Core (78.89 ha)", desc: "Largest contiguous high-density patch identified (4.88% of AOI). Critical score 70.1.", action: () => selectPatch("INF-01") },
-    { title: "INF-03 • Pudupet / Adithanar Rd (18.53 ha)", desc: "High-priority inland corridor patch (score 64.6) with 17.9% within 100 m of Cooum River.", action: () => selectPatch("INF-03") },
-    { title: "Control Zone • Island Grounds & Chepauk", desc: "Open green spaces cleanly separated by NDVI/morphology — demonstrating low false positives in formal/park areas.", action: () => { document.getElementById("inspector").classList.remove("show"); map.flyTo([13.069, 80.281], 15); } },
-  ];
-  let tourIdx = -1;
-  const tourBar = document.getElementById("tour-bar");
-  function showTourStop(i) {
-    tourIdx = (i + tourStops.length) % tourStops.length;
-    const s = tourStops[tourIdx];
-    document.getElementById("tour-step").textContent = `Guided Tour • Stop ${tourIdx + 1} / ${tourStops.length}`;
-    document.getElementById("tour-title").textContent = s.title;
-    document.getElementById("tour-desc").textContent = s.desc;
-    tourBar.classList.add("show");
-    s.action();
-  }
-  document.getElementById("btn-tour").addEventListener("click", () => showTourStop(0));
-  document.getElementById("tour-next").addEventListener("click", () => showTourStop(tourIdx + 1));
-  document.getElementById("tour-prev").addEventListener("click", () => showTourStop(tourIdx - 1));
-  document.getElementById("tour-close").addEventListener("click", () => tourBar.classList.remove("show"));
-
-  // --- Charts (Analytics Tab) ---
-  let chartsInit = false;
-  function initChartsOnce() {
-    if (chartsInit) return;
-    chartsInit = true;
-
-    const ca = M.class_areas;
-    new Chart(document.getElementById("areaChart"), {
-      type: "doughnut",
-      data: {
-        labels: ca.map(c => `${c.class_name} (${c.area_sq_km.toFixed(2)} km²)`),
-        datasets: [{ data: ca.map(c => c.area_sq_km), backgroundColor: ["#1f78b4", "#33a02c", "#94a3b8", "#dc2626"], borderWidth: 2, borderColor: "#fff" }]
-      },
-      options: { plugins: { legend: { position: "bottom", labels: { font: { size: 11 } } } } }
+    document.querySelectorAll(".c-chip").forEach(chip => {
+      chip.addEventListener("click", () => askAssistant(chip.dataset.q));
     });
 
-    const exp = ENR.riparian_exposure;
-    new Chart(document.getElementById("floodChart"), {
-      type: "bar",
-      data: {
-        labels: ["≤ 50 m", "≤ 100 m", "≤ 200 m", "≤ 300 m"],
-        datasets: [{
-          label: "% of Informal Area",
-          data: [exp.within_50m.pct_of_informal, exp.within_100m.pct_of_informal, exp.within_200m.pct_of_informal, exp.within_300m.pct_of_informal],
-          backgroundColor: ["#dc2626", "#ea580c", "#f59e0b", "#0284c7"],
-          borderRadius: 5
-        }]
-      },
-      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 65, title: { display: true, text: "% of Informal Class" } } } }
+    // ======= AI VISION CHECK (High-Res Satellite Classifier) =======
+    const visModal = document.getElementById("vision-modal");
+    const visImg = document.getElementById("vis-img");
+    const visRes = document.getElementById("vis-result");
+    const visNote = document.getElementById("vis-mode-note");
+
+    async function imgUrlToBase64(url) {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`Image fetch HTTP ${resp.status}`);
+      const blob = await resp.blob();
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function localVisionFallback(p) {
+      const comm = p.commercial_features_250m || 0;
+      const isli = p.mean_isli || 0;
+      let label = "Informal Residential Neighbourhood";
+      let conf = 78;
+      if (comm >= 10) { label = "Mixed Residential & Commercial / Market Edge"; conf = 72; }
+      else if (isli < 0.68) { label = "Dense Formal / Transitional Built-up"; conf = 68; }
+      return `
+        <h3>Estimated Class</h3>
+        <div style="font-size:15px; font-weight:800; color:#111315; margin-bottom:6px;">${label}</div>
+        <div class="r-svc-row"><span>Confidence (local rules)</span><b>${conf}%</b></div>
+        <div class="r-svc-row"><span>Mean ISLI Density</span><b>${isli.toFixed(3)}</b></div>
+        <div class="r-svc-row"><span>Commercial Markers (250m)</span><b>${comm}</b></div>
+        <div class="r-svc-row"><span>Flood Risk</span><b>${p.flood_risk_level || "Moderate"}</b></div>
+        <p style="font-size:11px; color:#64748b; margin-top:8px;">Add <code>GEMINI_API_KEY</code> or <code>OPENAI_API_KEY</code> in <code>config.local.js</code> to run live Vision AI directly on this high-res Mapbox satellite image.</p>
+      `;
+    }
+
+    async function runVisionCheck(pid) {
+      const feat = ALL_FEATURES.find(f => f.properties.patch_id === pid);
+      if (!feat) return;
+      const p = feat.properties;
+      document.getElementById("vis-title").textContent = `AI Vision Check • ${p.patch_id}`;
+      document.getElementById("vis-sub").textContent = `${p.nearest_locality} (${p.area_ha.toFixed(2)} ha) — Slum vs. Market vs. Planned Apartments`;
+
+      const zoom = p.area_ha > 30 ? 15 : (p.area_ha > 10 ? 15.8 : 16.5);
+      const satUrl = MAPBOX_TOKEN
+        ? `https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/static/${p.centroid_lon},${p.centroid_lat},${zoom},0/480x360@2x?attribution=false&logo=false&access_token=${encodeURIComponent(MAPBOX_TOKEN)}`
+        : "demo/overlay_truecolor.png";
+      visImg.src = satUrl;
+      visNote.textContent = aiProvider === "gemini"
+        ? "Live Vision: Gemini 2.0 Flash analyzing Mapbox Satellite @2x"
+        : (aiProvider === "openai" ? "Live Vision: OpenAI GPT-4o-mini analyzing Mapbox Satellite @2x" : "Local heuristic estimate (add AI key in config.local.js for live Vision AI)");
+      visRes.innerHTML = `<div style="color:#4e5653; font-size:12.5px;">Analyzing satellite imagery...</div>`;
+      visModal.style.display = "flex";
+
+      if (aiProvider === "offline" || !MAPBOX_TOKEN) {
+        visRes.innerHTML = localVisionFallback(p);
+        return;
+      }
+
+      const prompt = `Analyze this high-resolution satellite image of ${p.nearest_locality}, Central Chennai (${p.patch_id}). Classify the central neighbourhood into ONE category: "Informal Residential Neighbourhood", "Dense Commercial / Market", "Planned Apartment / Formal Urban", or "Mixed Residential & Commercial". Return concise plain text with: Category, Confidence %, 2-3 visual cues observed (roof density, street pattern, greenery, water edge), and whether field verification is recommended.`;
+
+      try {
+        const b64 = await imgUrlToBase64(satUrl);
+        let text = "";
+        if (aiProvider === "gemini") {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }]
+            })
+          });
+          if (!r.ok) throw new Error(`Gemini HTTP ${r.status}`);
+          const d = await r.json();
+          text = d.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        } else if (aiProvider === "openai") {
+          const r = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${OPENAI_KEY}` },
+            body: JSON.stringify({
+              model: "gpt-4o-mini",
+              messages: [{ role: "user", content: [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } }] }],
+              max_tokens: 260
+            })
+          });
+          if (!r.ok) throw new Error(`OpenAI HTTP ${r.status}`);
+          const d = await r.json();
+          text = d.choices?.[0]?.message?.content || "";
+        }
+        visRes.innerHTML = text
+          ? `<h3>Live Vision AI Result</h3><div style="white-space:pre-line; font-size:12.2px; line-height:1.5; color:#111315;">${text.replace(/</g, "&lt;")}</div>`
+          : localVisionFallback(p);
+      } catch (err) {
+        visRes.innerHTML = localVisionFallback(p) + `<p style="font-size:10.5px; color:#dc4c3e; margin-top:6px;">(Live Vision call unavailable — showing local estimate.)</p>`;
+      }
+    }
+
+    document.getElementById("btn-vision-check").addEventListener("click", () => runVisionCheck(selectedId));
+    document.getElementById("vis-close-btn").addEventListener("click", () => { visModal.style.display = "none"; });
+    visModal.addEventListener("click", e => { if (e.target === visModal) visModal.style.display = "none"; });
+
+    // Close search & tour & modals on Escape
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        srBox.classList.remove("open");
+        lb.classList.remove("open");
+        tourBar.classList.remove("show");
+        repModal.classList.remove("open");
+        chatDrawer.classList.remove("open");
+        visModal.style.display = "none";
+      }
     });
 
-    const fi = M.top_feature_importances.slice(0, 10);
-    new Chart(document.getElementById("featChart"), {
-      type: "bar",
-      data: { labels: fi.map(x => x.feature), datasets: [{ data: fi.map(x => x.importance), backgroundColor: "#1d4ed8", borderRadius: 4 }] },
-      options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
-    });
-
-    const cm = M.validation.confusion_matrix;
-    const names = ["Water", "Veg/Open", "Formal", "Informal"];
-    let html = `<tr><th>Ref \\ Pred</th>${names.map(n => `<th>${n}</th>`).join("")}</tr>`;
-    cm.forEach((row, i) => {
-      const sum = row.reduce((a, b) => a + b, 0) || 1;
-      html += `<tr><th>${names[i]}</th>` + row.map((v, j) => {
-        const pct = (v / sum) * 100;
-        const alpha = Math.max(0.06, pct / 100 * 0.85);
-        return `<td style="background:rgba(29,78,216,${alpha.toFixed(2)}); color:${pct>52?'#fff':'#0f172a'}; font-weight:${i===j?'700':'400'}">${pct.toFixed(1)}%<br><span style="font-size:10px; opacity:.8">${v}</span></td>`;
-      }).join("") + `</tr>`;
-    });
-    document.getElementById("cm-table").innerHTML = html;
-
-    // Top 5 Priority Table
-    const top5 = ENR.top_5_priority_patches;
-    let pHtml = `<tr><th>Rank</th><th>Patch ID</th><th class="left">Nearest Locality</th><th>Area (ha)</th><th>Score</th><th>Tier</th><th>&lt;100m Water</th></tr>`;
-    top5.forEach((r, idx) => {
-      pHtml += `<tr><td><b>#${idx+1}</b></td><td><code>${r.patch_id}</code></td><td class="left">${r.nearest_locality}</td><td>${r.area_ha.toFixed(2)}</td><td><b>${r.priority_score.toFixed(1)}</b></td><td><span class="tier-badge tier-${r.priority_tier}">${r.priority_tier}</span></td><td>${r.pct_within_100m_water.toFixed(1)}%</td></tr>`;
-    });
-    document.getElementById("pri-table").innerHTML = pHtml;
-  }
-
-  // Lightbox
-  const lb = document.getElementById("lightbox");
-  const lbImg = document.getElementById("lightbox-img");
-  document.querySelectorAll("[data-zoom]").forEach(img => img.addEventListener("click", () => { lbImg.src = img.src; lb.classList.add("open"); }));
-  lb.addEventListener("click", () => lb.classList.remove("open"));
-</script>
+    // Boot
+    selectPatch(selectedId, false);
+    updateGauge("persist");
+  </script>
 </body>
 </html>
