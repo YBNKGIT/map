@@ -1,9 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAIProvider, getPatchesCollection } from "@/lib/data";
+import {
+  checkRateLimit,
+  getAIProvider,
+  getClientKey,
+  getPatchesCollection,
+  hasJsonContentType,
+  isAllowedMutationOrigin,
+  parseJsonObject,
+} from "@/lib/data";
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
-  const patchId = String(body.patchId || "").trim().toUpperCase();
+  if (!isAllowedMutationOrigin(req)) {
+    return NextResponse.json({ error: "Cross-origin request rejected" }, { status: 403 });
+  }
+  if (!hasJsonContentType(req)) {
+    return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 415 });
+  }
+  if (!checkRateLimit(getClientKey(req, "vision"), 12, 60_000)) {
+    return NextResponse.json({ error: "Rate limit exceeded. Try again shortly." }, { status: 429 });
+  }
+
+  const body = await parseJsonObject(req);
+  if (!body) {
+    return NextResponse.json({ error: "Invalid JSON object body" }, { status: 400 });
+  }
+
+  const patchId = String(body.patchId ?? "").trim().toUpperCase();
+  if (!patchId) {
+    return NextResponse.json({ error: "patchId is required" }, { status: 400 });
+  }
+
   const { features } = getPatchesCollection();
   const feat = features.find((f) => f.properties.patch_id.toUpperCase() === patchId);
   if (!feat) {
@@ -22,13 +48,15 @@ export async function POST(req: NextRequest) {
   const fallbackClass =
     comm >= 10
       ? "Mixed Residential & Commercial / Market Edge"
-      : p.mean_isli < 0.68
-        ? "Dense Formal / Transitional Built-up"
-        : "Informal Residential Neighbourhood";
-  const fallbackConfidence = comm >= 10 ? 72 : p.mean_isli < 0.68 ? 68 : 78;
+      : comm >= 3
+        ? "Verify (Nearby Market / Retail)"
+        : p.mean_isli < 0.68
+          ? "Dense Formal / Transitional Built-up"
+          : "Informal Residential Neighbourhood";
+  const fallbackConfidence = comm >= 10 ? 72 : comm >= 3 ? 65 : p.mean_isli < 0.68 ? 68 : 78;
 
-  if (provider === "offline" || !mapboxToken) {
-    return NextResponse.json({
+  const fallbackPayload = (note?: string) =>
+    NextResponse.json({
       patchId: p.patch_id,
       provider,
       fallback: true,
@@ -38,14 +66,18 @@ export async function POST(req: NextRequest) {
       isli: p.mean_isli,
       commercialMarkers: comm,
       floodRisk: p.flood_risk_level || "Moderate",
+      ...(note ? { note } : {}),
     });
+
+  if (provider === "offline" || !mapboxToken) {
+    return fallbackPayload();
   }
 
   const prompt = `Analyze this high-resolution satellite image of ${p.nearest_locality}, Central Chennai (${p.patch_id}). Classify the central neighbourhood into ONE category: "Informal Residential Neighbourhood", "Dense Commercial / Market", "Planned Apartment / Formal Urban", or "Mixed Residential & Commercial". Return concise plain text with: Category, Confidence %, 2-3 visual cues observed (roof density, street pattern, greenery, water edge), and whether field verification is recommended.`;
 
   try {
-    const imgRes = await fetch(satUrl);
-    if (!imgRes.ok) throw new Error(`Satellite image HTTP ${imgRes.status}`);
+    const imgRes = await fetch(satUrl, { signal: AbortSignal.timeout(10000) });
+    if (!imgRes.ok) return fallbackPayload(`Satellite image unavailable (HTTP ${imgRes.status})`);
     const b64 = Buffer.from(await imgRes.arrayBuffer()).toString("base64");
 
     if (provider === "gemini") {
@@ -55,21 +87,16 @@ export async function POST(req: NextRequest) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(12000),
           body: JSON.stringify({
-            contents: [
-              {
-                parts: [
-                  { text: prompt },
-                  { inline_data: { mime_type: "image/jpeg", data: b64 } },
-                ],
-              },
-            ],
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
           }),
         }
       );
-      if (!r.ok) throw new Error(`Gemini HTTP ${r.status}`);
+      if (!r.ok) return fallbackPayload(`Upstream AI unavailable (HTTP ${r.status})`);
       const d = await r.json();
-      const analysis = d.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const analysis = d.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (!analysis) return fallbackPayload("Empty AI response");
       return NextResponse.json({ patchId: p.patch_id, provider, fallback: false, satUrl, analysis });
     }
 
@@ -78,6 +105,7 @@ export async function POST(req: NextRequest) {
       const r = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(12000),
         body: JSON.stringify({
           model: "gpt-4o-mini",
           messages: [
@@ -92,35 +120,15 @@ export async function POST(req: NextRequest) {
           max_tokens: 260,
         }),
       });
-      if (!r.ok) throw new Error(`OpenAI HTTP ${r.status}`);
+      if (!r.ok) return fallbackPayload(`Upstream AI unavailable (HTTP ${r.status})`);
       const d = await r.json();
-      const analysis = d.choices?.[0]?.message?.content || "";
+      const analysis = d.choices?.[0]?.message?.content?.trim();
+      if (!analysis) return fallbackPayload("Empty AI response");
       return NextResponse.json({ patchId: p.patch_id, provider, fallback: false, satUrl, analysis });
     }
-  } catch (err) {
-    return NextResponse.json({
-      patchId: p.patch_id,
-      provider,
-      fallback: true,
-      satUrl,
-      estimatedClass: fallbackClass,
-      confidencePct: fallbackConfidence,
-      isli: p.mean_isli,
-      commercialMarkers: comm,
-      floodRisk: p.flood_risk_level || "Moderate",
-      note: err instanceof Error ? err.message : "Live Vision unavailable",
-    });
+  } catch {
+    return fallbackPayload("Live Vision request failed or timed out");
   }
 
-  return NextResponse.json({
-    patchId: p.patch_id,
-    provider: "offline",
-    fallback: true,
-    satUrl,
-    estimatedClass: fallbackClass,
-    confidencePct: fallbackConfidence,
-    isli: p.mean_isli,
-    commercialMarkers: comm,
-    floodRisk: p.flood_risk_level || "Moderate",
-  });
+  return fallbackPayload();
 }

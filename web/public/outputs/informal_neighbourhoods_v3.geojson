@@ -15817,7 +15817,7 @@
         "priority_score": 17.5,
         "priority_tier": "Moderate",
         "elevation_m": 7.0,
-        "flood_risk_level": "Low",
+        "flood_risk_level": "Moderate",
         "nearest_service_m": {
           "school": 414,
           "hospital": 401,

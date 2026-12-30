@@ -161,10 +161,60 @@ It lets planners, judges, and citizens:
 
 ## 7. Playwright Test Log
 
-**Run Date:** 2026-12-30  
-**Tool:** Playwright MCP (`@playwright/mcp` `v0.0.88`, Google Chrome)  
-**Target:** `http://127.0.0.1:8765/index.html`  
-**Viewports Tested:** Desktop `1440×900` & Mobile `390×844`
+**Latest Run Date:** 2026-12-30 (Post-Swarm Audit & Full Bug-Fix Pass)  
+**Target:** `http://127.0.0.1:3000` (Next.js 15.5.31 production build)  
+**Viewports Verified:** `1366×680`, `1280×580`, `1093×540`, `1440×900`
+
+### Swarm Audit & Bug-Fix Pass (2026-12-30)
+
+A full read-only audit swarm (`api-tester`, `ui-auditor`, `code-auditor`, `stack-advisor`, `verifier`) checked all 11 API routes, all UI buttons/controls, TypeScript health, Python pipeline scripts, asset sync, git/secret hygiene, and stack fit. Every code bug found was then fixed, rebuilt (`npm run lint` + `npm run build`: **0 errors, 0 warnings**, `18/18` routes incl. `/icon.svg`), and re-verified live!
+
+#### Backend, Security & Data Fixes
+- **Atomic JSON writes & no silent wipe** (`web/src/lib/data.ts`): Added temp-file + `renameSync` writes, strict array/object parse guards, in-memory read-only asset caching, `isValidPatchId()` validation, `parseJsonObject()` (prevents literal JSON `null` → HTTP `500`), same-origin CSRF check (`403`), `Content-Type: application/json` enforcement (`415`), and in-memory sliding-window rate limiting (`429`).
+- **All 4 POST routes hardened** (`/api/bookmarks`, `/api/notes`, `/api/chat`, `/api/vision`): Literal JSON `null` now returns **`400`** (was `500`); cross-origin `POST` returns **`403`**; `text/plain` returns **`415`**; unknown `patchId` (`INF-999`) returns **`404`**; empty `POST /api/vision` `{}` returns **`400`** (was `404`); `DELETE /api/notes` returns **`404`** on missing IDs and removes empty patch keys (reset `web/data/notes.json` to `{}`).
+- **Query, weather & chat fixes**: Case-insensitive `tier` / `category`, `.trim()` on `/api/patches/[id]`, strict `verifiedStatus` validation, whitespace `author` defaults to `"Field Reviewer"`, `AbortSignal.timeout` on all outbound fetches, real WMO weather condition labels in `/api/weather` (returns `"Clear"`, `28°C` via Open-Meteo), fixed `offlineChatAnswer` `.slice(0, 5)` truncation so **all 7 densifying patches** (`INF-31`, `INF-34` included) are returned dynamically from `v3_metrics.json`.
+- **Security headers** (`web/next.config.mjs`): Added `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`.
+- **Icon rebuild**: Rebuilt `web/.next` so `/icon.svg` returns **`HTTP 200`** (**0 console errors, 0 warnings** on load).
+
+#### UI, Accessibility & Print Fixes
+- **`Verify Retail` badge fix** (`DashboardClient.tsx`, root `index.html`): All 10 `"Verify (Nearby Market/Retail)"` patches now display amber **`Verify Retail`** instead of green `"Residential"`.
+- **Query-param re-navigation fixed** (`DashboardClient.tsx`, `Sidebar.tsx`): Clicking Guided Tour (`/?tour=`), brand/`CH` reset (`/?reset=`), or `/patches` rows (`/?patch=INF-XX`) while already on `/` now works cleanly via `useEffect`.
+- **Tier filter blanking fixed**: Filtering out the currently selected patch auto-selects the first visible patch so the Location card & callout never go blank.
+- **Field Note delete UI & error handling** (`ReportModal.tsx`): Added reviewer name input, trash delete button (`DELETE /api/notes`), `!res.ok`/`.catch()` error banner, and only clears input on successful save; added cropped 2025 baseline comparison.
+- **Modals, drawers & keyboard UX**: Added `Escape` close, click-outside close (search dropdown), `role="dialog"`, `aria-modal`, `aria-label` across `ChatDrawer`, `VisionModal`, `ReportModal`, `DashboardClient`, and `ChennaiMap`; non-truncated chat chips, auto-scroll, disabled-while-loading; swipe handle `role="slider"` + arrow-key support; `Overlay` opacity updates in place without recreating `ImageOverlay`; keyboard-accessible `/patches` rows + debounced/abortable search; `/analytics` error state, gallery lightbox, CM pixel counts, safe cloud fallback; `/method` lists all 11 API routes; fixed `@media print` CSS for clean 1-page PDF printing.
+
+#### Python, Repo & Hygiene Fixes
+- Added **`requirements.txt`** and **`sync_web_assets.py`** at repo root; updated `web/package.json` `"lint": "tsc --noEmit"`; added `web/tsconfig.tsbuildinfo` to `.gitignore`.
+- Fixed `07_enrich_v3.py` to import `config.py` constants, abort instead of wiping `civic_amenities.geojson` if Overpass returns empty, align `elev <= 7.0` flood threshold (`INF-33` updated to `"Moderate"` in both v3 GeoJSONs), read 2026 metadata dynamically, and mark 2024 scene as `metadata_only: true`.
+- Fixed stale `config.py` comment (`16.06` → `16.16 sq. km`) and root `index.html` v3 download links + removed undocumented `mt1.google.com` tiles.
+
+#### Verified Post-Fix Results (Live)
+| Check | Result |
+|---|---|
+| `npm run lint` (`tsc --noEmit`) & `npm run build` | **PASS** (0 errors, 0 warnings, `18/18` routes incl. `/icon.svg`) |
+| `GET /icon.svg` + 4 security headers | **PASS** (`HTTP 200`, all 4 headers present) |
+| `null` JSON body on 4 POST routes | **PASS** (all return `400`, zero `500`s) |
+| CSRF `Origin` / `text/plain` / unknown `INF-999` / `vision {}` | **PASS** (`403` / `415` / `404` / `400`) |
+| Note CRUD + empty-key cleanup (API & live UI) | **PASS** (create → render → delete → `notes.json = {}`, `bookmarks.json = []`) |
+| `tier=critical` / `INF-02%20` / `INF-33` / `SCHOOL` | **PASS** (`3` / `200` / `Moderate` / `62`) |
+| Densifying chat answer (`INF-31`, `INF-34`) | **PASS** (all 7 returned) |
+| Live Playwright UI (`1366×680`) | **PASS** (`0` console errors, `0` warnings, `exactFit: true`, `Verify Retail`, Guided Tour, ReportModal save/delete, `Escape` close, `28°C` live) |
+
+#### Technical Stack Verdict (From Swarm `stack-advisor`)
+- **Keep as-is:** Next.js 15 + React 19 + TypeScript + Vanilla CSS, Leaflet 1.9.4 + Mapbox/CARTO tiles, Chart.js 4.4.4, Next.js API routes, offline Python (`rasterio`, `scikit-learn` RF + K-Means) + AWS STAC COGs, inline 35-patch chat context.
+- **Recommended before public Vercel deploy:** Migrate `web/data/{bookmarks,notes}.json` from filesystem writes to **Upstash Redis / Turso** (or **Supabase Postgres + PostGIS** for multi-user auth & spatial queries), add URL-referrer restrictions on `NEXT_PUBLIC_MAPBOX_TOKEN`, and replace the Gemini key when ready (or add `OPENAI_API_KEY`).
+- **Skip / overkill:** Rewriting to Vite/Tailwind/Recharts/ECharts, adding FastAPI/Docker/GDAL (only needed for live user-drawn AOI retraining), MapLibre 3D buildings (unless rendering all 8,545 footprints), GEE (unless scaling city-wide), PyTorch/U-Net/SAM, LangChain/RAG.
+
+#### Known Remaining External Items (Non-Code)
+- **Gemini API key (`web/.env.local`):** Currently returns **`HTTP 401`** (previously `403` in earlier static test) — left untouched per user request until they replace the key; `/api/chat` and `/api/vision` gracefully fall back to verified local data/heuristics with zero browser console errors.
+- **Serverless DB for Vercel:** Local JSON files work cleanly for local runs; swap `web/src/lib/data.ts` persistence to Upstash/Turso/Supabase before deploying to Vercel.
+- **2024 Sentinel-2 raster bands:** Currently `metadata_only` (`sentinel2_2024_meta.json`); actual raster-band diffing is measured across `2025 → 2026`.
+
+---
+
+### Previous Test Run History (Static `index.html`, 2026-12-30)
+
+**Target:** `http://127.0.0.1:8765/index.html` (pre-Next.js Playwright MCP E2E run)
 
 ### Test Matrix
 

@@ -12,7 +12,7 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Study Area: Central Chennai (Cooum River & Buckingham Canal Corridor)
-# Approx 4.01 km (E-W) x 4.00 km (N-S) ~= 16.06 sq. km (exceeds 10 sq. km minimum)
+# Approx 4.02 km (E-W) x 4.02 km (N-S) ~= 16.16 sq. km (exceeds 10 sq. km minimum)
 AOI_NAME = "Central Chennai (Cooum River & Buckingham Canal Corridor)"
 AOI_BBOX_WGS84 = [80.2495, 13.0500, 80.2865, 13.0862]  # [west, south, east, north]
 TARGET_CRS = "EPSG:32644"  # WGS 84 / UTM Zone 44N (Chennai)

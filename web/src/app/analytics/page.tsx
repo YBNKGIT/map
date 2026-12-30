@@ -5,15 +5,27 @@ import Chart from "chart.js/auto";
 
 export default function AnalyticsPage() {
   const [bundle, setBundle] = useState<any>(null);
+  const [error, setError] = useState("");
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const gapsRef = useRef<HTMLCanvasElement>(null);
   const areaRef = useRef<HTMLCanvasElement>(null);
   const floodRef = useRef<HTMLCanvasElement>(null);
   const featRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setLightboxSrc(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
     fetch("/api/metrics")
-      .then((r) => r.json())
-      .then(setBundle);
+      .then(async (r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(setBundle)
+      .catch((err) => setError(err.message || "Failed to load metrics."));
   }, []);
 
   useEffect(() => {
@@ -74,16 +86,23 @@ export default function AnalyticsPage() {
     return () => instances.forEach((c) => c.destroy());
   }, [bundle]);
 
+  if (error) return <div className="page-scroll" style={{ color: "var(--danger)" }}>Error loading analytics: {error}</div>;
   if (!bundle) return <div className="page-scroll">Loading analytics from /api/metrics…</div>;
+
   const { metrics: M, enrichment: ENR, v3 } = bundle;
   const names = ["Water", "Veg/Open", "Formal", "Informal"];
+  const gallery = [
+    { title: "Side-by-Side Map", src: "/outputs/informal_neighbourhoods_map.png" },
+    { title: "Spectral Indices & ISLI", src: "/outputs/spectral_indices_and_isli.png" },
+    { title: "Validation Dashboard", src: "/outputs/validation_and_stats.png" },
+  ];
 
   return (
     <div className="page-scroll">
       <div className="page-head">
         <div>
           <h1>Analytics &amp; Validation Maps</h1>
-          <p>Loaded dynamically from <code>/api/metrics</code> • Central Chennai (16.16 km²)</p>
+          <p>Loaded dynamically from <code>/api/metrics</code> • Central Chennai ({M.study_area_sq_km} km²)</p>
         </div>
       </div>
 
@@ -95,25 +114,31 @@ export default function AnalyticsPage() {
       </div>
 
       <div className="timeline-row">
-        {["2024", "2025", "2026"].map((yr) => (
-          <div key={yr} className="card">
-            <div style={{ fontSize: 11, fontWeight: 800, color: "var(--amber-deep)" }}>{yr} SENTINEL-2</div>
-            <div style={{ fontSize: 18, fontWeight: 800, marginTop: 2 }}>{v3.scenes_3yr[yr].date}</div>
-            <div style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 3 }}>
-              {v3.scenes_3yr[yr].scene_id} • Cloud {v3.scenes_3yr[yr].tile_cloud_cover_pct ?? v3.scenes_3yr[yr].cloud_pct}%
+        {["2024", "2025", "2026"].map((yr) => {
+          const scene = v3.scenes_3yr[yr] || {};
+          const cloud = scene.tile_cloud_cover_pct ?? scene.cloud_pct ?? "—";
+          return (
+            <div key={yr} className="card">
+              <div style={{ fontSize: 11, fontWeight: 800, color: "var(--amber-deep)" }}>
+                {yr} SENTINEL-2{yr === "2024" ? " (METADATA)" : ""}
+              </div>
+              <div style={{ fontSize: 18, fontWeight: 800, marginTop: 2 }}>{scene.date || "—"}</div>
+              <div style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 3 }}>
+                {scene.scene_id || "STAC"} • Cloud {cloud}%
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="charts-grid">
-        <div className="card"><h2>Civic Service Gaps (Missing within 500 m)</h2><canvas ref={gapsRef} height={190} /></div>
+        <div className="card"><h2>Unmapped OSM Services (&lt; 500 m)</h2><canvas ref={gapsRef} height={190} /></div>
         <div className="card"><h2>Commercial Check &amp; Elevation Risk</h2>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <div className="r-box"><div className="k">Min / Mean Elev.</div><div className="v">{v3.elevation_summary_m.min}m / {v3.elevation_summary_m.mean}m</div></div>
             <div className="r-box"><div className="k">Low-Lying (≤7m)</div><div className="v">{v3.elevation_summary_m.patches_low_lying_le_7m}</div></div>
             <div className="r-box"><div className="k">Commercial Edge</div><div className="v">{v3.commercial_check.patches_mixed_commercial_edge} flagged</div></div>
-            <div className="r-box"><div className="k">Densifying (1-Yr)</div><div className="v">{v3.trend_summary.densifying_patches} patches</div></div>
+            <div className="r-box"><div className="k">Densifying (2025→26)</div><div className="v">{v3.trend_summary.densifying_patches} patches</div></div>
           </div>
         </div>
         <div className="card"><h2>Land Cover Breakdown</h2><canvas ref={areaRef} height={190} /></div>
@@ -134,7 +159,7 @@ export default function AnalyticsPage() {
                       const alpha = Math.max(0.08, (pct / 100) * 0.9);
                       return (
                         <td key={j} style={{ background: `rgba(17,19,21,${alpha.toFixed(2)})`, color: pct > 50 ? "#fff" : "#111315" }}>
-                          {pct.toFixed(1)}%
+                          {pct.toFixed(1)}%<br /><span style={{ fontSize: 10, opacity: 0.78 }}>{v}</span>
                         </td>
                       );
                     })}
@@ -147,10 +172,24 @@ export default function AnalyticsPage() {
       </div>
 
       <div className="gallery-grid">
-        <div className="card"><h2>Side-by-Side Map</h2><img src="/outputs/informal_neighbourhoods_map.png" alt="Map" /></div>
-        <div className="card"><h2>Spectral Indices &amp; ISLI</h2><img src="/outputs/spectral_indices_and_isli.png" alt="ISLI" /></div>
-        <div className="card"><h2>Validation Dashboard</h2><img src="/outputs/validation_and_stats.png" alt="Validation" /></div>
+        {gallery.map((g) => (
+          <div key={g.src} className="card">
+            <h2>{g.title}</h2>
+            <img
+              src={g.src}
+              alt={g.title}
+              style={{ cursor: "zoom-in" }}
+              onClick={() => setLightboxSrc(g.src)}
+            />
+          </div>
+        ))}
       </div>
+
+      {lightboxSrc && (
+        <div className="modal-backdrop" onClick={() => setLightboxSrc(null)}>
+          <img src={lightboxSrc} alt="Enlarged figure" style={{ maxWidth: "94%", maxHeight: "92vh", borderRadius: 12 }} />
+        </div>
+      )}
     </div>
   );
 }

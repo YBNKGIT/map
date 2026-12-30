@@ -6,16 +6,22 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
+  const cleanId = id.trim().toUpperCase();
   const { features } = getPatchesCollection();
-  const found = features.find((f) => f.properties.patch_id.toUpperCase() === id.toUpperCase());
+  const found = features.find((f) => f.properties.patch_id.toUpperCase() === cleanId);
   if (!found) {
-    return NextResponse.json({ error: `Patch ${id} not found` }, { status: 404 });
+    return NextResponse.json({ error: `Patch ${cleanId} not found` }, { status: 404 });
   }
-  const bookmarks = readBookmarks();
-  const notes = readAllNotes()[found.properties.patch_id] || [];
-  return NextResponse.json({
-    feature: found,
-    bookmarked: bookmarks.includes(found.properties.patch_id),
-    notes,
-  });
+  let bookmarks: string[] = [];
+  let notes = [] as ReturnType<typeof readAllNotes>[string];
+  try {
+    bookmarks = readBookmarks();
+    notes = readAllNotes()[found.properties.patch_id] || [];
+  } catch {
+    // keep read endpoint resilient
+  }
+  return NextResponse.json(
+    { feature: found, bookmarked: bookmarks.includes(found.properties.patch_id), notes },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

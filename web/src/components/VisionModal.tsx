@@ -9,31 +9,70 @@ interface Props {
   onClose: () => void;
 }
 
+interface VisionResult {
+  satUrl?: string;
+  provider?: string;
+  fallback?: boolean;
+  analysis?: string;
+  estimatedClass?: string;
+  confidencePct?: number;
+  isli?: number;
+  commercialMarkers?: number;
+  floodRisk?: string;
+  note?: string;
+  error?: string;
+}
+
 export default function VisionModal({ patch, open, onClose }: Props) {
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<VisionResult | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   useEffect(() => {
     if (!open || !patch) return;
+    const controller = new AbortController();
     setLoading(true);
     setResult(null);
     fetch("/api/vision", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ patchId: patch.properties.patch_id }),
+      signal: controller.signal,
     })
-      .then((r) => r.json())
+      .then(async (r) => {
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+        return d as VisionResult;
+      })
       .then((d) => setResult(d))
-      .catch(() => setResult({ error: "Failed to call /api/vision" }))
+      .catch((err) => {
+        if (err.name !== "AbortError") {
+          setResult({ error: err.message || "Failed to call /api/vision" });
+        }
+      })
       .finally(() => setLoading(false));
+    return () => controller.abort();
   }, [open, patch]);
 
   if (!open || !patch) return null;
   const p = patch.properties;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-sheet" style={{ width: "min(620px, 100%)" }} onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop no-print" onClick={onClose}>
+      <div
+        className="modal-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`AI Vision Check for ${p.patch_id}`}
+        style={{ width: "min(620px, 100%)" }}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-hdr">
           <div>
             <h2>AI Vision Check • {p.patch_id}</h2>
@@ -41,7 +80,7 @@ export default function VisionModal({ patch, open, onClose }: Props) {
               {p.nearest_locality} ({p.area_ha.toFixed(2)} ha) — Slum vs. Market vs. Planned Apartments
             </p>
           </div>
-          <button className="pill-action" onClick={onClose}>Close</button>
+          <button type="button" className="pill-action" onClick={onClose} aria-label="Close AI Vision modal">Close</button>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1.15fr", gap: 14, alignItems: "start" }}>
@@ -49,7 +88,7 @@ export default function VisionModal({ patch, open, onClose }: Props) {
             {result?.satUrl ? (
               <img
                 src={result.satUrl}
-                alt={p.patch_id}
+                alt={`${p.patch_id} satellite preview`}
                 style={{ width: "100%", height: 200, objectFit: "cover", borderRadius: 12, border: "1px solid var(--border)" }}
               />
             ) : (
@@ -58,19 +97,24 @@ export default function VisionModal({ patch, open, onClose }: Props) {
             <div style={{ fontSize: 10.5, color: "var(--muted)", marginTop: 6 }}>
               {result?.provider && result.provider !== "offline"
                 ? `Server-side Vision: ${result.provider.toUpperCase()} (keys hidden in .env.local)`
-                : "Local heuristic estimate (add GEMINI_API_KEY or OPENAI_API_KEY in web/.env.local)"}
+                : "Local heuristic estimate (add AI key in web/.env.local)"}
             </div>
           </div>
 
           <div className="r-card" style={{ minHeight: 200 }}>
             {loading && <div>Analyzing satellite image on server…</div>}
-            {!loading && result?.analysis && (
+            {!loading && result?.error && (
+              <div style={{ color: "var(--danger)", fontSize: 12.5 }}>
+                <b>Vision check failed:</b> {result.error}
+              </div>
+            )}
+            {!loading && !result?.error && result?.analysis && (
               <>
                 <h3>Live Vision AI Result</h3>
                 <div style={{ whiteSpace: "pre-line", lineHeight: 1.5 }}>{result.analysis}</div>
               </>
             )}
-            {!loading && !result?.analysis && result && (
+            {!loading && !result?.error && !result?.analysis && result && (
               <>
                 <h3>Estimated Class</h3>
                 <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 6 }}>{result.estimatedClass}</div>
@@ -78,11 +122,11 @@ export default function VisionModal({ patch, open, onClose }: Props) {
                 <div className="r-row"><span>Mean ISLI</span><b>{result.isli?.toFixed(3)}</b></div>
                 <div className="r-row"><span>Commercial Markers (250m)</span><b>{result.commercialMarkers}</b></div>
                 <div className="r-row"><span>Flood Risk</span><b>{result.floodRisk}</b></div>
-                {result.note && (
-                  <p style={{ fontSize: 10.5, color: "var(--danger)", marginTop: 8 }}>
-                    Live Vision unavailable ({result.note}) — showing local estimate.
-                  </p>
-                )}
+                <p style={{ fontSize: 10.5, color: "var(--muted)", marginTop: 8 }}>
+                  {result.note
+                    ? `Live Vision unavailable (${result.note}) — showing local estimate.`
+                    : "Update GEMINI_API_KEY or OPENAI_API_KEY in web/.env.local for live satellite Vision AI."}
+                </p>
               </>
             )}
           </div>

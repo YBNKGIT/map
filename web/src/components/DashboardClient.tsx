@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Droplets, Eye, Heart, MessageCircle, Search, SlidersHorizontal, Thermometer } from "lucide-react";
 import type { AmenityFeature, PatchFeature, PublicConfig } from "@/lib/types";
@@ -15,13 +15,17 @@ const TOUR_STOPS = [
   { id: "INF-02", title: "Chintadripet Riverbend (Critical • 72.0)", desc: "38.64 ha dense loop hugging the Cooum River directly (0 m min distance).", lat: 13.07423, lon: 80.26971, zoom: 14.5 },
   { id: "INF-05", title: "Naniappa Street (#1 Priority • 79.5)", desc: "Buckingham Canal corridor: 12.68 ha, ISLI 0.859, commercial edge check.", lat: 13.08499, lon: 80.27768, zoom: 15 },
   { id: "INF-01", title: "Triplicane Core (Largest • 78.89 ha)", desc: "Largest contiguous high-density patch (4.88% of AOI).", lat: 13.05807, lon: 80.27129, zoom: 14.5 },
-  { id: "INF-03", title: "Adithanar Road (High • 64.6)", desc: "18.53 ha patch, missing public toilet within 500 m (742 m).", lat: 13.0701, lon: 80.26554, zoom: 15 },
+  { id: "INF-03", title: "Adithanar Road (High • 64.6)", desc: "18.53 ha patch, no mapped public toilet within 500 m (742 m).", lat: 13.0701, lon: 80.26554, zoom: 15 },
   { id: "INF-08", title: "Thakker Street (High • 62.5)", desc: "7.77 ha patch with 26.1% within 100 m of water.", lat: 13.08523, lon: 80.25615, zoom: 15 },
   { id: "", title: "Control Zone • Island Grounds & Chepauk", desc: "Open green spaces cleanly separated with low false positives.", lat: 13.069, lon: 80.281, zoom: 14.5 },
 ];
 
 export default function DashboardClient() {
   const params = useSearchParams();
+  const tourParam = params.get("tour");
+  const patchParam = params.get("patch");
+  const resetParam = params.get("reset");
+
   const [config, setConfig] = useState<PublicConfig>({ mapboxToken: "", maptilerKey: "", hasAI: false, aiProvider: "offline", hasWeatherKey: false });
   const [patches, setPatches] = useState<PatchFeature[]>([]);
   const [corridors, setCorridors] = useState<any>(null);
@@ -29,6 +33,7 @@ export default function DashboardClient() {
   const [metricsBundle, setMetricsBundle] = useState<any>(null);
   const [bookmarks, setBookmarks] = useState<string[]>([]);
   const [weather, setWeather] = useState<{ tempC: number | null; source: string }>({ tempC: null, source: "" });
+  const [loadError, setLoadError] = useState("");
 
   const [tier, setTier] = useState("ALL");
   const [overlay, setOverlay] = useState("none");
@@ -38,40 +43,114 @@ export default function DashboardClient() {
   const [opacity, setOpacity] = useState(0.55);
   const [swipeOn, setSwipeOn] = useState(false);
 
-  const [selectedId, setSelectedId] = useState(params.get("patch") || "INF-02");
+  const [selectedId, setSelectedId] = useState(patchParam || "INF-02");
   const [searchQ, setSearchQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [gaugeMode, setGaugeMode] = useState<"persist" | "flood" | "accuracy">("persist");
   const [chatOpen, setChatOpen] = useState(false);
   const [visionOpen, setVisionOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
-  const [tourIdx, setTourIdx] = useState<number>(params.get("tour") === "1" ? 0 : -1);
+  const [tourIdx, setTourIdx] = useState<number>(tourParam ? 0 : -1);
+
+  const initialLoadDoneRef = useRef(false);
+  const searchShellRef = useRef<HTMLDivElement>(null);
+
+  // Sync URL query params when navigating from sidebar or /patches
+  useEffect(() => {
+    if (patchParam) {
+      setTier("ALL");
+      setSelectedId(patchParam.toUpperCase());
+    }
+  }, [patchParam]);
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/public-config").then((r) => r.json()),
-      fetch("/api/patches").then((r) => r.json()),
-      fetch("/api/corridors").then((r) => r.json()),
-      fetch("/api/amenities").then((r) => r.json()),
-      fetch("/api/metrics").then((r) => r.json()),
-      fetch("/api/bookmarks").then((r) => r.json()),
-      fetch("/api/weather").then((r) => r.json()),
-    ]).then(([cfg, pat, cor, am, met, bm, wx]) => {
-      setConfig(cfg);
-      setPatches(pat.features || []);
-      setCorridors(cor);
-      setAmenities(am.features || []);
-      setMetricsBundle(met);
-      setBookmarks(bm.bookmarks || []);
-      if (wx && wx.tempC != null) setWeather(wx);
-    });
+    if (tourParam) {
+      setTier("ALL");
+      setTourIdx(0);
+      setSelectedId(TOUR_STOPS[0].id);
+    }
+  }, [tourParam]);
+
+  useEffect(() => {
+    if (resetParam) {
+      setTier("ALL");
+      setTourIdx(-1);
+      setSelectedId("INF-02");
+    }
+  }, [resetParam]);
+
+  // Close search dropdown on click outside / Escape
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (searchShellRef.current && !searchShellRef.current.contains(e.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setTourIdx(-1);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
 
-  // Re-fetch filtered patches from backend API when tier changes
+  // Initial bundle fetch
   useEffect(() => {
-    fetch(`/api/patches?tier=${encodeURIComponent(tier)}`)
-      .then((r) => r.json())
-      .then((d) => setPatches(d.features || []));
+    const safeJson = async (url: string) => {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`${url} returned HTTP ${r.status}`);
+      return r.json();
+    };
+    Promise.all([
+      safeJson("/api/public-config"),
+      safeJson("/api/patches"),
+      safeJson("/api/corridors"),
+      safeJson("/api/amenities"),
+      safeJson("/api/metrics"),
+      safeJson("/api/bookmarks"),
+      safeJson("/api/weather").catch(() => ({ tempC: null, source: "unavailable" })),
+    ])
+      .then(([cfg, pat, cor, am, met, bm, wx]) => {
+        setConfig(cfg);
+        setPatches(pat.features || []);
+        setCorridors(cor);
+        setAmenities(am.features || []);
+        setMetricsBundle(met);
+        setBookmarks(bm.bookmarks || []);
+        if (wx && wx.tempC != null) setWeather(wx);
+        initialLoadDoneRef.current = true;
+      })
+      .catch((err) => setLoadError(err.message || "Failed to load dashboard data."));
+  }, []);
+
+  // Re-fetch filtered patches from backend API when tier changes (skip duplicate initial fetch)
+  useEffect(() => {
+    if (!initialLoadDoneRef.current) return;
+    const controller = new AbortController();
+    fetch(`/api/patches?tier=${encodeURIComponent(tier)}`, { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((d) => {
+        const next: PatchFeature[] = d.features || [];
+        setPatches(next);
+        // Never leave Location card / callout blank if selectedId is filtered out
+        if (next.length > 0 && !next.some((f) => f.properties.patch_id === selectedId)) {
+          setSelectedId(next[0].properties.patch_id);
+        }
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") setLoadError("Unable to filter patches right now.");
+      });
+    return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tier]);
 
   const selectedPatch = useMemo(
@@ -92,26 +171,36 @@ export default function DashboardClient() {
   }, [patches, searchQ]);
 
   async function toggleBookmark(pid: string) {
-    const res = await fetch("/api/bookmarks", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ patchId: pid }),
-    });
-    const d = await res.json();
-    setBookmarks(d.bookmarks || []);
+    try {
+      const res = await fetch("/api/bookmarks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ patchId: pid }),
+      });
+      if (!res.ok) return;
+      const d = await res.json();
+      setBookmarks(d.bookmarks || []);
+    } catch {
+      // ignore transient bookmark error
+    }
   }
 
-  // Gauge data
   const gaugeInfo = useMemo(() => {
+    const persistPct = metricsBundle?.v3?.trend_summary?.persistence_pct ?? metricsBundle?.enrichment?.informal_persistence_pct ?? 88.6;
+    const studyKm2 = metricsBundle?.metrics?.study_area_sq_km ?? 16.16;
     if (gaugeMode === "flood") {
-      const pct = metricsBundle?.enrichment?.riparian_exposure?.within_300m?.pct_of_informal ?? 51.2;
-      return { title: "Flood Exposure", pct, lbl: "Within 300 m Water", sub: "1.333 km² near Cooum River & Buckingham Canal." };
+      const w300 = metricsBundle?.enrichment?.riparian_exposure?.within_300m;
+      const pct = w300?.pct_of_informal ?? 51.2;
+      const km2 = w300?.area_sq_km ?? 1.333;
+      return { title: "Flood Exposure", pct, lbl: "Within 300 m Water", sub: `${km2} km² near Cooum River & Buckingham Canal.` };
     }
     if (gaugeMode === "accuracy") {
-      const pct = (metricsBundle?.metrics?.validation?.overall_accuracy ?? 0.9153) * 100;
-      return { title: "Model Accuracy", pct, lbl: "Overall Accuracy", sub: "Cohen's κ = 0.867 • 400 m spatially-blocked holdout." };
+      const val = metricsBundle?.metrics?.validation;
+      const pct = (val?.overall_accuracy ?? 0.9153) * 100;
+      const kappa = (val?.cohens_kappa ?? 0.8674).toFixed(3);
+      return { title: "Model Accuracy", pct, lbl: "Overall Accuracy", sub: `Cohen's κ = ${kappa} • 400 m spatially-blocked holdout.` };
     }
-    return { title: "Persistence", pct: 88.6, lbl: "Persistent Pixels", sub: "88.6% persistent across 2025–2026 in 16.16 km² corridor." };
+    return { title: "Persistence", pct: persistPct, lbl: "Persistent Pixels", sub: `${persistPct}% persistent across 2025–2026 in ${studyKm2} km² corridor.` };
   }, [gaugeMode, metricsBundle]);
 
   const arcLen = 276.46;
@@ -120,7 +209,9 @@ export default function DashboardClient() {
   const p = selectedPatch?.properties;
   const satPreviewUrl = useMemo(() => {
     if (!p) return "/demo/overlay_truecolor.png";
-    if (overlay && ["isli", "ndvi", "dndbi", "baseline"].includes(overlay)) return `/demo/overlay_${overlay}.png`;
+    if (overlay && ["isli", "ndvi", "dndbi", "baseline", "classified"].includes(overlay)) {
+      return `/demo/overlay_${overlay}.png`;
+    }
     if (config.mapboxToken) {
       const zoom = p.area_ha > 30 ? 14.5 : p.area_ha > 10 ? 15.2 : 15.8;
       const pinColor = p.priority_tier === "Critical" ? "dc4c3e" : "eea923";
@@ -136,9 +227,22 @@ export default function DashboardClient() {
       : "CARTO Positron @2x";
 
   const activeTour = tourIdx >= 0 ? TOUR_STOPS[tourIdx] : null;
+  const landuseText = p?.landuse_check || "Predominantly Residential";
+  const landuseBadge = landuseText.includes("Commercial")
+    ? { label: "Commercial Edge", cls: "warn" }
+    : landuseText.includes("Verify")
+      ? { label: "Verify Retail", cls: "warn" }
+      : { label: "Residential", cls: "ok" };
+
+  const tierCounts = metricsBundle?.enrichment?.priority_tier_counts || { Critical: 3, High: 4, Moderate: 28 };
 
   return (
     <div className="dashboard-view">
+      {loadError && (
+        <div style={{ background: "var(--danger-soft)", color: "var(--danger)", padding: "8px 12px", borderRadius: 10, fontSize: 12, fontWeight: 600 }}>
+          {loadError}
+        </div>
+      )}
       <div className="map-stage">
         {corridors && (
           <ChennaiMap
@@ -159,11 +263,12 @@ export default function DashboardClient() {
             mapboxToken={config.mapboxToken}
             maptilerKey={config.maptilerKey}
             tourTarget={activeTour ? { lat: activeTour.lat, lon: activeTour.lon, zoom: activeTour.zoom } : null}
+            resetSignal={resetParam}
           />
         )}
 
         <div className="map-topbar">
-          <div className="search-shell">
+          <div className="search-shell" ref={searchShellRef}>
             <div className="search-box">
               <Search size={15} color="#848e8a" />
               <input
@@ -171,6 +276,7 @@ export default function DashboardClient() {
                 onChange={(e) => { setSearchQ(e.target.value); setSearchOpen(true); }}
                 onFocus={() => setSearchOpen(true)}
                 placeholder="Search neighbourhood ID or street..."
+                aria-label="Search neighbourhood ID or street"
               />
             </div>
             {searchOpen && searchMatches.length > 0 && (
@@ -178,6 +284,7 @@ export default function DashboardClient() {
                 {searchMatches.map((f) => (
                   <button
                     key={f.properties.patch_id}
+                    type="button"
                     className="sr-item"
                     onClick={() => {
                       setSelectedId(f.properties.patch_id);
@@ -201,13 +308,13 @@ export default function DashboardClient() {
           </div>
 
           <div className="filter-pills">
-            <select className="pill-select" value={tier} onChange={(e) => setTier(e.target.value)}>
+            <select className="pill-select" aria-label="Filter by priority tier" value={tier} onChange={(e) => setTier(e.target.value)}>
               <option value="ALL">Tier: All (35)</option>
-              <option value="Critical">Critical (3)</option>
-              <option value="High">High (4)</option>
-              <option value="Moderate">Moderate (28)</option>
+              <option value="Critical">Critical ({tierCounts.Critical})</option>
+              <option value="High">High ({tierCounts.High})</option>
+              <option value="Moderate">Moderate ({tierCounts.Moderate})</option>
             </select>
-            <select className="pill-select" value={overlay} onChange={(e) => setOverlay(e.target.value)}>
+            <select className="pill-select" aria-label="Select raster overlay" value={overlay} onChange={(e) => setOverlay(e.target.value)}>
               <option value="none">Show: Clean Map</option>
               <option value="classified">Show: Classified</option>
               <option value="isli">Show: ISLI Index</option>
@@ -216,18 +323,18 @@ export default function DashboardClient() {
               <option value="baseline">Show: 2025 Baseline</option>
               <option value="truecolor">Show: 2026 True Color</option>
             </select>
-            <select className="pill-select" value={basemap} onChange={(e) => setBasemap(e.target.value as any)}>
+            <select className="pill-select" aria-label="Select basemap style" value={basemap} onChange={(e) => setBasemap(e.target.value as "light" | "osm" | "sat")}>
               <option value="light">Map: Light Clean</option>
               <option value="osm">Map: Streets</option>
               <option value="sat">Map: Satellite</option>
             </select>
-            <select className="pill-select" value={corridorMode} onChange={(e) => setCorridorMode(e.target.value)}>
+            <select className="pill-select" aria-label="Toggle corridors" value={corridorMode} onChange={(e) => setCorridorMode(e.target.value)}>
               <option value="none">Corridors: Off</option>
               <option value="water">Waterways Only</option>
               <option value="rail">Rail / MRTS Only</option>
               <option value="both">All Corridors</option>
             </select>
-            <select className="pill-select" value={amenityFilter} onChange={(e) => setAmenityFilter(e.target.value)}>
+            <select className="pill-select" aria-label="Toggle civic services" value={amenityFilter} onChange={(e) => setAmenityFilter(e.target.value)}>
               <option value="none">Services: Off</option>
               <option value="all">Services: All (292)</option>
               <option value="school">Schools (62)</option>
@@ -235,7 +342,7 @@ export default function DashboardClient() {
               <option value="transit">Transit (119)</option>
               <option value="toilet">Toilets (12)</option>
             </select>
-            <button className={`pill-action ${swipeOn ? "active" : ""}`} onClick={() => setSwipeOn((v) => !v)}>
+            <button type="button" className={`pill-action ${swipeOn ? "active" : ""}`} onClick={() => setSwipeOn((v) => !v)}>
               <SlidersHorizontal size={13} /> Swipe
             </button>
           </div>
@@ -243,7 +350,7 @@ export default function DashboardClient() {
 
         <div className="map-bottom-left">
           <div className="mini-legend">
-            <span className="leg-item"><span className="leg-dot" style={{ background: "#dc4c3e" }} />Critical (3)</span>
+            <span className="leg-item"><span className="leg-dot" style={{ background: "#dc4c3e" }} />Critical ({tierCounts.Critical})</span>
             <span className="leg-item"><span className="leg-dot" style={{ background: "#eea923" }} />High / Mod</span>
             <span style={{ borderLeft: "1px solid var(--border)", paddingLeft: 8, color: "var(--ink-soft)" }}>
               {providerLabel}{weather.tempC != null ? ` • ${weather.tempC}°C` : ""}
@@ -251,12 +358,20 @@ export default function DashboardClient() {
           </div>
           <div className="opacity-chip" style={{ opacity: overlay === "none" ? 0.5 : 1 }}>
             <span>Overlay</span>
-            <input type="range" min={0} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(parseFloat(e.target.value))} />
+            <input
+              type="range"
+              aria-label="Overlay opacity"
+              min={0}
+              max={1}
+              step={0.05}
+              value={opacity}
+              onChange={(e) => setOpacity(parseFloat(e.target.value))}
+            />
             <span>{Math.round(opacity * 100)}%</span>
           </div>
         </div>
 
-        <button className="map-fab" onClick={() => setChatOpen((v) => !v)} title="Ask AI Assistant" aria-label="Ask AI Assistant">
+        <button type="button" className="map-fab" onClick={() => setChatOpen((v) => !v)} title="Ask AI Assistant" aria-label="Ask AI Assistant">
           <MessageCircle size={19} />
         </button>
 
@@ -271,6 +386,8 @@ export default function DashboardClient() {
             </div>
             <div style={{ display: "flex", gap: 5 }}>
               <button
+                type="button"
+                aria-label="Previous tour stop"
                 className="pill-action"
                 style={{ height: 30, background: "rgba(255,255,255,0.12)", color: "#fff" }}
                 onClick={() => {
@@ -282,6 +399,7 @@ export default function DashboardClient() {
                 ←
               </button>
               <button
+                type="button"
                 className="pill-action"
                 style={{ height: 30, background: "var(--amber)", color: "var(--ink)" }}
                 onClick={() => {
@@ -293,6 +411,8 @@ export default function DashboardClient() {
                 Next →
               </button>
               <button
+                type="button"
+                aria-label="Close guided tour"
                 className="pill-action"
                 style={{ height: 30, background: "rgba(255,255,255,0.12)", color: "#fff" }}
                 onClick={() => setTourIdx(-1)}
@@ -328,19 +448,21 @@ export default function DashboardClient() {
                     <span className={`info-chip ${p.flood_risk_level === "High" ? "danger" : p.flood_risk_level === "Moderate" ? "warn" : "ok"}`}>
                       Flood: {p.flood_risk_level || "Moderate"}
                     </span>
-                    <span className={`info-chip ${(p.landuse_check || "").includes("Commercial") ? "warn" : "ok"}`}>
-                      {(p.landuse_check || "").includes("Commercial") ? "Commercial Edge" : "Residential"}
+                    <span className={`info-chip ${landuseBadge.cls}`}>
+                      {landuseBadge.label}
                     </span>
-                    <button className="report-btn amber" onClick={() => setVisionOpen(true)}>AI Vision</button>
-                    <button className="report-btn" onClick={() => setReportOpen(true)}>1-Page Report</button>
+                    <button type="button" className="report-btn amber" onClick={() => setVisionOpen(true)}>AI Vision</button>
+                    <button type="button" className="report-btn" onClick={() => setReportOpen(true)}>1-Page Report</button>
                   </div>
                 )}
               </div>
               {p && (
                 <button
+                  type="button"
                   className={`fav-btn ${bookmarks.includes(p.patch_id) ? "saved" : ""}`}
                   onClick={() => toggleBookmark(p.patch_id)}
                   title="Save bookmark to server"
+                  aria-label="Bookmark patch"
                 >
                   <Heart size={16} fill={bookmarks.includes(p.patch_id) ? "#eea923" : "none"} />
                 </button>
@@ -376,7 +498,7 @@ export default function DashboardClient() {
             <img src={satPreviewUrl} alt={p?.patch_id || "Chennai satellite"} />
             <div className="preview-overlay-bar">
               <span className="preview-tag">
-                {config.mapboxToken && !["isli", "ndvi", "dndbi", "baseline"].includes(overlay) ? "Mapbox Satellite @2x" : "Sentinel-2 10m"}
+                {config.mapboxToken && !["isli", "ndvi", "dndbi", "baseline", "classified"].includes(overlay) ? "Mapbox Satellite @2x" : "Sentinel-2 10m"}
               </span>
               {p && (
                 <a
@@ -400,15 +522,15 @@ export default function DashboardClient() {
                 <div className="gauge-sub">{gaugeInfo.sub}</div>
               </div>
               <div className="tier-avatars">
-                <button className="tier-av av-crit" onClick={() => setTier(tier === "Critical" ? "ALL" : "Critical")} title="3 Critical">3</button>
-                <button className="tier-av av-high" onClick={() => setTier(tier === "High" ? "ALL" : "High")} title="4 High">4</button>
-                <button className="tier-av av-mod" onClick={() => setTier(tier === "Moderate" ? "ALL" : "Moderate")} title="28 Moderate">28</button>
+                <button type="button" className="tier-av av-crit" onClick={() => setTier(tier === "Critical" ? "ALL" : "Critical")} aria-label="Filter 3 Critical patches" title="3 Critical">{tierCounts.Critical}</button>
+                <button type="button" className="tier-av av-high" onClick={() => setTier(tier === "High" ? "ALL" : "High")} aria-label="Filter 4 High patches" title="4 High">{tierCounts.High}</button>
+                <button type="button" className="tier-av av-mod" onClick={() => setTier(tier === "Moderate" ? "ALL" : "Moderate")} aria-label="Filter 28 Moderate patches" title="28 Moderate">{tierCounts.Moderate}</button>
               </div>
             </div>
             <div className="gauge-mode-tabs">
-              <button className={`gm-btn ${gaugeMode === "persist" ? "active" : ""}`} onClick={() => setGaugeMode("persist")}>Persistence</button>
-              <button className={`gm-btn ${gaugeMode === "flood" ? "active" : ""}`} onClick={() => setGaugeMode("flood")}>Flood 300m</button>
-              <button className={`gm-btn ${gaugeMode === "accuracy" ? "active" : ""}`} onClick={() => setGaugeMode("accuracy")}>Accuracy</button>
+              <button type="button" className={`gm-btn ${gaugeMode === "persist" ? "active" : ""}`} onClick={() => setGaugeMode("persist")}>Persistence</button>
+              <button type="button" className={`gm-btn ${gaugeMode === "flood" ? "active" : ""}`} onClick={() => setGaugeMode("flood")}>Flood 300m</button>
+              <button type="button" className={`gm-btn ${gaugeMode === "accuracy" ? "active" : ""}`} onClick={() => setGaugeMode("accuracy")}>Accuracy</button>
             </div>
           </div>
           <div className="gauge-svg-wrap">
@@ -435,7 +557,9 @@ export default function DashboardClient() {
 
       <ChatDrawer open={chatOpen} aiProvider={config.aiProvider} onClose={() => setChatOpen(false)} />
       <VisionModal patch={selectedPatch} open={visionOpen} onClose={() => setVisionOpen(false)} />
-      <ReportModal patch={selectedPatch} mapboxToken={config.mapboxToken} open={reportOpen} onClose={() => setReportOpen(false)} />
+      {corridors && (
+        <ReportModal patch={selectedPatch} bounds={corridors.bounds} mapboxToken={config.mapboxToken} open={reportOpen} onClose={() => setReportOpen(false)} />
+      )}
     </div>
   );
 }

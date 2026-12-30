@@ -1,16 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPatchesCollection } from "@/lib/data";
 
+const VALID_SORTS = new Set(["priority", "area", "water", "persist"]);
+
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
-  const tier = (searchParams.get("tier") || "ALL").trim();
+  const tierRaw = (searchParams.get("tier") || "ALL").trim().toLowerCase();
   const q = (searchParams.get("q") || "").trim().toLowerCase();
-  const sort = (searchParams.get("sort") || "priority").trim();
+  const sortRaw = (searchParams.get("sort") || "priority").trim().toLowerCase();
+  const sort = VALID_SORTS.has(sortRaw) ? sortRaw : "priority";
 
   const fc = getPatchesCollection();
-  let features = fc.features.filter((f) => {
+  const features = fc.features.filter((f) => {
     const p = f.properties;
-    const okTier = tier === "ALL" || p.priority_tier === tier;
+    const okTier = tierRaw === "all" || p.priority_tier.toLowerCase() === tierRaw;
     const okQ =
       !q ||
       p.patch_id.toLowerCase().includes(q) ||
@@ -27,10 +30,8 @@ export async function GET(req: NextRequest) {
     return pb.priority_score - pa.priority_score;
   });
 
-  return NextResponse.json({
-    type: "FeatureCollection",
-    total: fc.features.length,
-    count: features.length,
-    features,
-  });
+  return NextResponse.json(
+    { type: "FeatureCollection", total: fc.features.length, count: features.length, sort, features },
+    { headers: { "Cache-Control": "public, max-age=300" } }
+  );
 }

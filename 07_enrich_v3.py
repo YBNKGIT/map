@@ -15,15 +15,14 @@ import math
 import time
 from pathlib import Path
 import requests
+from config import AOI_BBOX_WGS84, DATA_DIR, OUTPUT_DIR, STAC_URL
 
 BASE = Path(__file__).resolve().parent
-DATA = BASE / "data"
-OUT = BASE / "outputs"
+DATA = DATA_DIR
+OUT = OUTPUT_DIR
 DEMO = BASE / "demo"
 
-# [west, south, east, north]
-WEST, SOUTH, EAST, NORTH = 80.2495, 13.0500, 80.2865, 13.0862
-STAC_URL = "https://earth-search.aws.element84.com/v1"
+WEST, SOUTH, EAST, NORTH = AOI_BBOX_WGS84
 OVERPASS_URLS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
@@ -175,11 +174,17 @@ def main():
     patches = fc["features"]
 
     amenities, commercial_pts = fetch_civic_amenities()
+    if not amenities:
+        raise RuntimeError(
+            "Overpass API returned 0 civic amenities — aborting to avoid overwriting existing civic_amenities.geojson."
+        )
     patch_elevs, elev_grid = fetch_elevations(patches)
     meta_2024 = fetch_2024_stac_meta()
 
     # Load existing 2025 & 2026 summary metrics
     enr = json.loads((OUT / "enrichment_metrics.json").read_text(encoding="utf-8"))
+    s2_meta_path = DATA / "sentinel2_metadata.json"
+    s2_2026 = json.loads(s2_meta_path.read_text(encoding="utf-8")) if s2_meta_path.exists() else {}
     base_2025_date = enr.get("baseline_scene_date", "2025-02-13")
     curr_2026_date = enr.get("recent_scene_date", "2026-03-05")
 
@@ -216,7 +221,7 @@ def main():
         d_wat = float(p.get("min_dist_water_m", 999))
         if (w100 >= 15) or (d_wat <= 20 and elev is not None and elev <= 8.0):
             flood_lvl = "High"
-        elif (w100 >= 5) or (d_wat <= 120) or (elev is not None and elev <= 6.5):
+        elif (w100 >= 5) or (d_wat <= 120) or (elev is not None and elev <= 7.0):
             flood_lvl = "Moderate"
         else:
             flood_lvl = "Low"
@@ -278,9 +283,26 @@ def main():
     v3_metrics = {
         "aoi_name": "Central Chennai (Cooum River & Buckingham Canal Corridor)",
         "scenes_3yr": {
-            "2024": meta_2024 or {"date": "2024-02-01", "note": "STAC lookup unavailable"},
-            "2025": {"date": base_2025_date, "scene_id": enr["baseline_scene"]["scene_id"], "cloud_pct": round(enr["baseline_scene"]["tile_cloud_cover_pct"], 2)},
-            "2026": {"date": curr_2026_date, "scene_id": "S2C_44PMV_20260305_0_L2A", "cloud_pct": 0.01},
+            "2024": (
+                {
+                    "date": meta_2024["date"],
+                    "scene_id": meta_2024["scene_id"],
+                    "cloud_pct": round(float(meta_2024["tile_cloud_cover_pct"]), 2),
+                    "metadata_only": True,
+                }
+                if meta_2024
+                else {"date": "2024-02-01", "cloud_pct": None, "metadata_only": True, "note": "STAC lookup unavailable"}
+            ),
+            "2025": {
+                "date": base_2025_date,
+                "scene_id": enr["baseline_scene"]["scene_id"],
+                "cloud_pct": round(enr["baseline_scene"]["tile_cloud_cover_pct"], 2),
+            },
+            "2026": {
+                "date": curr_2026_date,
+                "scene_id": s2_2026.get("scene_id", "S2C_44PMV_20260305_0_L2A"),
+                "cloud_pct": round(float(s2_2026.get("tile_cloud_cover_pct", 0.01)), 2),
+            },
         },
         "amenity_counts_in_aoi": cat_counts,
         "patches_missing_service_within_500m": service_gap_totals,

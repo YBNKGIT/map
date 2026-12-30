@@ -16,6 +16,7 @@ web/.next/
 web/.env.local
 web/out/
 web/next-env.d.ts
+web/tsconfig.tsbuildinfo
 
 # OS / editor noise
 .DS_Store

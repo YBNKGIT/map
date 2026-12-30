@@ -22,6 +22,7 @@ interface Props {
   mapboxToken: string;
   maptilerKey: string;
   tourTarget?: { lat: number; lon: number; zoom: number } | null;
+  resetSignal?: string | null;
 }
 
 const AMENITY_COLORS: Record<string, string> = {
@@ -36,6 +37,7 @@ export default function ChennaiMap(props: Props) {
   const mapRef = useRef<L.Map | null>(null);
   const baseLayerRef = useRef<L.TileLayer | null>(null);
   const overlayLayerRef = useRef<L.ImageOverlay | null>(null);
+  const currentOverlayNameRef = useRef<string>("none");
   const polyLayerRef = useRef<L.GeoJSON | null>(null);
   const dotGroupRef = useRef<L.LayerGroup | null>(null);
   const amenityGroupRef = useRef<L.LayerGroup | null>(null);
@@ -66,7 +68,11 @@ export default function ChennaiMap(props: Props) {
     pane.style.clipPath = `polygon(${nw.x}px -5000px, ${se.x + 5000}px -5000px, ${se.x + 5000}px 5000px, ${nw.x}px 5000px)`;
   }
 
-  // Initialize map once
+  function centerDefault(map: L.Map) {
+    map.setView([13.0715, 80.268], 13.75);
+    if (map.getSize().y < 360) map.setView([13.0765, 80.268], 13.25);
+  }
+
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     const map = L.map(containerRef.current, {
@@ -78,8 +84,7 @@ export default function ChennaiMap(props: Props) {
       maxBoundsViscosity: 0.85,
       scrollWheelZoom: false,
     });
-    map.setView([13.0715, 80.268], 13.75);
-    if (map.getSize().y < 360) map.setView([13.0765, 80.268], 13.25);
+    centerDefault(map);
     map.zoomControl.setPosition("topright");
 
     map.createPane("swipePane");
@@ -117,6 +122,12 @@ export default function ChennaiMap(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Reset signal from sidebar brand/CH click
+  useEffect(() => {
+    if (!props.resetSignal || !mapRef.current) return;
+    centerDefault(mapRef.current);
+  }, [props.resetSignal]);
+
   // Update basemap
   useEffect(() => {
     const map = mapRef.current;
@@ -151,23 +162,31 @@ export default function ChennaiMap(props: Props) {
     baseLayerRef.current = L.tileLayer(url, opts).addTo(map);
   }, [props.basemap, props.mapboxToken, props.maptilerKey]);
 
-  // Update raster overlay
+  // Create/swap overlay only when overlay name changes
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    if (overlayLayerRef.current) {
-      map.removeLayer(overlayLayerRef.current);
-      overlayLayerRef.current = null;
-    }
-    if (props.overlay && props.overlay !== "none") {
-      overlayLayerRef.current = L.imageOverlay(`/demo/overlay_${props.overlay}.png`, props.bounds, {
-        opacity: props.opacity,
-        pane: "swipePane",
-      }).addTo(map);
+    if (currentOverlayNameRef.current !== props.overlay) {
+      if (overlayLayerRef.current) {
+        map.removeLayer(overlayLayerRef.current);
+        overlayLayerRef.current = null;
+      }
+      if (props.overlay && props.overlay !== "none") {
+        overlayLayerRef.current = L.imageOverlay(`/demo/overlay_${props.overlay}.png`, props.bounds, {
+          opacity: props.opacity,
+          pane: "swipePane",
+        }).addTo(map);
+      }
+      currentOverlayNameRef.current = props.overlay;
     }
     applySwipeClip();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.overlay, props.opacity, props.swipeOn]);
+  }, [props.overlay, props.swipeOn]);
+
+  // Update opacity in place without recreating ImageOverlay
+  useEffect(() => {
+    if (overlayLayerRef.current) overlayLayerRef.current.setOpacity(props.opacity);
+  }, [props.opacity]);
 
   // Update corridors
   useEffect(() => {
@@ -240,6 +259,7 @@ export default function ChennaiMap(props: Props) {
       const size = p.priority_tier === "Critical" ? 34 : p.priority_tier === "High" ? 28 : 22;
       const isSel = p.patch_id === props.selectedId;
       const m = L.marker([p.centroid_lat, p.centroid_lon], {
+        title: `${p.patch_id} — ${p.nearest_locality}`,
         icon: L.divIcon({
           className: "amber-dot-icon",
           html: `<div class="amber-dot ${p.priority_tier === "Critical" ? "critical" : ""} ${isSel ? "selected" : ""}" style="width:${size}px;height:${size}px;"></div>`,
@@ -271,14 +291,12 @@ export default function ChennaiMap(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.patches, props.selectedId]);
 
-  // Tour fly-to target
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !props.tourTarget) return;
     map.flyTo([props.tourTarget.lat, props.tourTarget.lon], props.tourTarget.zoom, { duration: 0.7 });
   }, [props.tourTarget]);
 
-  // Pointer drag for swipe handle
   function onHandleDown(e: React.PointerEvent<HTMLDivElement>) {
     e.currentTarget.setPointerCapture(e.pointerId);
     const onMove = (ev: PointerEvent) => {
@@ -295,6 +313,14 @@ export default function ChennaiMap(props: Props) {
     window.addEventListener("pointerup", onUp);
   }
 
+  function onHandleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "ArrowLeft") swipeFracRef.current = Math.max(0.05, swipeFracRef.current - 0.05);
+    else if (e.key === "ArrowRight") swipeFracRef.current = Math.min(0.95, swipeFracRef.current + 0.05);
+    else return;
+    e.preventDefault();
+    applySwipeClip();
+  }
+
   return (
     <div style={{ position: "relative", width: "100%", height: "100%" }}>
       <div ref={containerRef} style={{ width: "100%", height: "100%" }} />
@@ -307,8 +333,15 @@ export default function ChennaiMap(props: Props) {
           <div
             ref={swipeHandleRef}
             className="swipe-handle"
+            role="slider"
+            tabIndex={0}
+            aria-label="Before and after swipe divider"
+            aria-valuemin={5}
+            aria-valuemax={95}
+            aria-valuenow={Math.round(swipeFracRef.current * 100)}
             style={{ left: `${swipeFracRef.current * 100}%` }}
             onPointerDown={onHandleDown}
+            onKeyDown={onHandleKeyDown}
           >
             <div className="swipe-knob">⇔</div>
           </div>

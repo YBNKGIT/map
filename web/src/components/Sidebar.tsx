@@ -1,35 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Compass, Download, FileText, Home, Layers, Play, Printer } from "lucide-react";
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
 
   const exportCsv = async () => {
-    const res = await fetch("/api/patches");
-    const data = await res.json();
-    const cols = [
-      "patch_id", "nearest_locality", "priority_score", "priority_tier",
-      "area_ha", "area_sq_km", "mean_isli", "mean_ndvi", "mean_ndbi",
-      "elevation_m", "flood_risk_level", "landuse_check", "persistence_pct",
-      "pct_within_100m_water", "min_dist_water_m", "centroid_lat", "centroid_lon",
-    ];
-    const rows = [cols.join(",")];
-    for (const f of data.features || []) {
-      rows.push(cols.map((c) => `"${String(f.properties[c] ?? "").replace(/"/g, '""')}"`).join(","));
+    try {
+      const res = await fetch("/api/patches");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const cols = [
+        "patch_id", "nearest_locality", "priority_score", "priority_tier",
+        "area_ha", "area_sq_km", "mean_isli", "mean_ndvi", "mean_ndbi",
+        "elevation_m", "flood_risk_level", "landuse_check", "persistence_pct",
+        "pct_within_100m_water", "min_dist_water_m", "centroid_lat", "centroid_lon",
+      ];
+      const rows = [cols.join(",")];
+      for (const f of data.features || []) {
+        rows.push(cols.map((c) => `"${String(f.properties[c] ?? "").replace(/"/g, '""')}"`).join(","));
+      }
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "chennai_informal_neighbourhoods_v3.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      window.alert("Unable to export CSV right now. Please try again.");
     }
-    const blob = new Blob([rows.join("\n")], { type: "text/csv" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "chennai_informal_neighbourhoods_v3.csv";
-    a.click();
+  };
+
+  const resetHome = () => {
+    router.push(`/?reset=${Date.now()}`);
   };
 
   return (
     <aside className="sidebar">
-      <Link href="/" className="brand-mark" title="Chennai Urban Atlas">
+      <button type="button" onClick={resetHome} className="brand-mark" style={{ border: "none", background: "transparent" }} title="Chennai Urban Atlas — Reset View" aria-label="Reset map view">
         <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
           <circle cx="9.2" cy="9.2" r="4.1" fill="#111315" />
           <circle cx="18.8" cy="9.2" r="4.1" fill="#111315" />
@@ -37,7 +49,7 @@ export default function Sidebar() {
           <circle cx="18.8" cy="18.8" r="4.1" fill="#111315" />
           <circle cx="14" cy="14" r="2.6" fill="#eea923" />
         </svg>
-      </Link>
+      </button>
 
       <nav className="nav-stack" aria-label="Primary Views">
         <Link href="/" className={`icon-btn ${pathname === "/" ? "active" : ""}`} data-tip="Map Dashboard" aria-label="Map Dashboard">
@@ -55,18 +67,18 @@ export default function Sidebar() {
       </nav>
 
       <div className="nav-stack">
-        <Link href="/?tour=1" className="icon-btn" data-tip="6-Stop Guided Tour" aria-label="Guided Tour">
+        <button type="button" onClick={() => router.push(`/?tour=${Date.now()}`)} className="icon-btn" data-tip="6-Stop Guided Tour" aria-label="Start 6-Stop Guided Tour">
           <Play size={18} />
-        </Link>
-        <button className="icon-btn" onClick={exportCsv} data-tip="Export CSV" aria-label="Export CSV">
+        </button>
+        <button type="button" className="icon-btn" onClick={exportCsv} data-tip="Export CSV" aria-label="Export CSV">
           <Download size={18} />
         </button>
-        <button className="icon-btn" onClick={() => window.print()} data-tip="Print / PDF" aria-label="Print">
+        <button type="button" className="icon-btn" onClick={() => window.print()} data-tip="Print / PDF" aria-label="Print Report">
           <Printer size={18} />
         </button>
-        <Link href="/" className="icon-btn dark-badge" data-tip="Chennai AOI" aria-label="Reset AOI">
+        <button type="button" onClick={resetHome} className="icon-btn dark-badge" data-tip="Reset AOI" aria-label="Reset AOI">
           CH
-        </Link>
+        </button>
       </div>
     </aside>
   );

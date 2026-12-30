@@ -1767,16 +1767,16 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
         <h2 style="font-size:15px; font-weight:700; margin-bottom:2px;">Local Project Downloads</h2>
         <div class="dl-grid">
           <div class="dl-card">
-            <div><h3>Enriched Patches (GeoJSON)</h3><p>35 polygons with priority scores, flood exposure, ISLI, NDVI &amp; persistence.</p></div>
-            <a class="dl-btn" href="outputs/informal_neighbourhoods_enriched.geojson" download>Download GeoJSON</a>
+            <div><h3>Enriched v3 Patches (GeoJSON)</h3><p>35 polygons with priority scores, flood exposure, elevation, civic gaps &amp; commercial check.</p></div>
+            <a class="dl-btn" href="outputs/informal_neighbourhoods_v3.geojson" download>Download v3 GeoJSON</a>
           </div>
           <div class="dl-card">
             <div><h3>Enriched Summary (CSV)</h3><p>Spreadsheet-ready table sorted by Civic Intervention Priority Score.</p></div>
             <a class="dl-btn" href="outputs/informal_neighbourhoods_enriched.csv" download>Download CSV</a>
           </div>
           <div class="dl-card">
-            <div><h3>Metrics &amp; Flood Stats (JSON)</h3><p>Validation confusion matrix, feature importances &amp; buffer exposure.</p></div>
-            <a class="dl-btn" href="outputs/enrichment_metrics.json" download>Download JSON</a>
+            <div><h3>v3 Metrics &amp; Flood Stats (JSON)</h3><p>Scene metadata, service gaps, elevation summary &amp; commercial check.</p></div>
+            <a class="dl-btn" href="outputs/v3_metrics.json" download>Download v3 JSON</a>
           </div>
           <div class="dl-card">
             <div><h3>Classified Raster (GeoTIFF)</h3><p>4-class land cover map in EPSG:32644 (UTM Zone 44N, 10 m).</p></div>
@@ -2014,19 +2014,6 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
         }),
         sat: L.tileLayer(`https://api.maptiler.com/maps/hybrid/256/{z}/{x}/{y}@2x.jpg?key=${encodeURIComponent(MAPTILER_KEY)}`, {
           maxZoom: 20, attribution: "© MapTiler"
-        })
-      };
-    } else if (GOOGLE_KEY) {
-      providerLabel = "Google Maps";
-      basemaps = {
-        light: L.tileLayer(`https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}`, {
-          maxZoom: 20, attribution: "© Google"
-        }),
-        osm: L.tileLayer(`https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}`, {
-          maxZoom: 20, attribution: "© Google"
-        }),
-        sat: L.tileLayer(`https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}`, {
-          maxZoom: 20, attribution: "© Google"
         })
       };
     } else {
@@ -2443,8 +2430,8 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
       }
       if (cLu) {
         const lu = p.landuse_check || "Residential";
-        cLu.textContent = lu.includes("Commercial") ? "Commercial Edge" : (lu.includes("Verify") ? "Near Retail" : "Residential");
-        cLu.className = "info-chip " + (lu.includes("Commercial") ? "warn" : "ok");
+        cLu.textContent = lu.includes("Commercial") ? "Commercial Edge" : (lu.includes("Verify") ? "Verify Retail" : "Residential");
+        cLu.className = "info-chip " + ((lu.includes("Commercial") || lu.includes("Verify")) ? "warn" : "ok");
       }
 
       renderMapFeatures();

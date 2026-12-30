@@ -1,9 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
-import { buildPatchDataContext, getAIProvider, offlineChatAnswer } from "@/lib/data";
+import {
+  buildPatchDataContext,
+  checkRateLimit,
+  getAIProvider,
+  getClientKey,
+  hasJsonContentType,
+  isAllowedMutationOrigin,
+  offlineChatAnswer,
+  parseJsonObject,
+} from "@/lib/data";
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => ({}));
-  const question = String(body.question || "").trim();
+  if (!isAllowedMutationOrigin(req)) {
+    return NextResponse.json({ error: "Cross-origin request rejected" }, { status: 403 });
+  }
+  if (!hasJsonContentType(req)) {
+    return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 415 });
+  }
+  if (!checkRateLimit(getClientKey(req, "chat"), 20, 60_000)) {
+    return NextResponse.json({ error: "Rate limit exceeded. Try again shortly." }, { status: 429 });
+  }
+
+  const body = await parseJsonObject(req);
+  if (!body) {
+    return NextResponse.json({ error: "Invalid JSON object body" }, { status: 400 });
+  }
+  const question = String(body.question ?? "").trim().slice(0, 500);
   if (!question) {
     return NextResponse.json({ error: "question is required" }, { status: 400 });
   }
@@ -19,25 +41,39 @@ export async function POST(req: NextRequest) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(10000),
           body: JSON.stringify({
             contents: [{ parts: [{ text: `${systemContext}\n\nUser question: ${question}` }] }],
           }),
         }
       );
-      if (!r.ok) throw new Error(`Gemini HTTP ${r.status}`);
+      if (!r.ok) {
+        return NextResponse.json({
+          answer: offlineChatAnswer(question),
+          provider,
+          fallback: true,
+          note: `Upstream AI unavailable (HTTP ${r.status})`,
+        });
+      }
       const d = await r.json();
-      const answer = d.candidates?.[0]?.content?.parts?.[0]?.text || offlineChatAnswer(question);
-      return NextResponse.json({ answer, provider: "gemini", fallback: false });
+      const text = d.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (!text) {
+        return NextResponse.json({
+          answer: offlineChatAnswer(question),
+          provider,
+          fallback: true,
+          note: "Empty AI response",
+        });
+      }
+      return NextResponse.json({ answer: text, provider: "gemini", fallback: false });
     }
 
     if (provider === "openai") {
       const key = (process.env.OPENAI_API_KEY || "").trim();
       const r = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${key}`,
-        },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(10000),
         body: JSON.stringify({
           model: "gpt-4o-mini",
           messages: [
@@ -47,17 +83,32 @@ export async function POST(req: NextRequest) {
           max_tokens: 300,
         }),
       });
-      if (!r.ok) throw new Error(`OpenAI HTTP ${r.status}`);
+      if (!r.ok) {
+        return NextResponse.json({
+          answer: offlineChatAnswer(question),
+          provider,
+          fallback: true,
+          note: `Upstream AI unavailable (HTTP ${r.status})`,
+        });
+      }
       const d = await r.json();
-      const answer = d.choices?.[0]?.message?.content || offlineChatAnswer(question);
-      return NextResponse.json({ answer, provider: "openai", fallback: false });
+      const text = d.choices?.[0]?.message?.content?.trim();
+      if (!text) {
+        return NextResponse.json({
+          answer: offlineChatAnswer(question),
+          provider,
+          fallback: true,
+          note: "Empty AI response",
+        });
+      }
+      return NextResponse.json({ answer: text, provider: "openai", fallback: false });
     }
-  } catch (err) {
+  } catch {
     return NextResponse.json({
       answer: offlineChatAnswer(question),
       provider,
       fallback: true,
-      note: err instanceof Error ? err.message : "Live AI unavailable",
+      note: "Live AI request failed or timed out",
     });
   }
 
