@@ -3,6 +3,9 @@
 **VIT Mapathon — Geospatial Mapping Challenge (Problem Statement 2)**  
 *"Identify and map informal neighbourhoods in Chennai City using openly available satellite imagery. The analysis should cover a minimum study area of 10 sq. km."*
 
+> **Interactive Web Demo:** Open [`index.html`](index.html) (or enable GitHub Pages on `main` root to serve live at `https://ybnkgit.github.io/map/`).  
+> **3-Minute Judge Walkthrough:** See [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md).
+
 ---
 
 ## Summary of Results
