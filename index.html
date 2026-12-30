@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chennai Informal Neighbourhoods — VIT Mapathon PS2 Studio</title>
+  <title>Chennai Informal Neighbourhoods — PS2 Studio</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
@@ -598,8 +598,8 @@
   <div class="header-top">
     <div>
       <div class="badge-row">
-        <span class="badge">VIT Mapathon 2026 • Problem Statement 2</span>
-        <span class="badge cyan">Multi-Temporal Sentinel-2 + OSM</span>
+        <span class="badge">Problem Statement 2</span>
+        <span class="badge cyan">Multi-Temporal Satellite + OSM</span>
       </div>
       <h1>Identification of Informal Neighbourhoods in Chennai</h1>
       <p class="sub">Central Chennai (Cooum River &amp; Buckingham Canal) • 2025-02-13 vs 2026-03-05 • 8,545 Building Footprints</p>
@@ -644,7 +644,7 @@
         </div>
 
         <div class="panel-section">
-          <div class="panel-title">Sentinel-2 Overlay Layer</div>
+          <div class="panel-title">Satellite Overlay Layer</div>
           <div class="btn-group three">
             <button class="pill-btn active" data-overlay="classified">Classified</button>
             <button class="pill-btn" data-overlay="isli">ISLI Risk</button>
@@ -787,7 +787,7 @@
     <div class="gallery-grid">
       <div class="card gallery-card">
         <h2>1. Side-by-Side Presentation Map</h2>
-        <p>Sentinel-2 true color vs. classified land cover &amp; top 8 informal patches (click to zoom).</p>
+        <p>Satellite true color vs. classified land cover &amp; top 8 informal patches (click to zoom).</p>
         <img src="outputs/informal_neighbourhoods_map.png" alt="Presentation Map" data-zoom />
       </div>
       <div class="card gallery-card">
@@ -849,7 +849,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
       <div class="callout">
         <strong>Scientific Honesty &amp; Key Limitations:</strong><br/>
         • <strong>Weak-supervision reference:</strong> Because official municipal slum polygons are not bundled with open satellite imagery, the reported 91.53% OA / κ = 0.867 evaluates generalization against a multi-criteria spectral + OSM-morphology reference. Field verification with GCC / TNUHDB records is recommended before policy decisions.<br/>
-        • <strong>10 m Sentinel-2 resolution:</strong> Captures neighbourhood-scale density and texture effectively, but cannot resolve sub-meter alley widths or roofing materials.<br/>
+        • <strong>10 m satellite resolution:</strong> Captures neighbourhood-scale density and texture effectively, but cannot resolve sub-meter alley widths or roofing materials.<br/>
         • <strong>Coastal sand edge case:</strong> Dry sandy shoreline along Marina Beach (southeast corner) is non-vegetated and non-water, so it falls into the gray non-informal class.<br/>
         • <strong>Seasonality:</strong> Grass/turf fields (e.g., Chepauk Stadium, Island Grounds) vary slightly between February 2025 and March 2026 in ΔNDBI, whereas dense built-up settlements remain 88.6% persistent.
       </div>
@@ -880,7 +880,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
         <a class="dl-link" href="outputs/isli_index.tif" download>Download GeoTIFF (442 KB)</a>
       </div>
       <div class="dl-card">
-        <div><h3>GitHub Source Repository</h3><p>Full reproducible Python pipeline, raw Sentinel-2 &amp; OSM data, figures, and 3-minute demo script.</p></div>
+        <div><h3>GitHub Source Repository</h3><p>Full reproducible Python pipeline, raw satellite &amp; OSM data, figures, and 3-minute demo script.</p></div>
         <a class="dl-link" href="https://github.com/YBNKGIT/map" target="_blank" rel="noopener">Open YBNKGIT/map &rarr;</a>
       </div>
     </div>
@@ -890,7 +890,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
 <div id="lightbox"><img id="lightbox-img" src="" alt="Zoomed Figure" /></div>
 
 <footer>
-  VIT Mapathon — Geospatial Mapping Challenge (Problem Statement 2) • Central Chennai (16.16 km²) • Multi-Temporal Sentinel-2 + OpenStreetMap • <a href="https://github.com/YBNKGIT/map" target="_blank" rel="noopener" style="color:#1d4ed8;">github.com/YBNKGIT/map</a>
+  Geospatial Mapping Challenge (Problem Statement 2) • Central Chennai (16.16 km²) • Multi-Temporal Satellite + OpenStreetMap • <a href="https://github.com/YBNKGIT/map" target="_blank" rel="noopener" style="color:#1d4ed8;">github.com/YBNKGIT/map</a>
 </footer>
 
 <script>
@@ -1175,7 +1175,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
 
   // --- 6-Stop Guided Judge Tour ---
   const tourStops = [
-    { title: "Central Chennai AOI (16.16 km²)", desc: "Exceeds 10 km² requirement. Covers Cooum River & Buckingham Canal with 2025 + 2026 Sentinel-2 scenes (0.01% cloud).", action: () => { map.fitBounds(bounds); document.getElementById("inspector").classList.remove("show"); } },
+    { title: "Central Chennai AOI (16.16 km²)", desc: "Exceeds 10 km² requirement. Covers Cooum River & Buckingham Canal with 2025 + 2026 satellite scenes (0.01% cloud).", action: () => { map.fitBounds(bounds); document.getElementById("inspector").classList.remove("show"); } },
     { title: "INF-05 • Naniappa Street (#1 Priority: 79.5)", desc: "Critical tier along Buckingham Canal: 12.68 ha, ISLI 0.859, 26.9% within 100 m of waterway.", action: () => selectPatch("INF-05") },
     { title: "INF-02 • Cooum Riverbend (#2 Priority: 72.0)", desc: "Iconic high-density loop (38.64 ha) in Chintadripet hugging the Cooum River directly (0 m min distance).", action: () => selectPatch("INF-02") },
     { title: "INF-01 • Triplicane Core (78.89 ha)", desc: "Largest contiguous high-density patch identified (4.88% of AOI). Critical score 70.1.", action: () => selectPatch("INF-01") },
