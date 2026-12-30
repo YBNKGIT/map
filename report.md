@@ -114,9 +114,21 @@ It lets planners, judges, and citizens:
    - Created `report.md` and pushed commit `b959e7e` to `origin/main` (47 tracked files; `config.local.js` excluded).
    - Added beginner-friendly `instructions.md` and pushed commit `ea9d1d0` to `origin/main`.
 9. **Playwright MCP Full End-to-End Test Pass & Fixes (2026-12-30)**
-   - Tested live app at `http://127.0.0.1:8765/index.html` using **Playwright MCP (Google Chrome)** across desktop (`1440×900`) and mobile (`390×844`) viewports.
-   - Caught and fixed **6 real UI/UX issues** in `index.html`, then re-verified every fix to **0 console errors / 0 warnings** (excluding expected Gemini `403` when live AI calls are triggered with an unbilled project key).
-   - Added `.playwright-mcp/` to `.gitignore` so test logs/snapshots are never committed.
+   - Tested live app at `http://127.0.0.1:8765/index.html` using **Playwright MCP (Google Chrome)** across desktop (`1440×900`, `1366×680`, `1280×580`, `1093×540`) and mobile (`390×844`) viewports.
+   - Fixed laptop scrolling, locked zoom to Chennai, centered `INF-02`, responsive flex-viewport fitting, and all 6 initial UI/UX issues.
+10. **Dynamic Full-Stack Next.js 15 App Built in `web/` (2026-12-30)**
+    - Preserved the static `index.html` backup at the repo root.
+    - Built full-stack **Next.js 15.5.31 (App Router + TypeScript)** app inside `web/` (installed via `registry.npmmirror.com`).
+    - Added **11 server-side API routes** keeping secret keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `OPENWEATHER_KEY`) strictly in server-only `web/.env.local` (gitignored):
+      - `GET /api/public-config` (verified NO secret key leak)
+      - `GET /api/patches?tier=&q=&sort=` & `GET /api/patches/[id]`
+      - `GET /api/amenities?category=` & `GET /api/corridors` & `GET /api/metrics`
+      - `GET/POST /api/bookmarks` (server JSON persistence in `web/data/bookmarks.json`)
+      - `GET/POST/DELETE /api/notes` (field-verification notes persisted in `web/data/notes.json`)
+      - `GET /api/weather` (OpenWeatherMap or free live Open-Meteo Chennai weather → verified `29°C`)
+      - `POST /api/chat` & `POST /api/vision` (server-side Gemini/OpenAI with offline fallback)
+    - Built **4 routes**: `/` (Map Dashboard), `/analytics` (Chart.js + 3-yr timeline + confusion matrix), `/patches` (server-filtered 35-patch directory), `/method` (API docs + downloads), plus `src/app/icon.svg`.
+    - Verified `npm run build` (**0 errors, 0 warnings**), all 16 routes/APIs (`HTTP 200`), Bookmark & Field Note CRUD (`add/read/delete`), `/api/chat` & `/api/vision` (`HTTP 200`), and visual `next_home_1366.png` (`exactFit: true`, `Mapbox High-DPI • 29°C`).
 
 ---
 

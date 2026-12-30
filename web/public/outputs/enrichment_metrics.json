@@ -1,0 +1,84 @@
+{
+  "baseline_scene": {
+    "scene_id": "S2B_44PMV_20250213_0_L2A",
+    "datetime": "2025-02-13T05:15:16.867000Z",
+    "tile_cloud_cover_pct": 0.854373,
+    "aoi_valid_fraction_pct": 99.99,
+    "purpose": "Multi-temporal persistence & stability verification"
+  },
+  "recent_scene_date": "2026-03-05",
+  "baseline_scene_date": "2025-02-13",
+  "informal_persistence_pct": 88.6,
+  "informal_mean_dndbi": 0.02,
+  "informal_mean_dndvi": -0.022,
+  "riparian_exposure": {
+    "within_50m": {
+      "area_sq_km": 0.086,
+      "pct_of_informal": 3.3
+    },
+    "within_100m": {
+      "area_sq_km": 0.312,
+      "pct_of_informal": 12.0
+    },
+    "within_200m": {
+      "area_sq_km": 0.87,
+      "pct_of_informal": 33.4
+    },
+    "within_300m": {
+      "area_sq_km": 1.333,
+      "pct_of_informal": 51.2
+    }
+  },
+  "priority_tier_counts": {
+    "Critical": 3,
+    "High": 4,
+    "Moderate": 28
+  },
+  "top_5_priority_patches": [
+    {
+      "patch_id": "INF-05",
+      "nearest_locality": "Naniappa Street",
+      "area_ha": 12.68,
+      "priority_score": 79.5,
+      "priority_tier": "Critical",
+      "pct_within_100m_water": 26.9,
+      "persistence_pct": 88.7
+    },
+    {
+      "patch_id": "INF-02",
+      "nearest_locality": "Ayya Mudali Street",
+      "area_ha": 38.64,
+      "priority_score": 72.0,
+      "priority_tier": "Critical",
+      "pct_within_100m_water": 16.8,
+      "persistence_pct": 88.1
+    },
+    {
+      "patch_id": "INF-01",
+      "nearest_locality": "Thanappa Mudali Street",
+      "area_ha": 78.89,
+      "priority_score": 70.1,
+      "priority_tier": "Critical",
+      "pct_within_100m_water": 5.4,
+      "persistence_pct": 89.4
+    },
+    {
+      "patch_id": "INF-03",
+      "nearest_locality": "Adithanar Road",
+      "area_ha": 18.53,
+      "priority_score": 64.6,
+      "priority_tier": "High",
+      "pct_within_100m_water": 17.9,
+      "persistence_pct": 92.1
+    },
+    {
+      "patch_id": "INF-08",
+      "nearest_locality": "Thakker street",
+      "area_ha": 7.77,
+      "priority_score": 62.5,
+      "priority_tier": "High",
+      "pct_within_100m_water": 26.1,
+      "persistence_pct": 91.9
+    }
+  ]
+}

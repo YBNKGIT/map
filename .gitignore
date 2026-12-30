@@ -10,6 +10,13 @@ config.local.js
 # Playwright MCP test artifacts
 .playwright-mcp/
 
+# Next.js web app private/build artifacts
+web/node_modules/
+web/.next/
+web/.env.local
+web/out/
+web/next-env.d.ts
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

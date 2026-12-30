@@ -27,7 +27,35 @@ cd map
 
 ---
 
-## 3. Run the Dashboard Locally
+## 3. Run the Dynamic Next.js Website (Recommended)
+
+Requires **Node.js 18+**. Inside the cloned `map` folder:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open **`http://127.0.0.1:3000`** in your browser.
+
+*(If `registry.npmjs.org` is blocked on your network, install with: `npm install --registry=https://registry.npmmirror.com`.)*
+
+### Optional API Keys for Next.js (`web/.env.local`)
+Copy `web/.env.example` → `web/.env.local` and fill in only what you want:
+```env
+NEXT_PUBLIC_MAPBOX_TOKEN=   # Optional sharper Mapbox tiles
+NEXT_PUBLIC_MAPTILER_KEY=   # Optional MapTiler alternative
+GEMINI_API_KEY=             # Server-only secret (never sent to browser)
+OPENAI_API_KEY=             # Server-only secret (never sent to browser)
+OPENWEATHER_KEY=            # Optional (falls back to free Open-Meteo weather)
+```
+
+*(It works out of the box with zero API keys too: free `CARTO Positron` map, free live Chennai weather from Open-Meteo, offline chatbot & AI Vision estimates, server-saved bookmarks, and field verification notes.)*
+
+---
+
+## 3b. Alternative: Run the Static Backup (`index.html`)
 
 Start a tiny local web server inside the `map` folder:
 
