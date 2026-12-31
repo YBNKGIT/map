@@ -24,36 +24,12 @@ export default function MethodPage() {
     },
   ];
 
-  const downloads = [
-    {
-      title: "Summary Table (CSV)",
-      desc: "Spreadsheet-ready list of all 35 areas with sizes, flood proximity, and service gaps.",
-      href: "/outputs/informal_neighbourhoods_enriched.csv",
-      label: "Download CSV",
-      external: false,
-    },
-    {
-      title: "Mapped Areas (GeoJSON)",
-      desc: "Map boundaries of the 35 dense built-up areas for QGIS or other GIS tools.",
-      href: "/outputs/informal_neighbourhoods_v3.geojson",
-      label: "Download GeoJSON",
-      external: false,
-    },
-    {
-      title: "Official Slum List (GeoJSON)",
-      desc: "30 official Chennai slum polygons from OpenCity open data for comparison.",
-      href: "/outputs/official_slums.geojson",
-      label: "Download GeoJSON",
-      external: false,
-    },
-  ];
-
   return (
     <div className="page-scroll">
       <div className="page-head">
         <div>
-          <h1>How It Works &amp; Data</h1>
-          <p>Plain-English guide to what Chennai Urban Atlas shows, its limits, and where to download the data.</p>
+          <h1>How It Works</h1>
+          <p>Plain-English guide to what Chennai Urban Atlas shows and its limits.</p>
         </div>
       </div>
 
@@ -87,23 +63,6 @@ export default function MethodPage() {
           </p>
         </div>
         <Link href="/field-kit" className="dl-btn" style={{ marginTop: 0 }}>Open Field Kit</Link>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
-        {downloads.map((d) => (
-          <div key={d.href} className="card" style={{ display: "flex", flexDirection: "column" }}>
-            <h3 style={{ fontSize: 13.5, fontWeight: 700, margin: 0 }}>{d.title}</h3>
-            <p style={{ fontSize: 12, color: "var(--muted)", margin: "6px 0 12px", lineHeight: 1.5 }}>{d.desc}</p>
-            <a
-              className="dl-btn"
-              href={d.href}
-              {...(d.external ? { target: "_blank", rel: "noopener noreferrer" } : { download: true })}
-              style={{ marginTop: "auto", alignSelf: "flex-start" }}
-            >
-              {d.label}
-            </a>
-          </div>
-        ))}
       </div>
     </div>
   );
