@@ -1,13 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   BookOpen,
   ChevronDown,
   ChevronUp,
-  ClipboardCheck,
   Download,
   ExternalLink,
   FileJson,
@@ -132,13 +130,6 @@ export default function FieldKitPage() {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <Link
-            href="/label"
-            className="pill-action"
-            style={{ textDecoration: "none", boxShadow: "none", border: "1px solid var(--border-strong)", height: 38 }}
-          >
-            <ClipboardCheck size={14} /> 60-Pt Labeller
-          </Link>
           <button
             type="button"
             onClick={() => window.print()}
@@ -713,17 +704,10 @@ export default function FieldKitPage() {
               <BookOpen size={18} style={{ color: "#334155" }} /> Companion Tools &amp; Docs
             </div>
             <p style={{ fontSize: 12.2, color: "var(--ink-soft)", lineHeight: 1.5 }}>
-              Pair desk-based blinded validation with consented local OpenStreetMap mapping and mobile ODK/Kobo data collection.
+              Tools for consented local OpenStreetMap mapping and mobile ODK/Kobo data collection.
             </p>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 7, marginTop: 2 }}>
-              <Link href="/label" className="fk-link-row">
-                <span>
-                  <b>60-Point Blinded Labeller</b>
-                  <small>Internal satellite accuracy verification workflow</small>
-                </span>
-                <ClipboardCheck size={15} />
-              </Link>
               <a href={osmIdUrl} target="_blank" rel="noopener noreferrer" className="fk-link-row">
                 <span>
                   <b>OpenStreetMap iD Editor</b>

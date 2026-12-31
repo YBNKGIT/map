@@ -88,15 +88,12 @@ export default function MethodPage() {
 
       <div className="card" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
         <div>
-          <h2 style={{ margin: 0 }}>Help Verify This Map</h2>
+          <h2 style={{ margin: 0 }}>Community Field Survey Kit</h2>
           <p style={{ fontSize: 12.5, color: "var(--muted)", margin: "4px 0 0" }}>
-            Check 60 blinded satellite locations or print a consent-based community survey sheet.
+            Printable consent-based survey sheet and blank templates for local planners, NGOs, and community groups.
           </p>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Link href="/label" className="dl-btn" style={{ marginTop: 0 }}>60-Point Label Tool</Link>
-          <Link href="/field-kit" className="dl-btn" style={{ marginTop: 0, background: "#f1f5f9", color: "#111315" }}>Community Field Kit</Link>
-        </div>
+        <Link href="/field-kit" className="dl-btn" style={{ marginTop: 0 }}>Open Field Kit</Link>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
