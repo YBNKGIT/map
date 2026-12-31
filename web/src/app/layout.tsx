@@ -11,9 +11,9 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Chennai Urban Atlas — Informal Neighbourhood Dashboard",
+  title: "Chennai Urban Atlas — Official Slums & Dense Built-Up Areas",
   description:
-    "Dynamic Next.js geospatial dashboard identifying informal neighbourhoods in Central Chennai with civic gaps, flood/elevation risk, and AI analysis.",
+    "Official slum areas and dense built-up areas in Central Chennai, with nearby services and distance to water.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 interface Props {
   open: boolean;
-  aiProvider: "gemini" | "openai" | "offline";
+  aiProvider: "gemini" | "openai" | "groq" | "offline";
   onClose: () => void;
 }
 
@@ -78,7 +78,9 @@ export default function ChatDrawer({ open, aiProvider, onClose }: Props) {
               ? "Server-side Gemini (.env.local) w/ data fallback"
               : aiProvider === "openai"
                 ? "Server-side OpenAI (.env.local) w/ data fallback"
-                : "Offline Data Mode (add key in .env.local)"}
+                : aiProvider === "groq"
+                  ? "Server-side Groq (.env.local) w/ data fallback"
+                  : "Offline Data Mode (add key in .env.local)"}
           </span>
         </div>
         <button

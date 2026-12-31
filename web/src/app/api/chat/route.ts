@@ -103,6 +103,48 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json({ answer: text, provider: "openai", fallback: false });
     }
+
+    if (provider === "groq") {
+      const key = (process.env.GROQ_API_KEY || "").trim();
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(10000),
+        body: JSON.stringify({
+          model: "openai/gpt-oss-120b",
+          messages: [
+            {
+              role: "system",
+              content: `${systemContext}\n\nwater100m is the share of the patch lying within 100 m of a waterway, not flooded area. When asked which patches have the highest flood risk, rank by water100m, highest first, and quote it. missing lists services not mapped on OpenStreetMap within 500 m. Reply in under 120 words of plain text: no Markdown, asterisks or tables; use "• " for lists.`,
+            },
+            { role: "user", content: question },
+          ],
+          // Reasoning tokens count toward this limit, so leave room for the answer.
+          max_completion_tokens: 1024,
+          reasoning_effort: "low",
+          include_reasoning: false,
+        }),
+      });
+      if (!r.ok) {
+        return NextResponse.json({
+          answer: offlineChatAnswer(question),
+          provider,
+          fallback: true,
+          note: `Upstream AI unavailable (HTTP ${r.status})`,
+        });
+      }
+      const d = await r.json();
+      const text = d.choices?.[0]?.message?.content?.replace(/\*\*/g, "").trim();
+      if (!text) {
+        return NextResponse.json({
+          answer: offlineChatAnswer(question),
+          provider,
+          fallback: true,
+          note: "Empty AI response",
+        });
+      }
+      return NextResponse.json({ answer: text, provider: "groq", fallback: false });
+    }
   } catch {
     return NextResponse.json({
       answer: offlineChatAnswer(question),

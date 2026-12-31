@@ -17,7 +17,7 @@ export default function ReportModal({ patch, bounds, mapboxToken, open, onClose 
   const [notesLoading, setNotesLoading] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [author, setAuthor] = useState("");
-  const [status, setStatus] = useState<"unverified" | "confirmed" | "needs_review">("confirmed");
+  const [status, setStatus] = useState<"unverified" | "confirmed" | "needs_review">("unverified");
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -129,7 +129,7 @@ export default function ReportModal({ patch, bounds, mapboxToken, open, onClose 
           <div>
             <h2>{p.patch_id} • {p.nearest_locality}</h2>
             <p style={{ fontSize: 12, color: "var(--muted)" }}>
-              Central Chennai Informal Neighbourhood Report • Priority: {p.priority_tier} ({p.priority_score.toFixed(1)}/100)
+              Dense built-up area, not a confirmed settlement • Priority: {p.priority_tier} ({p.priority_score.toFixed(1)}/100)
             </p>
           </div>
           <div style={{ display: "flex", gap: 8 }} className="no-print">
@@ -167,6 +167,7 @@ export default function ReportModal({ patch, bounds, mapboxToken, open, onClose 
             <div className="r-row"><span>Min Dist. to Water</span><b>{p.min_dist_water_m} m</b></div>
             <div className="r-row"><span>Growth Trend (2025→2026)</span><b>{p.growth_trend || "Stable"}</b></div>
             <div className="r-row"><span>OSM Commercial Check</span><b>{p.landuse_check || "Residential"}</b></div>
+            {p.official_match_pct != null && <div className="r-row"><span>Inside official slum boundary</span><b>{p.official_match_pct.toFixed(1)}%</b></div>}
             <div className="r-row"><span>Coordinates</span><b>{p.centroid_lat.toFixed(4)}, {p.centroid_lon.toFixed(4)}</b></div>
           </div>
         </div>

@@ -7,8 +7,8 @@
 ---
 
 ## Quick Launch Options
-1. **Live Web Demo (GitHub Pages):** Enable Pages in **Repo Settings → Pages → Source: `Deploy from branch` → `main` / `/ (root)`**, then open `https://ybnkgit.github.io/map/`.
-2. **Offline / Local Demo (Instant):** Just double-click [`index.html`](index.html) (or run `python -m http.server 8000` in the repo folder and open `http://localhost:8000`).
+1. **Live Web Demo (GitHub Pages):** Enable Pages in **Repo Settings → Pages → Source: `Deploy from branch` → `main` / `/ (root)`**, then open `https://ybnkgit.github.io/map/backup/`.
+2. **Offline / Local Demo (Instant):** Just double-click [`backup/index.html`](backup/index.html) (or run `python -m http.server 8000` in the repo folder and open `http://localhost:8000/backup/`).
 
 ---
 
@@ -31,7 +31,7 @@
 - Open the **Analytics & Maps** tab:
   - **Area Breakdown:** 16.12% (`2.60 km²`) high-likelihood informal, 42.80% formal built-up, 38.75% green/open, 2.33% water.
   - **Top Features:** Show that combining **Sentinel-2 spectral bands (`NDVI`, `NDWI`, `SWIR`)** with **OpenStreetMap building morphology (`Bldg_Density_ha`, `Bldg_Mean_Area_m2`)** drives separation.
-  - **Validation:** Highlight the **400 m spatially-blocked checkerboard holdout** (no pixel leakage!): **91.53% OA**, **κ = 0.867**, **92.2% recall** on informal patches, plus **82.5% agreement** with unsupervised K-Means clustering.
+  - **Validation:** Highlight the **400 m spatially-blocked checkerboard holdout** (no pixel leakage!): **91.53% OA**, **κ = 0.867**, **92.2% recall and 68.9% precision** on the informal class (measured against our own rules; against official slum boundaries the map gets only 1.2% precision and 12.7% recall, so present it as dense built-up screening), plus **82.5% agreement** with unsupervised K-Means clustering.
 
 ### 2:15 – 3:00 | Honest Limitations & Next Steps
 - Open **Methodology & Limits**:

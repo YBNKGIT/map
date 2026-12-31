@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import L from "leaflet";
-import type { AmenityFeature, PatchFeature } from "@/lib/types";
+import type { AmenityFeature, OfficialSlumFeature, PatchFeature } from "@/lib/types";
 
 interface Props {
   patches: PatchFeature[];
@@ -14,6 +14,8 @@ interface Props {
   railways: any;
   amenities: AmenityFeature[];
   amenityFilter: string;
+  officialSlums: OfficialSlumFeature[];
+  showOfficial: boolean;
   basemap: "light" | "osm" | "sat";
   overlay: string;
   opacity: number;
@@ -32,6 +34,27 @@ const AMENITY_COLORS: Record<string, string> = {
   toilet: "#9333ea",
 };
 
+export const OFFICIAL_COLOR = "#be185d";
+const SERVICE_LABELS: Record<string, string> = { school: "School", hospital: "Hospital", transit: "Transit", toilet: "Public toilet" };
+
+const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+function slumPopup(p: OfficialSlumFeature["properties"]) {
+  const services = p.nearest_service_m
+    ? Object.entries(SERVICE_LABELS)
+        .map(([k, label]) => {
+          const d = p.nearest_service_m![k];
+          const missing = p.missing_services_500m?.includes(k);
+          return `<div class="r-row"><span>${label}</span><b${missing ? ' style="color:#b3261e"' : ""}>${d == null ? "none mapped" : `${d} m`}</b></div>`;
+        })
+        .join("")
+    : `<div class="r-row"><span>Services</span><b>outside survey area</b></div>`;
+  return `<div style="min-width:190px"><b style="font-size:13px">${escapeHtml(p.name)}</b>
+    <div style="font-size:11px;color:#5d6763;margin-bottom:4px">Official slum list${p.ward ? ` • Ward ${escapeHtml(p.ward)}` : ""} • ${p.area_ha} ha</div>
+    <div class="r-row"><span>Nearest water</span><b>${p.dist_water_m} m</b></div>${services}
+    <div class="r-row"><span>Found by our model</span><b>${p.found_by_model_pct}%</b></div></div>`;
+}
+
 export default function ChennaiMap(props: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -44,6 +67,7 @@ export default function ChennaiMap(props: Props) {
   const waterLayerRef = useRef<L.GeoJSON | null>(null);
   const railLayerRef = useRef<L.GeoJSON | null>(null);
   const calloutRef = useRef<L.Marker | null>(null);
+  const officialLayerRef = useRef<L.GeoJSON | null>(null);
   const swipeFracRef = useRef(0.5);
   const swipeHandleRef = useRef<HTMLDivElement>(null);
   const swipeOnRef = useRef(props.swipeOn);
@@ -89,6 +113,9 @@ export default function ChennaiMap(props: Props) {
 
     map.createPane("swipePane");
     map.getPane("swipePane")!.style.zIndex = "410";
+    // Above the patch polygons, below the patch markers.
+    map.createPane("officialPane");
+    map.getPane("officialPane")!.style.zIndex = "450";
     map.createPane("calloutPane");
     map.getPane("calloutPane")!.style.zIndex = "650";
 
@@ -219,6 +246,27 @@ export default function ChennaiMap(props: Props) {
         .addTo(grp);
     }
   }, [props.amenities, props.amenityFilter]);
+
+  // Official slum boundaries
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    officialLayerRef.current?.remove();
+    officialLayerRef.current = null;
+    if (!props.showOfficial || !props.officialSlums.length) return;
+    officialLayerRef.current = L.geoJSON(
+      { type: "FeatureCollection", features: props.officialSlums } as any,
+      {
+        pane: "officialPane",
+        style: { color: OFFICIAL_COLOR, weight: 2, fillColor: OFFICIAL_COLOR, fillOpacity: 0.35 },
+        onEachFeature: (f: any, layer) => {
+          layer.bindTooltip(escapeHtml(f.properties.name), { sticky: true });
+          // Keep the popup clear of the filter bar.
+          layer.bindPopup(slumPopup(f.properties), { autoPanPaddingTopLeft: [20, 80], autoPanPaddingBottomRight: [70, 50] });
+        },
+      }
+    ).addTo(map);
+  }, [props.officialSlums, props.showOfficial]);
 
   // Update patches, glowing dots & dark callout
   useEffect(() => {

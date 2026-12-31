@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <script src="config.local.js"></script>
-  <script src="demo/demo_data.js"></script>
+  <script src="../config.local.js"></script>
+  <script src="../demo/demo_data.js"></script>
   <style>
     :root {
       --outer-bg-1: #9ebdc2;
@@ -1690,17 +1690,17 @@
           <div class="card gallery-card">
             <h2>Side-by-Side Presentation Map</h2>
             <p class="note">Click any image to enlarge.</p>
-            <img src="outputs/informal_neighbourhoods_map.png" alt="Presentation Map" data-zoom />
+            <img src="../outputs/informal_neighbourhoods_map.png" alt="Presentation Map" data-zoom />
           </div>
           <div class="card gallery-card">
             <h2>Spectral Indices &amp; ISLI</h2>
             <p class="note">False Color, NDVI, NDBI, and ISLI composite.</p>
-            <img src="outputs/spectral_indices_and_isli.png" alt="Spectral Indices and ISLI" data-zoom />
+            <img src="../outputs/spectral_indices_and_isli.png" alt="Spectral Indices and ISLI" data-zoom />
           </div>
           <div class="card gallery-card">
             <h2>Validation Dashboard</h2>
             <p class="note">Confusion matrix, feature importances &amp; areas.</p>
-            <img src="outputs/validation_and_stats.png" alt="Validation Dashboard" data-zoom />
+            <img src="../outputs/validation_and_stats.png" alt="Validation Dashboard" data-zoom />
           </div>
         </div>
       </section>
@@ -1768,27 +1768,27 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
         <div class="dl-grid">
           <div class="dl-card">
             <div><h3>Enriched v3 Patches (GeoJSON)</h3><p>35 polygons with priority scores, flood exposure, elevation, civic gaps &amp; commercial check.</p></div>
-            <a class="dl-btn" href="outputs/informal_neighbourhoods_v3.geojson" download>Download v3 GeoJSON</a>
+            <a class="dl-btn" href="../outputs/informal_neighbourhoods_v3.geojson" download>Download v3 GeoJSON</a>
           </div>
           <div class="dl-card">
             <div><h3>Enriched Summary (CSV)</h3><p>Spreadsheet-ready table sorted by Civic Intervention Priority Score.</p></div>
-            <a class="dl-btn" href="outputs/informal_neighbourhoods_enriched.csv" download>Download CSV</a>
+            <a class="dl-btn" href="../outputs/informal_neighbourhoods_enriched.csv" download>Download CSV</a>
           </div>
           <div class="dl-card">
             <div><h3>v3 Metrics &amp; Flood Stats (JSON)</h3><p>Scene metadata, service gaps, elevation summary &amp; commercial check.</p></div>
-            <a class="dl-btn" href="outputs/v3_metrics.json" download>Download v3 JSON</a>
+            <a class="dl-btn" href="../outputs/v3_metrics.json" download>Download v3 JSON</a>
           </div>
           <div class="dl-card">
             <div><h3>Classified Raster (GeoTIFF)</h3><p>4-class land cover map in EPSG:32644 (UTM Zone 44N, 10 m).</p></div>
-            <a class="dl-btn" href="outputs/classification_map.tif" download>Download GeoTIFF</a>
+            <a class="dl-btn" href="../outputs/classification_map.tif" download>Download GeoTIFF</a>
           </div>
           <div class="dl-card">
             <div><h3>ISLI Heatmap (GeoTIFF)</h3><p>Continuous Informal Settlement Likelihood Index (0.0 – 1.0).</p></div>
-            <a class="dl-btn" href="outputs/isli_index.tif" download>Download GeoTIFF</a>
+            <a class="dl-btn" href="../outputs/isli_index.tif" download>Download GeoTIFF</a>
           </div>
           <div class="dl-card">
             <div><h3>Temporal Persistence Figure</h3><p>2025 → 2026 baseline vs. current spectral stability chart.</p></div>
-            <a class="dl-btn" href="outputs/temporal_persistence.png" download>Download PNG</a>
+            <a class="dl-btn" href="../outputs/temporal_persistence.png" download>Download PNG</a>
           </div>
         </div>
       </section>
@@ -1899,7 +1899,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
     const previewImages = {};
     ["truecolor", "classified", "isli", "ndvi", "dndbi", "baseline"].forEach(k => {
       const img = new Image();
-      img.src = `demo/overlay_${k}.png`;
+      img.src = `../demo/overlay_${k}.png`;
       img.onload = () => { if (k === currentOverlayForCrop()) drawPatchCrop(selectedId); };
       previewImages[k] = img;
     });
@@ -2050,12 +2050,12 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
     }).addTo(map);
 
     const overlays = {
-      classified: L.imageOverlay("demo/overlay_classified.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
-      isli: L.imageOverlay("demo/overlay_isli.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
-      ndvi: L.imageOverlay("demo/overlay_ndvi.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
-      dndbi: L.imageOverlay("demo/overlay_dndbi.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
-      baseline: L.imageOverlay("demo/overlay_baseline.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
-      truecolor: L.imageOverlay("demo/overlay_truecolor.png", BOUNDS, { opacity: 0.55, pane: "swipePane" })
+      classified: L.imageOverlay("../demo/overlay_classified.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
+      isli: L.imageOverlay("../demo/overlay_isli.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
+      ndvi: L.imageOverlay("../demo/overlay_ndvi.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
+      dndbi: L.imageOverlay("../demo/overlay_dndbi.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
+      baseline: L.imageOverlay("../demo/overlay_baseline.png", BOUNDS, { opacity: 0.55, pane: "swipePane" }),
+      truecolor: L.imageOverlay("../demo/overlay_truecolor.png", BOUNDS, { opacity: 0.55, pane: "swipePane" })
     };
 
     const waterLayer = L.geoJSON(window.DEMO_WATERWAYS, {
@@ -2875,7 +2875,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
       const zoom = p.area_ha > 30 ? 15 : (p.area_ha > 10 ? 15.8 : 16.5);
       const satUrl = MAPBOX_TOKEN
         ? `https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/static/${p.centroid_lon},${p.centroid_lat},${zoom},0/480x360@2x?attribution=false&logo=false&access_token=${encodeURIComponent(MAPBOX_TOKEN)}`
-        : "demo/overlay_truecolor.png";
+        : "../demo/overlay_truecolor.png";
       visImg.src = satUrl;
       visNote.textContent = aiProvider === "gemini"
         ? "Live Vision: Gemini 2.0 Flash analyzing Mapbox Satellite @2x"

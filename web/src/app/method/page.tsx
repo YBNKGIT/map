@@ -1,6 +1,7 @@
 export default function MethodPage() {
   const downloads = [
-    { title: "Enriched v3 Patches (GeoJSON)", desc: "35 polygons with civic gaps, elevation, flood risk & commercial checks.", href: "/outputs/informal_neighbourhoods_v3.geojson" },
+    { title: "Official Slum Areas (GeoJSON)", desc: "30 official areas with distance to water and services (OpenCity boundaries).", href: "/outputs/official_slums.geojson" },
+    { title: "Dense Built-Up Areas (GeoJSON)", desc: "35 polygons with civic gaps, elevation, flood risk & commercial checks.", href: "/outputs/informal_neighbourhoods_v3.geojson" },
     { title: "Civic Amenities (GeoJSON)", desc: "292 real OSM schools, hospitals, transit stops & public toilets.", href: "/outputs/civic_amenities.geojson" },
     { title: "Enriched Summary (CSV)", desc: "Spreadsheet-ready priority table.", href: "/outputs/informal_neighbourhoods_enriched.csv" },
     { title: "v3 Metrics (JSON)", desc: "Scene dates, service gap totals & elevation summary.", href: "/outputs/v3_metrics.json" },
@@ -18,17 +19,18 @@ export default function MethodPage() {
       </div>
 
       <div className="card">
-        <h2>Backend API Endpoints (All 11 Server-Side Routes)</h2>
+        <h2>Backend API Endpoints (All 12 Server-Side Routes)</h2>
         <div className="r-row"><code>GET /api/public-config</code><span>Safe public map config &amp; AI/weather flags</span></div>
         <div className="r-row"><code>GET /api/patches?tier=&amp;q=&amp;sort=</code><span>Filtered &amp; sorted 35 patches</span></div>
         <div className="r-row"><code>GET /api/patches/[id]</code><span>Single patch + bookmarks + field notes</span></div>
         <div className="r-row"><code>GET /api/amenities?category=</code><span>292 real OSM civic amenities</span></div>
+        <div className="r-row"><code>GET /api/official-slums</code><span>Official slum areas with water &amp; service distances</span></div>
         <div className="r-row"><code>GET /api/corridors</code><span>AOI bounds, Cooum River, Canal &amp; rail corridors</span></div>
         <div className="r-row"><code>GET /api/metrics</code><span>Core, enrichment &amp; v3 analytics bundle</span></div>
         <div className="r-row"><code>GET/POST /api/bookmarks</code><span>Server-saved patch bookmarks</span></div>
         <div className="r-row"><code>GET/POST/DELETE /api/notes</code><span>Server-saved field verification notes</span></div>
         <div className="r-row"><code>GET /api/weather</code><span>Live Chennai weather (OpenWeather / Open-Meteo)</span></div>
-        <div className="r-row"><code>POST /api/chat</code><span>Secure server-side Gemini/OpenAI chatbot (w/ data fallback)</span></div>
+        <div className="r-row"><code>POST /api/chat</code><span>Secure server-side Gemini/OpenAI/Groq chatbot (w/ data fallback)</span></div>
         <div className="r-row"><code>POST /api/vision</code><span>Secure server-side satellite Vision AI (w/ heuristic fallback)</span></div>
       </div>
 
@@ -40,7 +42,7 @@ Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·Fl
       </div>
 
       <div className="callout-note">
-        <strong>Security &amp; Responsible Use:</strong> Secret AI/weather keys live exclusively in server-side <code>web/.env.local</code> (never exposed to browser JavaScript or GitHub). Official GCC / TNUHDB records should be used for legal/policy confirmation. Note: <code>"Missing (&lt;500m)"</code> means no mapped facility in OpenStreetMap — verify physically in the field.
+        <strong>Security &amp; Responsible Use:</strong> Secret AI/weather keys live exclusively in server-side <code>web/.env.local</code> (never exposed to browser JavaScript or GitHub). The model finds <strong>dense built-up areas</strong>. They are not confirmed informal settlements, and most do not match the official slum list. Do not use this map alone to label, clear or penalise any community. Official GCC / TNUHDB records should be used for legal/policy confirmation. Note: <code>"Missing (&lt;500m)"</code> means no mapped facility in OpenStreetMap — verify physically in the field.
       </div>
 
       <div className="dl-grid">

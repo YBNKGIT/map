@@ -15,7 +15,6 @@ interface VisionResult {
   fallback?: boolean;
   analysis?: string;
   estimatedClass?: string;
-  confidencePct?: number;
   isli?: number;
   commercialMarkers?: number;
   floodRisk?: string;
@@ -77,12 +76,15 @@ export default function VisionModal({ patch, open, onClose }: Props) {
           <div>
             <h2>AI Vision Check • {p.patch_id}</h2>
             <p style={{ fontSize: 12, color: "var(--muted)" }}>
-              {p.nearest_locality} ({p.area_ha.toFixed(2)} ha) — Slum vs. Market vs. Planned Apartments
+              {p.nearest_locality} ({p.area_ha.toFixed(2)} ha) — Automated screening from one satellite image
             </p>
           </div>
           <button type="button" className="pill-action" onClick={onClose} aria-label="Close AI Vision modal">Close</button>
         </div>
 
+        <div className="callout-note" style={{ marginBottom: 14 }}>
+          <strong>Not proof.</strong> AI can misread satellite images and may give different answers for the same place. Confirm on the ground or with official records before calling any area informal.
+        </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1.15fr", gap: 14, alignItems: "start" }}>
           <div>
             {result?.satUrl ? (
@@ -110,22 +112,21 @@ export default function VisionModal({ patch, open, onClose }: Props) {
             )}
             {!loading && !result?.error && result?.analysis && (
               <>
-                <h3>Live Vision AI Result</h3>
+                <h3>AI Suggestion (Unverified)</h3>
                 <div style={{ whiteSpace: "pre-line", lineHeight: 1.5 }}>{result.analysis}</div>
               </>
             )}
             {!loading && !result?.error && !result?.analysis && result && (
               <>
-                <h3>Estimated Class</h3>
+                <h3>Rule-Based Guess (Unverified)</h3>
                 <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 6 }}>{result.estimatedClass}</div>
-                <div className="r-row"><span>Confidence (local rules)</span><b>{result.confidencePct}%</b></div>
                 <div className="r-row"><span>Mean ISLI</span><b>{result.isli?.toFixed(3)}</b></div>
                 <div className="r-row"><span>Commercial Markers (250m)</span><b>{result.commercialMarkers}</b></div>
                 <div className="r-row"><span>Flood Risk</span><b>{result.floodRisk}</b></div>
                 <p style={{ fontSize: 10.5, color: "var(--muted)", marginTop: 8 }}>
                   {result.note
                     ? `Live Vision unavailable (${result.note}) — showing local estimate.`
-                    : "Update GEMINI_API_KEY or OPENAI_API_KEY in web/.env.local for live satellite Vision AI."}
+                    : "Update GEMINI_API_KEY, OPENAI_API_KEY or GROQ_API_KEY in web/.env.local for live satellite Vision AI."}
                 </p>
               </>
             )}

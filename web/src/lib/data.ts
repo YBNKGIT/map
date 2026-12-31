@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { NextRequest } from "next/server";
-import type { AmenityFeature, FieldNote, PatchFeature } from "./types";
+import type { AmenityFeature, FieldNote, GroundTruth, OfficialSlumFeature, PatchFeature } from "./types";
 
 const WEB_ROOT = process.cwd();
 const REPO_ROOT = path.resolve(WEB_ROOT, "..");
@@ -33,6 +33,8 @@ export function getPatchesCollection(): { type: "FeatureCollection"; features: P
     const loaded = readJsonFile<{ type: "FeatureCollection"; features: PatchFeature[] }>(
       resolveAsset("outputs", "informal_neighbourhoods_v3.geojson")
     );
+    const match = getGroundTruth()?.patch_match_pct ?? {};
+    for (const f of loaded.features) f.properties.official_match_pct = match[f.properties.patch_id];
     patchesCache = loaded;
     patchIdsCache = new Set(loaded.features.map((f) => f.properties.patch_id.toUpperCase()));
   }
@@ -71,9 +73,22 @@ export function getAllMetrics() {
   return metricsCache;
 }
 
-export function getAIProvider(): "gemini" | "openai" | "offline" {
+/** Official slum areas in the study area, written by 08_validate_ground_truth.py. */
+export function getOfficialSlums(): { type: "FeatureCollection"; features: OfficialSlumFeature[] } {
+  const file = resolveAsset("outputs", "official_slums.geojson");
+  return fs.existsSync(file) ? readJsonFile(file) : { type: "FeatureCollection", features: [] };
+}
+
+/** Result of 08_validate_ground_truth.py, or null while no independent check has been run. */
+export function getGroundTruth(): GroundTruth | null {
+  const file = resolveAsset("outputs", "ground_truth_validation.json");
+  return fs.existsSync(file) ? readJsonFile<GroundTruth>(file) : null;
+}
+
+export function getAIProvider(): "gemini" | "openai" | "groq" | "offline" {
   if ((process.env.GEMINI_API_KEY || "").trim()) return "gemini";
   if ((process.env.OPENAI_API_KEY || "").trim()) return "openai";
+  if ((process.env.GROQ_API_KEY || "").trim()) return "groq";
   return "offline";
 }
 
@@ -128,8 +143,10 @@ export function getClientKey(req: NextRequest, scope: string): string {
 }
 
 // --- Atomic local JSON persistence (NOTE: swap to Redis/Postgres for serverless prod) ---
-const BOOKMARKS_FILE = path.join(WEB_ROOT, "data", "bookmarks.json");
-const NOTES_FILE = path.join(WEB_ROOT, "data", "notes.json");
+// ATLAS_DATA_DIR lets the tests write somewhere other than the real saved notes.
+const USER_DATA_DIR = process.env.ATLAS_DATA_DIR || path.join(WEB_ROOT, "data");
+const BOOKMARKS_FILE = path.join(USER_DATA_DIR, "bookmarks.json");
+const NOTES_FILE = path.join(USER_DATA_DIR, "notes.json");
 
 function writeJsonAtomic(filePath: string, data: unknown) {
   const dir = path.dirname(filePath);
@@ -173,7 +190,20 @@ export function buildPatchDataContext(): string {
       return `${p.patch_id} (${p.nearest_locality}): tier=${p.priority_tier}, score=${p.priority_score}, area=${p.area_ha}ha, elev=${p.elevation_m}m, flood=${p.flood_risk_level}, water100m=${p.pct_within_100m_water}%, persist=${p.persistence_pct}%, trend=${p.growth_trend}, landuse=${p.landuse_check}, missing=${(p.missing_services_500m || []).join("/") || "none"}`;
     })
     .join("\n");
-  return `You are a concise, plain-English assistant for the Chennai Urban Atlas dashboard (Central Chennai, 16.16 km², 35 patches). Answer strictly from this verified project data:\n${slim}`;
+  const slums = getOfficialSlums().features.map((f) => f.properties);
+  const official = slums
+    .map((s) => {
+      const near = s.nearest_service_m;
+      const services = near ? Object.entries(near).map(([k, d]) => `${k} ${d ?? "?"} m`).join(", ") : "services not surveyed";
+      return `${s.slum_id} ${s.name}: ${s.area_ha} ha, water ${s.dist_water_m} m, ${services}`;
+    })
+    .join("\n");
+  const noToilet = slums
+    .filter((s) => s.missing_services_500m?.includes("toilet"))
+    .sort((a, b) => a.dist_water_m - b.dist_water_m)
+    .map((s) => `${s.name} (water ${s.dist_water_m} m, toilet ${s.nearest_service_m?.toilet ?? "?"} m)`)
+    .join("; ");
+  return `You are a concise, plain-English assistant for the Chennai Urban Atlas dashboard (Central Chennai, 16.16 km², 35 patches). INF patches are dense built-up areas found by a model. They are NOT confirmed informal settlements: only INF-34 and INF-28 mostly overlap an official slum. OFF areas are from an undated official slum list; use these for questions about slums. Answer strictly from this project data:\n${slim}\n\nOfficial slum areas, with distance to the nearest water and mapped service. A service farther than 500 m counts as missing nearby:\n${official}\n\nOfficial slums with NO mapped toilet within 500 m, closest to water first: ${noToilet}`;
 }
 
 export function offlineChatAnswer(q: string): string {
@@ -182,6 +212,18 @@ export function offlineChatAnswer(q: string): string {
   const { v3 } = getAllMetrics();
   const trend = v3.trend_summary || {};
 
+  if (s.includes("slum") || s.includes("official") || s.includes("informal")) {
+    const slums = getOfficialSlums().features.map((f) => f.properties);
+    if (slums.length) {
+      const checked = slums.filter((x) => x.missing_services_500m);
+      const noToilet = checked.filter((x) => x.missing_services_500m!.includes("toilet"));
+      return (
+        `Official slum areas in the study area: ${slums.length}. Largest:\n` +
+        slums.slice(0, 3).map((x, i) => `${i + 1}. ${x.name}: ${x.area_ha} ha, ${x.dist_water_m} m from water`).join("\n") +
+        `\n\n${slums.filter((x) => x.dist_water_m <= 100).length} of ${slums.length} are within 100 m of water. ${noToilet.length} of ${checked.length} have no mapped public toilet within 500 m.\n\nThe official list is undated. The INF patches are dense built-up areas, not confirmed settlements.`
+      );
+    }
+  }
   if (s.includes("flood") || s.includes("water") || s.includes("river")) {
     const top = [...features]
       .sort((a, b) => b.properties.pct_within_100m_water - a.properties.pct_within_100m_water)
@@ -239,7 +281,7 @@ export function offlineChatAnswer(q: string): string {
   }
   const top3 = [...features].sort((a, b) => b.properties.priority_score - a.properties.priority_score).slice(0, 3);
   return (
-    "Top 3 Critical Priority Neighbourhoods:\n" +
+    "Top 3 dense built-up areas by priority score:\n" +
     top3
       .map((f, i) => `${i + 1}. ${f.properties.patch_id} (${f.properties.nearest_locality}) — Score ${f.properties.priority_score}, ${f.properties.area_ha} ha`)
       .join("\n") +

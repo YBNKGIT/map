@@ -17,7 +17,7 @@ export default function Sidebar() {
         "patch_id", "nearest_locality", "priority_score", "priority_tier",
         "area_ha", "area_sq_km", "mean_isli", "mean_ndvi", "mean_ndbi",
         "elevation_m", "flood_risk_level", "landuse_check", "persistence_pct",
-        "pct_within_100m_water", "min_dist_water_m", "centroid_lat", "centroid_lon",
+        "pct_within_100m_water", "min_dist_water_m", "official_match_pct", "centroid_lat", "centroid_lon",
       ];
       const rows = [cols.join(",")];
       for (const f of data.features || []) {
@@ -27,7 +27,7 @@ export default function Sidebar() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "chennai_informal_neighbourhoods_v3.csv";
+      a.download = "chennai_dense_builtup_areas.csv";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
@@ -58,7 +58,7 @@ export default function Sidebar() {
         <Link href="/analytics" className={`icon-btn ${pathname === "/analytics" ? "active" : ""}`} data-tip="Analytics & Maps" aria-label="Analytics and Maps">
           <Compass size={18} />
         </Link>
-        <Link href="/patches" className={`icon-btn ${pathname === "/patches" ? "active" : ""}`} data-tip="All 35 Patches" aria-label="All 35 Patches">
+        <Link href="/patches" className={`icon-btn ${pathname === "/patches" ? "active" : ""}`} data-tip="All Areas" aria-label="All Areas">
           <FileText size={18} />
         </Link>
         <Link href="/method" className={`icon-btn ${pathname === "/method" ? "active" : ""}`} data-tip="Method & Downloads" aria-label="Method and Downloads">

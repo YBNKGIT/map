@@ -1,11 +1,13 @@
 # Identification of Informal Neighbourhoods in Chennai City
 
+> **What this shows:** 30 official slum areas in Central Chennai with their distance to water and services, next to 35 **dense built-up areas** found by a satellite model. The dense areas are not confirmed informal settlements: only `INF-34` and `INF-28` mostly match the official list. File and class names below keep the original "informal" wording.
+
 **VIT Mapathon — Geospatial Mapping Challenge (Problem Statement 2)**  
 *"Identify and map informal neighbourhoods in Chennai City using openly available satellite imagery. The analysis should cover a minimum study area of 10 sq. km."*
 
-> **Live Interactive Demo (GitHub Pages):** [https://ybnkgit.github.io/map/](https://ybnkgit.github.io/map/)  
+> **Main app:** the Next.js app in [`web/`](web/) (`cd web`, `npm ci`, `npm run dev`, then open http://127.0.0.1:3000).  
 > **3-Minute Judge Walkthrough:** See [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md).  
-> **Offline Demo:** Open [`index.html`](index.html) directly in any browser (zero setup required).
+> **Static backup (no longer updated):** open [`backup/index.html`](backup/index.html) in any browser, or on GitHub Pages at `https://ybnkgit.github.io/map/backup/`.
 
 ### Multi-Temporal & Civic Risk Highlights (v2)
 - **1-Year Persistence (`2025-02-13` → `2026-03-05`):** **`88.6%`** of identified informal pixels remain spectrally persistent (mean ΔNDBI `+0.0200`).
@@ -27,9 +29,18 @@
 | **Auxiliary Open Data** | OpenStreetMap (3,198 context features + 8,545 building footprints) |
 | **Mapped Informal Patches (≥ 0.5 ha)** | **35 patches** totaling **2.464 sq. km** (total informal class: **2.605 sq. km / 16.12%**) |
 | **Spatial Holdout Accuracy (RF)** | **Overall Accuracy = 91.53%**, **Cohen's Kappa (κ) = 0.867** |
+| **Informal class only (same holdout)** | **Precision = 68.9%**, recall = 92.2% |
+| **Independent check (official slum boundaries, OpenCity)** | **Fails: 1.2% precision, 12.7% recall.** Random guessing within built-up land gives 1.8% precision |
 | **Unsupervised K-Means Agreement** | **82.5%** overlap with high-density built-up cluster |
 
 ---
+
+## Official Slum Areas (do not depend on the model)
+
+- **22 of 30** are within 100 m of a waterway or water body.
+- **20 of 29** have no public toilet mapped in OpenStreetMap within 500 m (6 have no school, 4 no hospital). One area is centred outside the study area, where services were not collected.
+- "None mapped" may mean missing from OpenStreetMap, so check on the ground. Areas near the edge may have services just outside the study area.
+- Data: [`outputs/official_slums.geojson`](outputs/official_slums.geojson), from OpenCity's Chennai slum boundaries (undated).
 
 ## Land Cover Area Breakdown
 
@@ -96,6 +107,10 @@ Interactive web map: open [`outputs/interactive_map.html`](outputs/interactive_m
 ## Limitations & Responsible Interpretation
 
 - **Weak-supervision validation:** Because official municipal slum boundary polygons are not bundled with open satellite imagery, the reported **91.53% OA / κ = 0.867** measures generalization against a multi-criteria spectral + OSM-morphology reference. Field verification or comparison against Greater Chennai Corporation (GCC) / TNUHDB records is recommended before policy or planning decisions.
+- **The map does not match official slum boundaries.** Of 0.253 km² of official slum area in the study area, the map finds 12.7%, and only 1.2% of what it marks is inside those boundaries. The ISLI score cannot separate official slum pixels from other built-up pixels (AUC 0.49, where 0.5 is chance). Treat the output as a map of dense built-up areas, not of informal settlements. The boundary file has no date, may be older than the 2026 image, and may omit unlisted settlements. Details: [`outputs/ground_truth_validation.json`](outputs/ground_truth_validation.json).
+- **Informal precision is 68.9%:** about 3 in 10 pixels marked informal do not match even the project's own reference. The 91.53% overall figure is lifted by easy classes such as vegetation.
+- **The informal area is set by a cut-off, not measured:** the reference labels the top 22% of built-up pixels by ISLI score as informal. A different cut-off would give a different total.
+- **Likely, not confirmed:** every patch needs field verification. Do not use this map alone to label, clear or penalise any community.
 - **10 m resolution:** Sentinel-2 captures neighbourhood-scale built-up density and texture well, but cannot resolve individual alley widths or roofing materials like sub-meter imagery.
 - **Beach sand:** Dry sandy shoreline along Marina Beach (southeast corner of the AOI) is non-vegetated/non-water and falls into the gray non-informal class.
 
@@ -111,6 +126,14 @@ python -m venv .venv
 .venv/Scripts/python 02_fetch_osm.py
 .venv/Scripts/python 03_analyze_and_classify.py
 .venv/Scripts/python 04_generate_outputs.py
+```
+
+### Checks and tests
+
+```bash
+.venv/Scripts/python 08_validate_ground_truth.py   # compare the map with independent ground truth
+.venv/Scripts/python -m pytest tests               # Python tests
+cd web && npm test                                 # web app tests
 ```
 
 ## Project Structure

@@ -48,6 +48,7 @@ NEXT_PUBLIC_MAPBOX_TOKEN=   # Optional sharper Mapbox tiles
 NEXT_PUBLIC_MAPTILER_KEY=   # Optional MapTiler alternative
 GEMINI_API_KEY=             # Server-only secret (never sent to browser)
 OPENAI_API_KEY=             # Server-only secret (never sent to browser)
+GROQ_API_KEY=               # Server-only secret (never sent to browser)
 OPENWEATHER_KEY=            # Optional (falls back to free Open-Meteo weather)
 ```
 
@@ -55,7 +56,7 @@ OPENWEATHER_KEY=            # Optional (falls back to free Open-Meteo weather)
 
 ---
 
-## 3b. Alternative: Run the Static Backup (`index.html`)
+## 3b. Alternative: Run the Static Backup (`backup/index.html`)
 
 Start a tiny local web server inside the `map` folder:
 
@@ -65,7 +66,7 @@ python -m http.server 8765 --bind 127.0.0.1
 
 Then open this link in your browser:
 
-**`http://127.0.0.1:8765/index.html`**
+**`http://127.0.0.1:8765/backup/index.html`**
 
 *(Press `Ctrl + C` in the terminal whenever you want to stop the server.)*
 
@@ -108,7 +109,7 @@ If you want sharper **Mapbox / MapTiler / Google Maps** tiles or live **Gemini /
      OPENWEATHER_KEY: ""     // Optional: Live Chennai weather temperature
    };
    ```
-3. Save the file and **refresh** `http://127.0.0.1:8765/index.html`.
+3. Save the file and **refresh** `http://127.0.0.1:8765/backup/index.html`.
 
 > **Security tip:** `config.local.js` is already listed in `.gitignore`, so your private keys will **never** be uploaded if you commit or push changes.
 
@@ -143,7 +144,7 @@ python 07_enrich_v3.py
 
 ## 7. Quick Troubleshooting
 
-- **Satellite crop preview looks blank when opening `index.html` by double-clicking:** Use the local server (`python -m http.server 8765`) instead of opening it as a `file://` URL.
-- **Port `8765` already in use:** Use another port, e.g., `python -m http.server 8080 --bind 127.0.0.1` and open `http://127.0.0.1:8080/index.html`.
+- **Satellite crop preview looks blank when opening `backup/index.html` by double-clicking:** Use the local server (`python -m http.server 8765`) instead of opening it as a `file://` URL.
+- **Port `8765` already in use:** Use another port, e.g., `python -m http.server 8080 --bind 127.0.0.1` and open `http://127.0.0.1:8080/backup/index.html`.
 - **Live AI shows local estimate instead:** Check that your Gemini/OpenAI key in `config.local.js` has active quota/billing enabled.
 - **Project history & details:** See [`report.md`](report.md) and [`README.md`](README.md).

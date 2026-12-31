@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Droplets, Eye, Heart, MessageCircle, Search, SlidersHorizontal, Thermometer } from "lucide-react";
-import type { AmenityFeature, PatchFeature, PublicConfig } from "@/lib/types";
+import type { AmenityFeature, OfficialSlumFeature, PatchFeature, PublicConfig } from "@/lib/types";
 import ChatDrawer from "./ChatDrawer";
 import VisionModal from "./VisionModal";
 import ReportModal from "./ReportModal";
@@ -14,10 +14,10 @@ const ChennaiMap = dynamic(() => import("./ChennaiMap"), { ssr: false });
 const TOUR_STOPS = [
   { id: "INF-02", title: "Chintadripet Riverbend (Critical • 72.0)", desc: "38.64 ha dense loop hugging the Cooum River directly (0 m min distance).", lat: 13.07423, lon: 80.26971, zoom: 14.5 },
   { id: "INF-05", title: "Naniappa Street (#1 Priority • 79.5)", desc: "Buckingham Canal corridor: 12.68 ha, ISLI 0.859, commercial edge check.", lat: 13.08499, lon: 80.27768, zoom: 15 },
-  { id: "INF-01", title: "Triplicane Core (Largest • 78.89 ha)", desc: "Largest contiguous high-density patch (4.88% of AOI).", lat: 13.05807, lon: 80.27129, zoom: 14.5 },
+  { id: "INF-01", title: "Triplicane Core (Largest • 78.89 ha)", desc: "Largest continuous dense built-up area (4.88% of AOI).", lat: 13.05807, lon: 80.27129, zoom: 14.5 },
   { id: "INF-03", title: "Adithanar Road (High • 64.6)", desc: "18.53 ha patch, no mapped public toilet within 500 m (742 m).", lat: 13.0701, lon: 80.26554, zoom: 15 },
   { id: "INF-08", title: "Thakker Street (High • 62.5)", desc: "7.77 ha patch with 26.1% within 100 m of water.", lat: 13.08523, lon: 80.25615, zoom: 15 },
-  { id: "", title: "Control Zone • Island Grounds & Chepauk", desc: "Open green spaces cleanly separated with low false positives.", lat: 13.069, lon: 80.281, zoom: 14.5 },
+  { id: "", title: "Official Slums • Gandhi Nagar", desc: "Largest official slum area here (4.34 ha). Our model marked none of it, so the official layer comes first.", lat: 13.07891, lon: 80.27914, zoom: 15.5 },
 ];
 
 export default function DashboardClient() {
@@ -30,6 +30,8 @@ export default function DashboardClient() {
   const [patches, setPatches] = useState<PatchFeature[]>([]);
   const [corridors, setCorridors] = useState<any>(null);
   const [amenities, setAmenities] = useState<AmenityFeature[]>([]);
+  const [officialSlums, setOfficialSlums] = useState<OfficialSlumFeature[]>([]);
+  const [showOfficial, setShowOfficial] = useState(true);
   const [metricsBundle, setMetricsBundle] = useState<any>(null);
   const [bookmarks, setBookmarks] = useState<string[]>([]);
   const [weather, setWeather] = useState<{ tempC: number | null; source: string }>({ tempC: null, source: "" });
@@ -114,15 +116,17 @@ export default function DashboardClient() {
       safeJson("/api/amenities"),
       safeJson("/api/metrics"),
       safeJson("/api/bookmarks"),
+      safeJson("/api/official-slums"),
       safeJson("/api/weather").catch(() => ({ tempC: null, source: "unavailable" })),
     ])
-      .then(([cfg, pat, cor, am, met, bm, wx]) => {
+      .then(([cfg, pat, cor, am, met, bm, off, wx]) => {
         setConfig(cfg);
         setPatches(pat.features || []);
         setCorridors(cor);
         setAmenities(am.features || []);
         setMetricsBundle(met);
         setBookmarks(bm.bookmarks || []);
+        setOfficialSlums(off.features || []);
         if (wx && wx.tempC != null) setWeather(wx);
         initialLoadDoneRef.current = true;
       })
@@ -196,9 +200,9 @@ export default function DashboardClient() {
     }
     if (gaugeMode === "accuracy") {
       const val = metricsBundle?.metrics?.validation;
-      const pct = (val?.overall_accuracy ?? 0.9153) * 100;
-      const kappa = (val?.cohens_kappa ?? 0.8674).toFixed(3);
-      return { title: "Model Accuracy", pct, lbl: "Overall Accuracy", sub: `Cohen's κ = ${kappa} • 400 m spatially-blocked holdout.` };
+      const pct = (val?.per_class?.[3]?.precision ?? 0.6889) * 100;
+      const official = metricsBundle?.groundTruth?.boundaries?.precision;
+      return { title: "Model Self-Check", pct, lbl: "Precision vs Own Rules", sub: `Against this project's own rules.${official != null ? ` Against official slum boundaries: ${(official * 100).toFixed(1)}%.` : " Not checked against field data."}` };
     }
     return { title: "Persistence", pct: persistPct, lbl: "Persistent Pixels", sub: `${persistPct}% persistent across 2025–2026 in ${studyKm2} km² corridor.` };
   }, [gaugeMode, metricsBundle]);
@@ -255,6 +259,8 @@ export default function DashboardClient() {
             railways={corridors.railways}
             amenities={amenities}
             amenityFilter={amenityFilter}
+            officialSlums={officialSlums}
+            showOfficial={showOfficial}
             basemap={basemap}
             overlay={overlay}
             opacity={opacity}
@@ -308,6 +314,9 @@ export default function DashboardClient() {
           </div>
 
           <div className="filter-pills">
+            <button type="button" className={`pill-action ${showOfficial ? "active" : ""}`} aria-pressed={showOfficial} onClick={() => setShowOfficial((v) => !v)}>
+              Official slums
+            </button>
             <select className="pill-select" aria-label="Filter by priority tier" value={tier} onChange={(e) => setTier(e.target.value)}>
               <option value="ALL">Tier: All (35)</option>
               <option value="Critical">Critical ({tierCounts.Critical})</option>
@@ -350,8 +359,9 @@ export default function DashboardClient() {
 
         <div className="map-bottom-left">
           <div className="mini-legend">
-            <span className="leg-item"><span className="leg-dot" style={{ background: "#dc4c3e" }} />Critical ({tierCounts.Critical})</span>
-            <span className="leg-item"><span className="leg-dot" style={{ background: "#eea923" }} />High / Mod</span>
+            <span className="leg-item"><span className="leg-dot" style={{ background: "#be185d", borderRadius: 2 }} />Official slums ({officialSlums.length})</span>
+            <span className="leg-item"><span className="leg-dot" style={{ background: "#dc4c3e" }} />Dense: critical ({tierCounts.Critical})</span>
+            <span className="leg-item"><span className="leg-dot" style={{ background: "#eea923" }} />Dense: other</span>
             <span style={{ borderLeft: "1px solid var(--border)", paddingLeft: 8, color: "var(--ink-soft)" }}>
               {providerLabel}{weather.tempC != null ? ` • ${weather.tempC}°C` : ""}
             </span>
@@ -434,7 +444,7 @@ export default function DashboardClient() {
                   {p && <span className={`tier-pill tier-${p.priority_tier}`}>{p.priority_tier}</span>}
                 </div>
                 <div className="loc-sub">
-                  {p ? `${p.patch_id} • Central Chennai (${p.area_ha.toFixed(2)} ha • ${p.pct_of_aoi.toFixed(2)}% of AOI)` : "Click any pin on the map"}
+                  {p ? `Dense built-up area ${p.patch_id} (${p.area_ha.toFixed(2)} ha • ${p.pct_of_aoi.toFixed(2)}% of AOI)` : "Click any pin on the map"}
                 </div>
                 <div className="loc-meta-line">
                   <span>{p ? `${p.centroid_lat.toFixed(4)}°N, ${p.centroid_lon.toFixed(4)}°E` : "—"}</span>
@@ -451,6 +461,11 @@ export default function DashboardClient() {
                     <span className={`info-chip ${landuseBadge.cls}`}>
                       {landuseBadge.label}
                     </span>
+                    {p.official_match_pct != null && (
+                      <span className={`info-chip ${p.official_match_pct >= 50 ? "danger" : ""}`} title="Share of this area inside an official slum boundary">
+                        {p.official_match_pct >= 50 ? "Matches" : "In"} official slum: {p.official_match_pct.toFixed(0)}%
+                      </span>
+                    )}
                     <button type="button" className="report-btn amber" onClick={() => setVisionOpen(true)}>AI Vision</button>
                     <button type="button" className="report-btn" onClick={() => setReportOpen(true)}>1-Page Report</button>
                   </div>
@@ -530,7 +545,7 @@ export default function DashboardClient() {
             <div className="gauge-mode-tabs">
               <button type="button" className={`gm-btn ${gaugeMode === "persist" ? "active" : ""}`} onClick={() => setGaugeMode("persist")}>Persistence</button>
               <button type="button" className={`gm-btn ${gaugeMode === "flood" ? "active" : ""}`} onClick={() => setGaugeMode("flood")}>Flood 300m</button>
-              <button type="button" className={`gm-btn ${gaugeMode === "accuracy" ? "active" : ""}`} onClick={() => setGaugeMode("accuracy")}>Accuracy</button>
+              <button type="button" className={`gm-btn ${gaugeMode === "accuracy" ? "active" : ""}`} onClick={() => setGaugeMode("accuracy")}>Self-check</button>
             </div>
           </div>
           <div className="gauge-svg-wrap">

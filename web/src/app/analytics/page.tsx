@@ -2,9 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Chart from "chart.js/auto";
+import type { GroundTruth, OfficialSlumFeature } from "@/lib/types";
+
+// The data files keep the original class names; the app shows what the model really detects.
+const CLASS_LABELS = ["Water", "Vegetation & open", "Other built-up", "Dense built-up"];
 
 export default function AnalyticsPage() {
   const [bundle, setBundle] = useState<any>(null);
+  const [slums, setSlums] = useState<OfficialSlumFeature["properties"][]>([]);
   const [error, setError] = useState("");
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const gapsRef = useRef<HTMLCanvasElement>(null);
@@ -19,12 +24,16 @@ export default function AnalyticsPage() {
   }, []);
 
   useEffect(() => {
-    fetch("/api/metrics")
-      .then(async (r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
+    const load = async (url: string) => {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    };
+    Promise.all([load("/api/metrics"), load("/api/official-slums")])
+      .then(([m, s]) => {
+        setSlums(s.features.map((f: OfficialSlumFeature) => f.properties));
+        setBundle(m);
       })
-      .then(setBundle)
       .catch((err) => setError(err.message || "Failed to load metrics."));
   }, []);
 
@@ -35,14 +44,20 @@ export default function AnalyticsPage() {
 
     if (gapsRef.current) {
       const g = v3.patches_missing_service_within_500m;
+      const cats = ["toilet", "hospital", "school", "transit"];
+      const checked = slums.filter((s) => s.missing_services_500m);
+      const share = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
       instances.push(
         new Chart(gapsRef.current, {
           type: "bar",
           data: {
             labels: ["Public Toilets", "Hospitals", "Schools", "Transit"],
-            datasets: [{ data: [g.toilet, g.hospital, g.school, g.transit], backgroundColor: ["#dc4c3e", "#eea923", "#2563eb", "#0f766e"], borderRadius: 8 }],
+            datasets: [
+              { label: `Official slums (${checked.length})`, data: cats.map((c) => share(checked.filter((s) => s.missing_services_500m!.includes(c)).length, checked.length)), backgroundColor: "#be185d", borderRadius: 6 },
+              { label: "Dense built-up areas (35)", data: cats.map((c) => share(g[c], 35)), backgroundColor: "#eea923", borderRadius: 6 },
+            ],
           },
-          options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 35 } } },
+          options: { plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: true, max: 100, ticks: { callback: (v) => `${v}%` } } } },
         })
       );
     }
@@ -52,7 +67,7 @@ export default function AnalyticsPage() {
         new Chart(areaRef.current, {
           type: "doughnut",
           data: {
-            labels: ca.map((c: any) => `${c.class_name} (${c.area_sq_km.toFixed(2)} km²)`),
+            labels: ca.map((c: any) => `${CLASS_LABELS[c.class_id]} (${c.area_sq_km.toFixed(2)} km²)`),
             datasets: [{ data: ca.map((c: any) => c.area_sq_km), backgroundColor: ["#0284c7", "#15803d", "#cbd5e1", "#eea923"], borderWidth: 3, borderColor: "#fff" }],
           },
           options: { cutout: "60%", plugins: { legend: { position: "bottom" } } },
@@ -84,13 +99,15 @@ export default function AnalyticsPage() {
     }
 
     return () => instances.forEach((c) => c.destroy());
-  }, [bundle]);
+  }, [bundle, slums]);
 
   if (error) return <div className="page-scroll" style={{ color: "var(--danger)" }}>Error loading analytics: {error}</div>;
   if (!bundle) return <div className="page-scroll">Loading analytics from /api/metrics…</div>;
 
-  const { metrics: M, enrichment: ENR, v3 } = bundle;
-  const names = ["Water", "Veg/Open", "Formal", "Informal"];
+  const { metrics: M, v3 } = bundle;
+  const gt: GroundTruth | null = bundle.groundTruth ?? null;
+  const inf = M.validation.per_class[3];
+  const pct = (v: number | null | undefined) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`);
   const gallery = [
     { title: "Side-by-Side Map", src: "/outputs/informal_neighbourhoods_map.png" },
     { title: "Spectral Indices & ISLI", src: "/outputs/spectral_indices_and_isli.png" },
@@ -108,9 +125,50 @@ export default function AnalyticsPage() {
 
       <div className="kpi-row-4">
         <div className="card"><div className="kpi-tile-lbl">Study Area</div><div style={{ fontSize: 26, fontWeight: 800 }}>{M.study_area_sq_km} km²</div></div>
-        <div className="card"><div className="kpi-tile-lbl">Mapped Patches</div><div style={{ fontSize: 26, fontWeight: 800 }}>{M.mapped_informal_patches_ge_0_5ha}</div></div>
-        <div className="card"><div className="kpi-tile-lbl">Holdout Accuracy</div><div style={{ fontSize: 26, fontWeight: 800 }}>{(M.validation.overall_accuracy * 100).toFixed(1)}%</div></div>
-        <div className="card"><div className="kpi-tile-lbl">Flood Risk (&lt;300m)</div><div style={{ fontSize: 26, fontWeight: 800 }}>{ENR.riparian_exposure.within_300m.pct_of_informal}%</div></div>
+        <div className="card"><div className="kpi-tile-lbl">Official Slum Areas</div><div style={{ fontSize: 26, fontWeight: 800 }}>{slums.length}</div></div>
+        <div className="card"><div className="kpi-tile-lbl">Official Slums Within 100 m of Water</div><div style={{ fontSize: 26, fontWeight: 800 }}>{slums.filter((s) => s.dist_water_m <= 100).length} of {slums.length}</div></div>
+        <div className="card"><div className="kpi-tile-lbl">Dense Areas Found by Model</div><div style={{ fontSize: 26, fontWeight: 800 }}>{M.mapped_informal_patches_ge_0_5ha}</div></div>
+      </div>
+
+      <div className="charts-grid">
+        <div className="card">
+          <h2>Self-Check: Does the Model Copy Our Rules?</h2>
+          <div className="r-row"><span>Overall agreement (all 4 classes)</span><b>{pct(M.validation.overall_accuracy)}</b></div>
+          <div className="r-row"><span>Dense class: precision</span><b>{pct(inf.precision)}</b></div>
+          <div className="r-row"><span>Dense class: recall</span><b>{pct(inf.recall)}</b></div>
+          <p style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 8 }}>
+            About {Math.round((1 - inf.precision) * 10)} in 10 pixels marked dense do not match even our own reference. That reference labels the top 22% of built-up pixels by ISLI score, so the total area follows from that cut-off. It is not a measured count.
+          </p>
+        </div>
+        <div className="card">
+          <h2>Independent Check: Is the Map Right?</h2>
+          {!gt && (
+            <p style={{ fontSize: 12.5, lineHeight: 1.6 }}>
+              <b>Not done yet.</b> No official boundaries or field visits have been compared with this map, so its real-world accuracy is unknown. Treat every patch as a place to check, not a finding.
+            </p>
+          )}
+          {gt?.boundaries && (
+            <>
+              <div className="r-row"><span>Compared with</span><b>{gt.boundaries.sources.join(", ")}</b></div>
+              <div className="r-row"><span>Mapped area inside those boundaries</span><b>{pct(gt.boundaries.precision)}</b></div>
+              <div className="r-row"><span>Same figure for a random guess</span><b>{pct(gt.boundaries.random_guess_precision)}</b></div>
+              <div className="r-row"><span>Boundary area the map found</span><b>{pct(gt.boundaries.recall)}</b></div>
+              {gt.boundaries.precision != null && gt.boundaries.random_guess_precision != null && gt.boundaries.precision <= gt.boundaries.random_guess_precision && (
+                <p style={{ fontSize: 12.5, lineHeight: 1.6, marginTop: 8 }}>
+                  <b>The map does no better than random guessing here.</b> It shows dense built-up areas, not confirmed informal settlements. The official list may be older than the satellite image and may miss unlisted settlements, but that is unlikely to explain a gap this large.
+                </p>
+              )}
+            </>
+          )}
+          {gt?.points && (
+            <>
+              <div className="r-row"><span>Hand-labelled points</span><b>{gt.points.labelled_points}</b></div>
+              <div className="r-row"><span>Mapped points that were informal</span><b>{pct(gt.points.precision)}</b></div>
+              {gt.points.precision_ci95 && <div className="r-row"><span>95% range</span><b>{pct(gt.points.precision_ci95[0])} to {pct(gt.points.precision_ci95[1])}</b></div>}
+            </>
+          )}
+          {gt && <p style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 8 }}>Checked on {gt.checked_on}.</p>}
+        </div>
       </div>
 
       <div className="timeline-row">
@@ -132,7 +190,7 @@ export default function AnalyticsPage() {
       </div>
 
       <div className="charts-grid">
-        <div className="card"><h2>Unmapped OSM Services (&lt; 500 m)</h2><canvas ref={gapsRef} height={190} /></div>
+        <div className="card"><h2>No Mapped Service Within 500 m</h2><canvas ref={gapsRef} height={190} /></div>
         <div className="card"><h2>Commercial Check &amp; Elevation Risk</h2>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <div className="r-box"><div className="k">Min / Mean Elev.</div><div className="v">{v3.elevation_summary_m.min}m / {v3.elevation_summary_m.mean}m</div></div>
@@ -142,18 +200,18 @@ export default function AnalyticsPage() {
           </div>
         </div>
         <div className="card"><h2>Land Cover Breakdown</h2><canvas ref={areaRef} height={190} /></div>
-        <div className="card"><h2>Riparian Flood-Risk Exposure</h2><canvas ref={floodRef} height={190} /></div>
+        <div className="card"><h2>Dense Built-Up Land Near Water</h2><canvas ref={floodRef} height={190} /></div>
         <div className="card"><h2>Top 10 Predictive Features</h2><canvas ref={featRef} height={200} /></div>
         <div className="card">
           <h2>400 m Spatially-Blocked Confusion Matrix</h2>
           <table className="cm-table">
-            <thead><tr><th>Ref \ Pred</th>{names.map((n) => <th key={n}>{n}</th>)}</tr></thead>
+            <thead><tr><th>Ref \ Pred</th>{CLASS_LABELS.map((n) => <th key={n}>{n}</th>)}</tr></thead>
             <tbody>
               {M.validation.confusion_matrix.map((row: number[], i: number) => {
                 const sum = row.reduce((a, b) => a + b, 0) || 1;
                 return (
                   <tr key={i}>
-                    <th>{names[i]}</th>
+                    <th>{CLASS_LABELS[i]}</th>
                     {row.map((v, j) => {
                       const pct = (v / sum) * 100;
                       const alpha = Math.max(0.08, (pct / 100) * 0.9);

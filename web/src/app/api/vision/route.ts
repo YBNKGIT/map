@@ -53,7 +53,6 @@ export async function POST(req: NextRequest) {
         : p.mean_isli < 0.68
           ? "Dense Formal / Transitional Built-up"
           : "Informal Residential Neighbourhood";
-  const fallbackConfidence = comm >= 10 ? 72 : comm >= 3 ? 65 : p.mean_isli < 0.68 ? 68 : 78;
 
   const fallbackPayload = (note?: string) =>
     NextResponse.json({
@@ -62,7 +61,6 @@ export async function POST(req: NextRequest) {
       fallback: true,
       satUrl,
       estimatedClass: fallbackClass,
-      confidencePct: fallbackConfidence,
       isli: p.mean_isli,
       commercialMarkers: comm,
       floodRisk: p.flood_risk_level || "Moderate",
@@ -73,7 +71,7 @@ export async function POST(req: NextRequest) {
     return fallbackPayload();
   }
 
-  const prompt = `Analyze this high-resolution satellite image of ${p.nearest_locality}, Central Chennai (${p.patch_id}). Classify the central neighbourhood into ONE category: "Informal Residential Neighbourhood", "Dense Commercial / Market", "Planned Apartment / Formal Urban", or "Mixed Residential & Commercial". Return concise plain text with: Category, Confidence %, 2-3 visual cues observed (roof density, street pattern, greenery, water edge), and whether field verification is recommended.`;
+  const prompt = `Analyze this high-resolution satellite image of ${p.nearest_locality}, Central Chennai (${p.patch_id}). Classify the central neighbourhood into ONE category: "Informal Residential Neighbourhood", "Dense Commercial / Market", "Planned Apartment / Formal Urban", or "Mixed Residential & Commercial". Describe only what is visible. Do not infer who lives there, tenure, poverty or roof materials you cannot resolve. If the image does not clearly support one category, answer "Unclear". Do not state a confidence percentage. Return concise plain text with: Possible category, 2-3 visual cues observed (roof density, street pattern, greenery, water edge), one observation that argues against that category, and what a field visit should check.`;
 
   try {
     const imgRes = await fetch(satUrl, { signal: AbortSignal.timeout(10000) });
@@ -123,6 +121,35 @@ export async function POST(req: NextRequest) {
       if (!r.ok) return fallbackPayload(`Upstream AI unavailable (HTTP ${r.status})`);
       const d = await r.json();
       const analysis = d.choices?.[0]?.message?.content?.trim();
+      if (!analysis) return fallbackPayload("Empty AI response");
+      return NextResponse.json({ patchId: p.patch_id, provider, fallback: false, satUrl, analysis });
+    }
+
+    if (provider === "groq") {
+      const key = (process.env.GROQ_API_KEY || "").trim();
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({
+          model: "qwen/qwen3.8-27b",
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "text", text: prompt },
+                { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } },
+              ],
+            },
+          ],
+          max_completion_tokens: 500,
+          temperature: 0,
+          reasoning_effort: "none",
+        }),
+      });
+      if (!r.ok) return fallbackPayload(`Upstream AI unavailable (HTTP ${r.status})`);
+      const d = await r.json();
+      const analysis = d.choices?.[0]?.message?.content?.replace(/\*\*/g, "").trim();
       if (!analysis) return fallbackPayload("Empty AI response");
       return NextResponse.json({ patchId: p.patch_id, provider, fallback: false, satUrl, analysis });
     }

@@ -23,6 +23,7 @@ from shapely.geometry import mapping, shape
 from shapely.ops import transform as shp_transform
 
 from config import DATA_DIR, OUTPUT_DIR, PIXEL_SIZE_M, TARGET_CRS
+from scoring import priority_score, priority_tier
 
 DEMO_DIR = Path(__file__).resolve().parent / "demo"
 DEMO_DIR.mkdir(parents=True, exist_ok=True)
@@ -166,13 +167,8 @@ def main():
         p_pct_100m = round(float((dist_water_m[pmask] <= 100.0).mean()) * 100, 1) if pmask.any() else 0.0
 
         # Composite Priority Score (0..100) for civic upgrading
-        s_isli = (p["mean_isli"] - isli_min) / max(isli_max - isli_min, 1e-6)
-        s_area = (np.log1p(p["area_ha"]) - log_min) / max(log_max - log_min, 1e-6)
-        s_flood = np.clip(1.0 - p["min_dist_water_m"] / 300.0, 0.0, 1.0)
-        s_heat = 1.0 - (p["mean_ndvi"] - ndvi_min) / max(ndvi_max - ndvi_min, 1e-6)
-
-        priority = round(float((0.35 * s_isli + 0.25 * s_area + 0.25 * s_flood + 0.15 * s_heat) * 100), 1)
-        tier = "Critical" if priority >= 70 else ("High" if priority >= 52 else "Moderate")
+        priority = priority_score(p, (isli_min, isli_max), (log_min, log_max), (ndvi_min, ndvi_max))
+        tier = priority_tier(priority)
 
         p["persistence_pct"] = p_persist
         p["mean_dndbi"] = p_dndbi
