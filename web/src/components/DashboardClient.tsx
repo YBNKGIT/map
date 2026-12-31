@@ -11,18 +11,8 @@ import ReportModal from "./ReportModal";
 
 const ChennaiMap = dynamic(() => import("./ChennaiMap"), { ssr: false });
 
-const TOUR_STOPS = [
-  { id: "INF-02", title: "Chintadripet Riverbend (Critical • 72.0)", desc: "38.64 ha dense loop hugging the Cooum River directly (0 m min distance).", lat: 13.07423, lon: 80.26971, zoom: 14.5 },
-  { id: "INF-05", title: "Naniappa Street (#1 Priority • 79.5)", desc: "Buckingham Canal corridor: 12.68 ha, ISLI 0.859, commercial edge check.", lat: 13.08499, lon: 80.27768, zoom: 15 },
-  { id: "INF-01", title: "Triplicane Core (Largest • 78.89 ha)", desc: "Largest continuous dense built-up area (4.88% of AOI).", lat: 13.05807, lon: 80.27129, zoom: 14.5 },
-  { id: "INF-03", title: "Adithanar Road (High • 64.6)", desc: "18.53 ha patch, no mapped public toilet within 500 m (742 m).", lat: 13.0701, lon: 80.26554, zoom: 15 },
-  { id: "INF-08", title: "Thakker Street (High • 62.5)", desc: "7.77 ha patch with 26.1% within 100 m of water.", lat: 13.08523, lon: 80.25615, zoom: 15 },
-  { id: "", title: "Official Slums • Gandhi Nagar", desc: "Largest official slum area here (4.34 ha). Our model marked none of it, so the official layer comes first.", lat: 13.07891, lon: 80.27914, zoom: 15.5 },
-];
-
 export default function DashboardClient() {
   const params = useSearchParams();
-  const tourParam = params.get("tour");
   const patchParam = params.get("patch");
   const resetParam = params.get("reset");
 
@@ -52,7 +42,6 @@ export default function DashboardClient() {
   const [chatOpen, setChatOpen] = useState(false);
   const [visionOpen, setVisionOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
-  const [tourIdx, setTourIdx] = useState<number>(tourParam ? 0 : -1);
 
   const initialLoadDoneRef = useRef(false);
   const searchShellRef = useRef<HTMLDivElement>(null);
@@ -66,17 +55,8 @@ export default function DashboardClient() {
   }, [patchParam]);
 
   useEffect(() => {
-    if (tourParam) {
-      setTier("ALL");
-      setTourIdx(0);
-      setSelectedId(TOUR_STOPS[0].id);
-    }
-  }, [tourParam]);
-
-  useEffect(() => {
     if (resetParam) {
       setTier("ALL");
-      setTourIdx(-1);
       setSelectedId("INF-02");
     }
   }, [resetParam]);
@@ -91,7 +71,6 @@ export default function DashboardClient() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setSearchOpen(false);
-        setTourIdx(-1);
       }
     };
     document.addEventListener("mousedown", onDown);
@@ -230,7 +209,6 @@ export default function DashboardClient() {
       ? "MapTiler High-DPI"
       : "CARTO Positron @2x";
 
-  const activeTour = tourIdx >= 0 ? TOUR_STOPS[tourIdx] : null;
   const landuseText = p?.landuse_check || "Predominantly Residential";
   const landuseBadge = landuseText.includes("Commercial")
     ? { label: "Commercial Edge", cls: "warn" }
@@ -268,7 +246,6 @@ export default function DashboardClient() {
             swipeOn={swipeOn}
             mapboxToken={config.mapboxToken}
             maptilerKey={config.maptilerKey}
-            tourTarget={activeTour ? { lat: activeTour.lat, lon: activeTour.lon, zoom: activeTour.zoom } : null}
             resetSignal={resetParam}
           />
         )}
@@ -384,54 +361,6 @@ export default function DashboardClient() {
         <button type="button" className="map-fab" onClick={() => setChatOpen((v) => !v)} title="Ask AI Assistant" aria-label="Ask AI Assistant">
           <MessageCircle size={19} />
         </button>
-
-        {activeTour && (
-          <div className="tour-bar">
-            <div>
-              <div style={{ fontSize: 10, fontWeight: 700, color: "#f6bc46", textTransform: "uppercase" }}>
-                Guided Tour • Stop {tourIdx + 1} / {TOUR_STOPS.length}
-              </div>
-              <div style={{ fontSize: 13, fontWeight: 700 }}>{activeTour.title}</div>
-              <div style={{ fontSize: 11.5, color: "#c9d1cd" }}>{activeTour.desc}</div>
-            </div>
-            <div style={{ display: "flex", gap: 5 }}>
-              <button
-                type="button"
-                aria-label="Previous tour stop"
-                className="pill-action"
-                style={{ height: 30, background: "rgba(255,255,255,0.12)", color: "#fff" }}
-                onClick={() => {
-                  const next = (tourIdx - 1 + TOUR_STOPS.length) % TOUR_STOPS.length;
-                  setTourIdx(next);
-                  if (TOUR_STOPS[next].id) setSelectedId(TOUR_STOPS[next].id);
-                }}
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                className="pill-action"
-                style={{ height: 30, background: "var(--amber)", color: "var(--ink)" }}
-                onClick={() => {
-                  const next = (tourIdx + 1) % TOUR_STOPS.length;
-                  setTourIdx(next);
-                  if (TOUR_STOPS[next].id) setSelectedId(TOUR_STOPS[next].id);
-                }}
-              >
-                Next →
-              </button>
-              <button
-                type="button"
-                aria-label="Close guided tour"
-                className="pill-action"
-                style={{ height: 30, background: "rgba(255,255,255,0.12)", color: "#fff" }}
-                onClick={() => setTourIdx(-1)}
-              >
-                ✕
-              </button>
-            </div>
-          </div>
-        )}
       </div>
 
       <div className="bottom-bento">

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Compass, Download, FileText, Home, Layers, Play, Users } from "lucide-react";
+import { Compass, Download, FileText, Home, Layers, Users } from "lucide-react";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -70,9 +70,6 @@ export default function Sidebar() {
       </nav>
 
       <div className="nav-stack">
-        <button type="button" onClick={() => router.push(`/?tour=${Date.now()}`)} className="icon-btn" data-tip="6-Stop Guided Tour" aria-label="Start 6-Stop Guided Tour">
-          <Play size={18} />
-        </button>
         <button type="button" className="icon-btn" onClick={exportCsv} data-tip="Export CSV" aria-label="Export CSV">
           <Download size={18} />
         </button>

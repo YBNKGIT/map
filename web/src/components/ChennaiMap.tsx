@@ -23,7 +23,6 @@ interface Props {
   swipeOn: boolean;
   mapboxToken: string;
   maptilerKey: string;
-  tourTarget?: { lat: number; lon: number; zoom: number } | null;
   resetSignal?: string | null;
 }
 
@@ -351,12 +350,6 @@ export default function ChennaiMap(props: Props) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.patches, props.selectedId]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !props.tourTarget) return;
-    map.flyTo([props.tourTarget.lat, props.tourTarget.lon], props.tourTarget.zoom, { duration: 0.7 });
-  }, [props.tourTarget]);
 
   function onHandleDown(e: React.PointerEvent<HTMLDivElement>) {
     e.currentTarget.setPointerCapture(e.pointerId);
