@@ -93,8 +93,13 @@ export default function ChennaiMap(props: Props) {
   }
 
   function centerDefault(map: L.Map) {
+    const size = map.getSize();
+    if (size.x > 0 && size.x < 600) {
+      map.setView([13.0695, 80.268], 12.75);
+      return;
+    }
     map.setView([13.0715, 80.268], 13.75);
-    if (map.getSize().y < 360) map.setView([13.0765, 80.268], 13.25);
+    if (size.y < 360) map.setView([13.0765, 80.268], 13.25);
   }
 
   useEffect(() => {
@@ -142,7 +147,15 @@ export default function ChennaiMap(props: Props) {
     map.on("move zoom resize", applySwipeClip);
     mapRef.current = map;
 
+    // Ensure tiles fill correctly on mobile/orientation/container resizes
+    const ro = new ResizeObserver(() => {
+      map.invalidateSize({ animate: false });
+      applySwipeClip();
+    });
+    ro.observe(containerRef.current);
+
     return () => {
+      ro.disconnect();
       map.remove();
       mapRef.current = null;
     };
