@@ -324,3 +324,22 @@ After visually inspecting a real laptop screenshot (`1366×680`) and Playwright 
 - **`npm.cmd run build` (`next build`, Next.js 16.5.3 Turbopack)**: Exit `0` (**0 errors, 0 warnings**; `Compiled successfully in 629ms`, `Finished TypeScript in 2.6s`, `Generating static pages (21/21) in 303ms`).
 - **Routes built (`21/21`)**: Static (`/`, `/_not-found`, `/analytics`, `/field-kit`, `/icon.svg`, `/label`, `/method`, `/patches`) and Dynamic (`/api/amenities`, `/api/bookmarks`, `/api/chat`, `/api/corridors`, `/api/field-points`, `/api/metrics`, `/api/notes`, `/api/official-slums`, `/api/patches`, `/api/patches/[id]`, `/api/public-config`, `/api/vision`, `/api/weather`).
 
+
+
+---
+
+## 10. UI Cleanup, Public Hygiene & Vercel Housekeeping (2026-12-31, `3e61bf1`–`794bcbe`)
+
+### Changes Completed & Pushed
+- **Removed duplicate Vercel project:** Deleted `web` (`web-swart-alpha-70.vercel.app`) and local `web/.vercel` folder after user confirmation; kept `map-web` (`https://map-web-jade.vercel.app`) and unrelated `project-zero`.
+- **Hidden internal `/label` tool from public UI (`8c2e70c`):** Removed `/label` links from `Sidebar.tsx`, `/method`, and `/field-kit`. Route `/label` remains live and functional by direct URL for internal team validation.
+- **Removed redundant sidebar Print/PDF button (`750137d`):** After restoring the earlier unapproved edit (`f74db06`), removed the sidebar `Print / PDF` button with explicit user approval (`@media print` hides the main map shell so it only printed blank; `1-Page Report` and `/field-kit` retain working print buttons).
+- **Removed 6-stop guided tour (`7ba2eb1`):** Removed `TOUR_STOPS`, tour state/effects, `.tour-bar`, `tourTarget` prop in `ChennaiMap.tsx`, and the sidebar Play button.
+- **Simplified & then removed `/method` (`3e61bf1`, `f1865ae`, `47e1e92`, `794bcbe`):** Removed developer API table, formula box, STAC scene list, GitHub repository link, download cards, and finally deleted `web/src/app/method/page.tsx` and its sidebar icon completely.
+
+### Current Production State
+- **Live URL:** `https://map-web-jade.vercel.app`
+- **Active Routes (`20/20` built, 0 errors, 0 warnings, Vitest `23/23`):**
+  - Public UI: `/` (Map Dashboard), `/analytics` (Charts, 3-yr trend, OSM entropy, IDEAMAPS, Million Neighborhoods, GOB/GHSL), `/patches` (Official slums + 35 enriched areas), `/field-kit` (Community Field Papers kit & ethics charter)
+  - Direct/internal URL: `/label` (60-point blinded labeller)
+  - Server APIs: 13 routes (`/api/*`)
