@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Compass, Download, FileText, Home, Layers, Users } from "lucide-react";
+import { Compass, Download, FileText, Home, Users } from "lucide-react";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -60,9 +60,6 @@ export default function Sidebar() {
         </Link>
         <Link href="/patches" className={`icon-btn ${pathname === "/patches" ? "active" : ""}`} data-tip="All Areas" aria-label="All Areas">
           <FileText size={18} />
-        </Link>
-        <Link href="/method" className={`icon-btn ${pathname === "/method" ? "active" : ""}`} data-tip="Method & Downloads" aria-label="Method and Downloads">
-          <Layers size={18} />
         </Link>
         <Link href="/field-kit" className={`icon-btn ${pathname === "/field-kit" ? "active" : ""}`} data-tip="Field Kit" aria-label="Community Field Kit">
           <Users size={18} />
