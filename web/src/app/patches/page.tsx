@@ -10,6 +10,8 @@ export default function PatchesPage() {
   const [slums, setSlums] = useState<OfficialSlumFeature[]>([]);
   const [roadMap, setRoadMap] = useState<Record<string, any>>({});
   const [trendMap, setTrendMap] = useState<Record<string, any>>({});
+  const [ideamapsMap, setIdeamapsMap] = useState<Record<string, any>>({});
+  const [connMap, setConnMap] = useState<Record<string, any>>({});
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
   const [tier, setTier] = useState("ALL");
@@ -38,6 +40,25 @@ export default function PatchesPage() {
         const m: Record<string, any> = {};
         for (const p of d.patches) m[p.patch_id] = p;
         setTrendMap(m);
+      })
+      .catch(() => {});
+    fetch("/outputs/ideamaps_deprivation_score.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const rows = d?.rank_deltas_all_35 || d?.patches;
+        if (!Array.isArray(rows)) return;
+        const m: Record<string, any> = {};
+        for (const p of rows) m[p.patch_id] = p;
+        setIdeamapsMap(m);
+      })
+      .catch(() => {});
+    fetch("/outputs/street_connectivity.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!Array.isArray(d?.patches)) return;
+        const m: Record<string, any> = {};
+        for (const p of d.patches) m[p.patch_id] = p;
+        setConnMap(m);
       })
       .catch(() => {});
   }, []);
@@ -102,7 +123,7 @@ export default function PatchesPage() {
       <div className="page-head">
         <div>
           <h1>Dense Built-Up Areas Found by the Model (35)</h1>
-          <p>Server-filtered via <code>/api/patches</code> • Click or press Enter on any row to inspect it on the map</p>
+          <p>Server-filtered via <code>/api/patches</code> • Click or press Enter on any row to inspect it on the map • IDEAMAPS scores &amp; OSM Last-Mile distances are physical screening proxies only</p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <input
@@ -135,17 +156,47 @@ export default function PatchesPage() {
           <thead>
             <tr>
               <th>Patch</th><th>Nearest Locality</th><th>Tier</th><th>Priority</th>
+              <th>IDEAMAPS (Δ)</th><th>Confounder Flag</th><th>Last-Mile (p90 m)</th>
               <th>Area (ha)</th><th>Elev (m)</th><th>Flood Risk</th><th>Commercial Poly</th><th>Road Layout</th><th>3-Yr ΔNDBI</th><th>Persistence</th><th>In Official Slum</th>
             </tr>
           </thead>
           <tbody>
             {!loading && features.length === 0 ? (
-              <tr><td colSpan={12} style={{ textAlign: "center", color: "var(--muted)", padding: 20 }}>No matching patches found.</td></tr>
+              <tr><td colSpan={15} style={{ textAlign: "center", color: "var(--muted)", padding: 20 }}>No matching patches found.</td></tr>
             ) : (
               features.map((f) => {
                 const p = f.properties;
                 const rr = roadMap[p.patch_id];
                 const tr = trendMap[p.patch_id];
+                const im = ideamapsMap[p.patch_id];
+                const sc = connMap[p.patch_id];
+                const imDelta: number | undefined = typeof im?.rank_delta === "number" ? im.rank_delta : undefined;
+                const imDeltaText = imDelta == null ? "—" : imDelta > 0 ? `+${imDelta}` : imDelta < 0 ? `−${Math.abs(imDelta)}` : "0";
+                const confTier: string | undefined = im?.commercial_confounder_tier;
+                const confLabel = confTier === "strong_commercial_confounder"
+                  ? "Strong confounder"
+                  : confTier === "minor_edge_overlap"
+                  ? "Minor edge"
+                  : confTier === "mixed_edge_no_overlap"
+                  ? "Mixed edge"
+                  : confTier === "residential_candidate_clear"
+                  ? "Clear residential"
+                  : "—";
+                const confChipClass = confTier === "strong_commercial_confounder"
+                  ? "info-chip danger"
+                  : confTier === "minor_edge_overlap"
+                  ? "info-chip warn"
+                  : confTier === "residential_candidate_clear"
+                  ? "info-chip ok"
+                  : "info-chip";
+                const lmTier: string | undefined = sc?.last_mile_access_tier;
+                const lmShort = lmTier === "Constrained / Deep Block"
+                  ? "Constrained"
+                  : lmTier === "Moderate Access"
+                  ? "Moderate"
+                  : lmTier === "Well-Connected"
+                  ? "Well-conn."
+                  : null;
                 const commRisk = rr?.commercial_context?.commercial_edge_risk;
                 const commLabel = commRisk === "high_commercial_overlap"
                   ? "High overlap"
@@ -179,6 +230,28 @@ export default function PatchesPage() {
                     <td>{p.nearest_locality}</td>
                     <td><span className={`tier-pill tier-${p.priority_tier}`}>{p.priority_tier}</span></td>
                     <td><b>{p.priority_score.toFixed(1)}</b></td>
+                    <td
+                      title={im ? `IDEAMAPS ${im.ideamaps_triage_index.toFixed(1)} • Rank #${im.old_rank}→#${im.new_rank} • ${im.triage_tier}` : undefined}
+                    >
+                      {im ? (
+                        <>
+                          <b>{im.ideamaps_triage_index.toFixed(1)}</b>{" "}
+                          <span style={{ fontSize: 11, color: "var(--muted)" }}>#{im.new_rank}</span>{" "}
+                          <span style={{ fontSize: 11, fontWeight: 700, color: imDelta != null && imDelta > 0 ? "var(--teal)" : imDelta != null && imDelta <= -10 ? "var(--danger)" : "var(--ink-soft)" }}>
+                            ({imDeltaText})
+                          </span>
+                        </>
+                      ) : "—"}
+                    </td>
+                    <td title={im ? `${im.commercial_confounder_tier} • ${im.triage_tier}` : undefined}>
+                      {confTier ? <span className={confChipClass}>{confLabel}</span> : "—"}
+                    </td>
+                    <td
+                      title={sc ? `${sc.last_mile_access_tier} • Score ${sc.last_mile_constraint_score.toFixed(1)} • Dead-end ${sc.dead_end_ratio.toFixed(3)} • OSM completeness caveat` : undefined}
+                      style={lmTier === "Constrained / Deep Block" ? { color: "var(--danger)", fontWeight: 700 } : undefined}
+                    >
+                      {sc ? `${sc.p90_bldg_to_road_m.toFixed(1)} m${lmShort ? ` · ${lmShort}` : ""}` : "—"}
+                    </td>
                     <td>{p.area_ha.toFixed(2)}</td>
                     <td>{p.elevation_m ?? "—"}</td>
                     <td>{p.flood_risk_level ?? "—"}</td>

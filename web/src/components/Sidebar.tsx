@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ClipboardCheck, Compass, Download, FileText, Home, Layers, Play, Printer } from "lucide-react";
+import { ClipboardCheck, Compass, Download, FileText, Home, Layers, Play, Printer, Users } from "lucide-react";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -66,6 +66,9 @@ export default function Sidebar() {
         </Link>
         <Link href="/label" className={`icon-btn ${pathname === "/label" ? "active" : ""}`} data-tip="60-Point Labeller" aria-label="60-Point Labelling Helper">
           <ClipboardCheck size={18} />
+        </Link>
+        <Link href="/field-kit" className={`icon-btn ${pathname === "/field-kit" ? "active" : ""}`} data-tip="Field Kit" aria-label="Community Field Kit">
+          <Users size={18} />
         </Link>
       </nav>
 

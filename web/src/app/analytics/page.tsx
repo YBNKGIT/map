@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import Chart from "chart.js/auto";
 import type { GroundTruth, OfficialSlumFeature } from "@/lib/types";
 
@@ -12,6 +13,9 @@ export default function AnalyticsPage() {
   const [slums, setSlums] = useState<OfficialSlumFeature["properties"][]>([]);
   const [trend3yr, setTrend3yr] = useState<any>(null);
   const [roadReg, setRoadReg] = useState<any>(null);
+  const [ideamaps, setIdeamaps] = useState<any>(null);
+  const [connectivity, setConnectivity] = useState<any>(null);
+  const [gobGhsl, setGobGhsl] = useState<any>(null);
   const [error, setError] = useState("");
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const gapsRef = useRef<HTMLCanvasElement>(null);
@@ -45,11 +49,17 @@ export default function AnalyticsPage() {
       load("/api/official-slums"),
       loadOpt("/outputs/trend_3yr.json"),
       loadOpt("/outputs/osm_road_regularity.json"),
+      loadOpt("/outputs/ideamaps_deprivation_score.json"),
+      loadOpt("/outputs/street_connectivity.json"),
+      loadOpt("/outputs/gob_ghsl_inventory.json"),
     ])
-      .then(([m, s, t3, rr]) => {
+      .then(([m, s, t3, rr, im, sc, gg]) => {
         setSlums(s.features.map((f: OfficialSlumFeature) => f.properties));
         setTrend3yr(t3);
         setRoadReg(rr);
+        setIdeamaps(im);
+        setConnectivity(sc);
+        setGobGhsl(gg);
         setBundle(m);
       })
       .catch((err) => setError(err.message || "Failed to load metrics."));
@@ -142,6 +152,56 @@ export default function AnalyticsPage() {
   const gt: GroundTruth | null = bundle.groundTruth ?? null;
   const inf = M.validation.per_class[3];
   const pct = (v: number | null | undefined) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`);
+  const fmtDelta = (d: number | null | undefined) => (d == null ? "—" : d > 0 ? `+${d}` : d < 0 ? `−${Math.abs(d)}` : "0");
+  const confShort = (tier: string | undefined) =>
+    tier === "strong_commercial_confounder"
+      ? "Strong confounder"
+      : tier === "minor_edge_overlap"
+      ? "Minor edge"
+      : tier === "mixed_edge_no_overlap"
+      ? "Mixed edge"
+      : tier === "residential_candidate_clear"
+      ? "Clear residential"
+      : tier || "—";
+
+  const imSummary = ideamaps?.summary ?? null;
+  const imTiers = imSummary?.triage_tier_counts ?? null;
+  const imGt = imSummary?.ground_truth_cross_note ?? null;
+  const imTop5 = Array.isArray(ideamaps?.top_5_residential_candidate_triage)
+    ? ideamaps.top_5_residential_candidate_triage
+    : [];
+  const imConfoundedHighlight = Array.isArray(ideamaps?.top_commercial_confounded_patches)
+    ? ideamaps.top_commercial_confounded_patches.filter((p: any) => p.patch_id === "INF-02" || p.patch_id === "INF-05")
+    : [];
+
+  const scAoi = connectivity?.aoi_summary ?? null;
+  const scBldg = scAoi?.all_osm_buildings_to_road_m ?? null;
+  const scNodes = scAoi?.aoi_road_graph_nodes ?? null;
+  const scTiers = scAoi?.patch_tier_counts ?? null;
+  const scTop5 = Array.isArray(scAoi?.top_5_most_constrained) ? scAoi.top_5_most_constrained : [];
+
+  const gobV3 = gobGhsl?.google_open_buildings?.dataset_v3 ?? null;
+  const gobTile = gobV3?.official_csv_cross_verification?.matching_tiles_by_wkt_intersection?.[0] ?? null;
+  const gobTemp = gobGhsl?.google_open_buildings?.dataset_2_5d_temporal ?? null;
+  const ghslTile = gobGhsl?.ghsl_jrc?.tile_index ?? null;
+  const ghslAws = gobGhsl?.ghsl_jrc?.endpoints?.aws_open_data_mirror ?? null;
+  const ghslAwsProbes = ghslAws?.endpoint_probes ? Object.values<any>(ghslAws.endpoint_probes) : [];
+  const ghslAwsOkCount = ghslAwsProbes.filter((p) => p?.http_status === 200).length;
+  const ghslBuiltEpochs: string[] = Array.isArray(ghslAws?.available_epochs_54009?.ghs_built_s_100m)
+    ? ghslAws.available_epochs_54009.ghs_built_s_100m
+    : [];
+  const ghslEpochRange = ghslBuiltEpochs.length
+    ? `${ghslBuiltEpochs[0]}–${ghslBuiltEpochs[ghslBuiltEpochs.length - 1]}`
+    : "—";
+  const osmGap = gobGhsl?.osm_building_gap_audit ?? null;
+  const osmGapRaster = osmGap?.aoi_summary?.raster_coverage_audit ?? null;
+  const osmGapTiers = osmGap?.patch_gap_summary?.tier_counts ?? null;
+  const osmHighGapPatches = Array.isArray(osmGap?.patches)
+    ? osmGap.patches
+        .filter((p: any) => p.gap_priority_tier === "High Value Gap")
+        .sort((a: any, b: any) => b.gob_value_score - a.gob_value_score)
+    : [];
+
   const gallery = [
     { title: "Side-by-Side Map", src: "/outputs/informal_neighbourhoods_map.png" },
     { title: "Spectral Indices & ISLI", src: "/outputs/spectral_indices_and_isli.png" },
@@ -284,6 +344,258 @@ export default function AnalyticsPage() {
                   </tr>
                 );
               })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {ideamaps?.summary && (
+        <div className="card">
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 10 }}>
+            <h2 style={{ marginBottom: 0 }}>IDEAMAPS 4-Domain Deprivation &amp; Confounder Triage</h2>
+            <span style={{ fontSize: 11.5, color: "var(--muted)" }}>
+              Weights: D1 Built-Form {Math.round((ideamaps.methodology?.domain_weights?.built_form_morphology ?? 0) * 100)}% • D2 Hazard {Math.round((ideamaps.methodology?.domain_weights?.environmental_hazard ?? 0) * 100)}% • D3 Civic {Math.round((ideamaps.methodology?.domain_weights?.osm_civic_access_gap ?? 0) * 100)}% • D4 Residential {Math.round((ideamaps.methodology?.domain_weights?.residential_confidence ?? 0) * 100)}%
+            </span>
+          </div>
+
+          <div className="kpi-row-4" style={{ marginBottom: 12 }}>
+            <div className="r-box" style={{ background: "var(--danger-soft)" }}>
+              <div className="k" style={{ color: "var(--danger)" }}>Tier 1 · Priority Triage</div>
+              <div className="v">{imTiers?.["Tier 1 - Priority Field Triage"] ?? "—"} patches</div>
+            </div>
+            <div className="r-box" style={{ background: "var(--amber-soft)" }}>
+              <div className="k" style={{ color: "var(--amber-deep)" }}>Tier 2 · Secondary Triage</div>
+              <div className="v">{imTiers?.["Tier 2 - Secondary Field Triage"] ?? "—"} patches</div>
+            </div>
+            <div className="r-box" style={{ background: "var(--teal-soft)" }}>
+              <div className="k" style={{ color: "var(--teal)" }}>Tier 3 · Lower / Monitor</div>
+              <div className="v">{imTiers?.["Tier 3 - Lower Triage / Monitor"] ?? "—"} patches</div>
+            </div>
+            <div className="r-box">
+              <div className="k">Verify Land-Use (Confounder)</div>
+              <div className="v">{imTiers?.["Verify Land-Use First (Commercial Confounder)"] ?? "—"} patches</div>
+            </div>
+          </div>
+
+          <div className="charts-grid" style={{ marginBottom: 12 }}>
+            <div style={{ border: "1px solid var(--border)", borderRadius: 14, padding: "12px 14px" }}>
+              <div className="r-row"><span>Index range (0–100, {imSummary.patch_count} patches)</span><b>{imSummary.ideamaps_score_stats?.min} – {imSummary.ideamaps_score_stats?.max} (med {imSummary.ideamaps_score_stats?.median})</b></div>
+              <div className="r-row"><span>Spearman vs legacy priority</span><b>{imSummary.spearman_old_vs_ideamaps?.toFixed(4)}</b></div>
+              <div className="r-row"><span>Spearman vs raw 3-domain physical</span><b>{imSummary.spearman_old_vs_raw_physical?.toFixed(4)}</b></div>
+              <div className="r-row"><span>Confounder tiers (strong / minor / mixed / clear)</span><b>{imSummary.confounder_tier_counts?.strong_commercial_confounder} / {imSummary.confounder_tier_counts?.minor_edge_overlap} / {imSummary.confounder_tier_counts?.mixed_edge_no_overlap} / {imSummary.confounder_tier_counts?.residential_candidate_clear}</b></div>
+            </div>
+            <div style={{ border: "1px solid var(--border)", borderRadius: 14, padding: "12px 14px", fontSize: 12, lineHeight: 1.55 }}>
+              <div style={{ fontWeight: 700, marginBottom: 4 }}>Directional Rank Shift Check (KML NOT used as input)</div>
+              {Array.isArray(imGt?.high_overlap_patches_ge_50pct) && (
+                <p style={{ marginBottom: 6 }}>
+                  Both ≥50% official-overlap patches rise sharply:{" "}
+                  {imGt.high_overlap_patches_ge_50pct.map((p: any, idx: number) => (
+                    <span key={p.patch_id}>
+                      {idx > 0 ? " and " : ""}
+                      <b>{p.patch_id}</b> ({p.official_slum_overlap_pct.toFixed(1)}% overlap): #{p.old_rank}→#{p.new_rank} (<b>{fmtDelta(p.rank_delta)}</b>, score {p.ideamaps_triage_index.toFixed(1)})
+                    </span>
+                  ))}{" "}
+                  (mean rank {imGt.mean_rank_high_overlap_old?.toFixed(1)}→{imGt.mean_rank_high_overlap_new?.toFixed(1)}).
+                </p>
+              )}
+              {imConfoundedHighlight.length > 0 && (
+                <p style={{ color: "var(--ink-soft)" }}>
+                  Top commercial confounders drop:{" "}
+                  {imConfoundedHighlight.map((p: any, idx: number) => (
+                    <span key={p.patch_id}>
+                      {idx > 0 ? " and " : ""}
+                      <b>{p.patch_id}</b> ({p.nearest_locality}, {Math.round(p.approx_overlap_area_m2).toLocaleString()} m²): #{p.old_rank}→#{p.new_rank} (<b>{fmtDelta(p.rank_delta)}</b>)
+                    </span>
+                  ))}.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <h3 style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 6 }}>Top 5 Residential-Candidate Field-Triage Patches</h3>
+          <div className="table-wrap" style={{ marginBottom: 10 }}>
+            <table className="clean-table">
+              <thead>
+                <tr>
+                  <th>Rank</th><th>Patch</th><th>Nearest Locality</th><th>IDEAMAPS</th><th>Raw Phys</th><th>Old→New (Δ)</th><th>Confounder Tier</th><th>H<sub>norm</sub></th><th>Water ≤100m</th><th>Toilet (OSM)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {imTop5.map((p: any) => (
+                  <tr key={p.patch_id}>
+                    <td><b>#{p.triage_priority_rank}</b></td>
+                    <td><b>{p.patch_id}</b></td>
+                    <td>{p.nearest_locality}</td>
+                    <td><b>{p.ideamaps_triage_index.toFixed(1)}</b></td>
+                    <td>{p.physical_deprivation_raw_0_100.toFixed(1)}</td>
+                    <td style={{ color: "var(--teal)", fontWeight: 700 }}>#{p.old_rank}→#{p.new_rank} ({fmtDelta(p.rank_delta)})</td>
+                    <td>{confShort(p.commercial_confounder_tier)}</td>
+                    <td>{p.orientation_entropy_norm?.toFixed(3) ?? "—"}</td>
+                    <td>{p.pct_within_100m_water != null ? `${p.pct_within_100m_water.toFixed(1)}%` : "—"}</td>
+                    <td>{p.nearest_toilet_m_v3 != null ? `${p.nearest_toilet_m_v3} m` : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="callout-note" style={{ fontSize: 11.5, padding: "10px 13px" }}>
+            <strong>Caveat:</strong> {ideamaps.metadata?.primary_caveat}. Environmental hazard inputs are screening proxies (NOT flood probability), and OSM maps only 12 public toilets across the AOI.
+          </div>
+        </div>
+      )}
+
+      {scAoi && (
+        <div className="card">
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 10 }}>
+            <h2 style={{ marginBottom: 0 }}>Million Neighborhoods Last-Mile Access</h2>
+            <span style={{ fontSize: 11.5, color: "var(--muted)" }}>
+              {scAoi.total_osm_buildings?.toLocaleString()} OSM buildings • {connectivity.metadata?.road_sources?.primary_way_count?.toLocaleString()} padded motorable ways ({connectivity.metadata?.road_sources?.primary_total_length_km} km)
+            </span>
+          </div>
+
+          <div className="kpi-row-4" style={{ marginBottom: 10 }}>
+            <div className="r-box"><div className="k">AOI Bldg→Road Median / p90</div><div className="v">{scBldg?.median} m / {scBldg?.p90} m</div></div>
+            <div className="r-box"><div className="k">Share &gt;20 m / &gt;40 m</div><div className="v">{scBldg?.pct_gt_20m}% / {scBldg?.pct_gt_40m}%</div></div>
+            <div className="r-box"><div className="k">AOI Dead-End Ratio</div><div className="v">{scNodes?.dead_end_ratio_in_aoi?.toFixed(4)}</div></div>
+            <div className="r-box"><div className="k">Intersections / Dead Ends</div><div className="v">{scNodes?.intersections_deg3plus_in_aoi?.toLocaleString()} / {scNodes?.dead_ends_deg1_in_aoi?.toLocaleString()}</div></div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, marginBottom: 12 }}>
+            <div className="r-box" style={{ background: "var(--danger-soft)" }}>
+              <div className="k" style={{ color: "var(--danger)" }}>Constrained / Deep Block</div>
+              <div className="v">{scTiers?.["Constrained / Deep Block"] ?? "—"} patches</div>
+            </div>
+            <div className="r-box" style={{ background: "var(--amber-soft)" }}>
+              <div className="k" style={{ color: "var(--amber-deep)" }}>Moderate Access</div>
+              <div className="v">{scTiers?.["Moderate Access"] ?? "—"} patches</div>
+            </div>
+            <div className="r-box" style={{ background: "var(--teal-soft)" }}>
+              <div className="k" style={{ color: "var(--teal)" }}>Well-Connected</div>
+              <div className="v">{scTiers?.["Well-Connected"] ?? "—"} patches</div>
+            </div>
+          </div>
+
+          <h3 style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 6 }}>Top 5 Most Constrained Patches (by Constraint Score)</h3>
+          <div className="table-wrap" style={{ marginBottom: 10 }}>
+            <table className="clean-table">
+              <thead>
+                <tr>
+                  <th>Rank</th><th>Patch</th><th>Nearest Locality</th><th>Score</th><th>Bldgs (in-poly)</th><th>Mean / p90 / Max</th><th>&gt;20 m</th><th>&gt;40 m</th><th>Dead-End</th><th>Int./km²</th>
+                </tr>
+              </thead>
+              <tbody>
+                {scTop5.map((p: any) => (
+                  <tr key={p.patch_id}>
+                    <td><b>#{p.constraint_rank}</b></td>
+                    <td><b>{p.patch_id}</b></td>
+                    <td>{p.nearest_locality}</td>
+                    <td><b>{p.last_mile_constraint_score.toFixed(1)}</b></td>
+                    <td>{p.buildings_inside_or_250m} ({p.buildings_inside_polygon})</td>
+                    <td>{p.mean_bldg_to_road_m} / <b>{p.p90_bldg_to_road_m}</b> / {p.max_bldg_to_road_m} m</td>
+                    <td>{p.pct_bldgs_gt_20m_from_road}%</td>
+                    <td style={p.pct_bldgs_gt_40m_from_road >= 5 ? { color: "var(--danger)", fontWeight: 700 } : undefined}>{p.pct_bldgs_gt_40m_from_road}%</td>
+                    <td>{p.dead_end_ratio.toFixed(3)}</td>
+                    <td>{p.intersection_density_per_km2}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p style={{ fontSize: 11.5, color: "var(--muted)", lineHeight: 1.55 }}>
+            <b>OSM Completeness &amp; Padding Caveat:</b> {connectivity.metadata?.caveat} Padded Overpass road edges fixed clipping for {scAoi.boundary_padding_audit?.patches_within_250m_of_aoi_edge ?? "—"} edge patches (max |Δ dead-end ratio| {scAoi.boundary_padding_audit?.max_abs_delta_dead_end_ratio_vs_osm_context ?? "—"}; AOI non-vehicular footpath sensitivity shifts p90 from {scBldg?.p90} m to {scAoi.all_osm_buildings_incl_non_vehicular_sensitivity?.p90_m} m).
+          </p>
+        </div>
+      )}
+
+      {gobGhsl && (
+        <div className="card">
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 10 }}>
+            <h2 style={{ marginBottom: 0 }}>Google Open Buildings &amp; GHSL Readiness</h2>
+            <span style={{ fontSize: 11.5, color: "var(--muted)" }}>
+              Large downloads performed: <b>{gobGhsl.metadata?.large_datasets_downloaded ? "Yes" : "No"}</b> (max metadata probe {Math.round((gobGhsl.metadata?.largest_metadata_file_fetched_bytes ?? 0) / 1024)} KB)
+            </span>
+          </div>
+
+          <div className="charts-grid" style={{ marginBottom: 12 }}>
+            <div style={{ border: "1px solid var(--border)", borderRadius: 14, padding: "12px 14px" }}>
+              <h3 style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Google Open Buildings v3 &amp; 2.5D Temporal V1</h3>
+              <div className="r-row"><span>S2 Level-4 token (WKT verified)</span><b><code>{gobV3?.primary_s2_l4_token ?? "—"}</code> ({gobV3?.official_csv_cross_verification?.computed_token_matches_official_wkt ? "matched" : "unverified"})</b></div>
+              <div className="r-row"><span>Polygons gzip tile HEAD</span><b>HTTP {gobV3?.endpoint_probes?.polygons_s2_l4_gzip_tile?.http_status ?? "—"} ({gobV3?.endpoint_probes?.polygons_s2_l4_gzip_tile?.content_length_mb ?? "—"} MB)</b></div>
+              <div className="r-row"><span>Tile {gobV3?.primary_s2_l4_token} count (≥80% / ≥85% prec.)</span><b>{gobTile?.building_count_80_pct_precision?.toLocaleString() ?? "—"} / {gobTile?.building_count_85_pct_precision?.toLocaleString() ?? "—"}</b></div>
+              <div className="r-row"><span>2.5D Temporal V1 ({gobTemp?.matching_manifests_count ?? "—"} annual manifests)</span><b>HTTP {gobTemp?.latest_manifest_head?.http_status ?? "—"} ({gobTemp?.temporal_coverage?.match(/\d{4}.\d{4}/)?.[0] ?? gobTemp?.temporal_coverage ?? "—"})</b></div>
+            </div>
+            <div style={{ border: "1px solid var(--border)", borderRadius: 14, padding: "12px 14px" }}>
+              <h3 style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>GHSL (EC JRC R2023A) &amp; OSM Footprint Gap</h3>
+              <div className="r-row"><span>Mollweide tile (<code>ESRI:54009</code>)</span><b><code>{ghslTile?.primary_tile_id ?? "—"}</code> (no boundary split)</b></div>
+              <div className="r-row"><span>AWS mirror (<code>{ghslAws?.s3_uri ?? "—"}</code>)</span><b>{ghslAwsOkCount}/{ghslAwsProbes.length} COGs HTTP 200 ({ghslEpochRange})</b></div>
+              <div className="r-row"><span>JRC official HTTP/FTP status</span><b>302 maintenance (use S3 COGs)</b></div>
+              <div className="r-row"><span>Informal-class px w/ 0 touching OSM bldg</span><b>{osmGapRaster?.informal_px_zero_osm_bldg_pct}% ({osmGapRaster?.informal_px_zero_osm_bldg_all_touched?.toLocaleString()}/{osmGapRaster?.informal_class_pixels?.toLocaleString()} px)</b></div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, fontSize: 12 }}>
+            <b>OSM Footprint Gap Tiers:</b>
+            <span className="info-chip danger">High Value Gap: {osmGapTiers?.["High Value Gap"] ?? "—"}</span>
+            <span className="info-chip warn">Moderate Gap: {osmGapTiers?.["Moderate Gap"] ?? "—"}</span>
+            <span className="info-chip ok">Well-Mapped: {osmGapTiers?.["Well-Mapped in OSM"] ?? "—"}</span>
+            <span style={{ color: "var(--muted)", marginLeft: 4 }}>
+              ({osmHighGapPatches.map((p: any) => `${p.patch_id} ${p.gob_value_score.toFixed(1)}`).join(", ")})
+            </span>
+          </div>
+          <p style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 8 }}>
+            Zero touching OSM footprint across {osmGapRaster?.informal_px_zero_osm_bldg_pct}% of dense-class pixels ({osmGapRaster?.all_built_px_zero_osm_bldg_pct}% of all built pixels) is a conservative lower bound that includes roads/courtyards; cross-check commercial edge risk before attributing missing footprints solely to informal housing.
+          </p>
+        </div>
+      )}
+
+      <div className="card">
+        <h2>Global Benchmark Alignment (6 Projects)</h2>
+        <div className="table-wrap">
+          <table className="clean-table">
+            <thead>
+              <tr>
+                <th>Global Project</th><th>What It Contributes Here</th><th>Artifact / Route</th><th>Status / Key Metric</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>IDEAMAPS Network</b></td>
+                <td>Domains-of-Deprivation physical triage &amp; confounder separation</td>
+                <td><code>ideamaps_deprivation_score.json</code></td>
+                <td>{imTiers ? `${imTiers["Tier 1 - Priority Field Triage"]} Tier 1 • ρ=${imSummary?.spearman_old_vs_ideamaps?.toFixed(3)}` : "35 patches scored"}</td>
+              </tr>
+              <tr>
+                <td><b>Million Neighborhoods</b></td>
+                <td>Last-mile street-block access &amp; building-to-road distance</td>
+                <td><code>street_connectivity.json</code></td>
+                <td>{scBldg ? `p90 ${scBldg.p90} m • ${scTiers?.["Constrained / Deep Block"]} constrained` : "8,545 bldgs audited"}</td>
+              </tr>
+              <tr>
+                <td><b>Know Your City (SDI)</b></td>
+                <td>Community-led non-PII enumeration schema &amp; printable A4 sheet</td>
+                <td><Link href="/field-kit" style={{ color: "var(--teal)", fontWeight: 700 }}>/field-kit</Link></td>
+                <td>Blank 41-col CSV (0 fake rows)</td>
+              </tr>
+              <tr>
+                <td><b>Missing Maps (HOT)</b></td>
+                <td>Blank OSM toilet/water field audit GeoJSON, iD link &amp; ethics charter</td>
+                <td><Link href="/field-kit" style={{ color: "var(--teal)", fontWeight: 700 }}>/field-kit</Link></td>
+                <td>30/35 patches w/o OSM toilet ≤500 m</td>
+              </tr>
+              <tr>
+                <td><b>Google Open Buildings</b></td>
+                <td>Missing-footprint &amp; 2.5D height readiness (v3 + Temporal V1)</td>
+                <td><code>gob_ghsl_inventory.json</code></td>
+                <td>{gobV3 ? `S2 ${gobV3.primary_s2_l4_token} HTTP ${gobV3.endpoint_probes?.polygons_s2_l4_gzip_tile?.http_status} • ${osmGapTiers?.["High Value Gap"] ?? "—"} High Gap` : "Metadata ready"}</td>
+              </tr>
+              <tr>
+                <td><b>GHSL (EC JRC R2023A)</b></td>
+                <td>Multi-epoch built-up / pop scaling beyond Central Chennai</td>
+                <td><code>gob_ghsl_inventory.json</code></td>
+                <td>{ghslTile ? `${ghslTile.primary_tile_id} • ${ghslAwsOkCount}/${ghslAwsProbes.length} S3 COGs (${ghslEpochRange})` : "Tile indexed"}</td>
+              </tr>
             </tbody>
           </table>
         </div>

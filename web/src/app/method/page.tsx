@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 export default function MethodPage() {
   const [stac, setStac] = useState<any>(null);
@@ -13,6 +14,9 @@ export default function MethodPage() {
   }, []);
 
   const downloads = [
+    { title: "IDEAMAPS 4-Domain Triage (JSON)", desc: "4-domain deprivation proxy scores (30/30/25/15), commercial-confounder triage tiers & rank deltas across 35 patches.", href: "/outputs/ideamaps_deprivation_score.json" },
+    { title: "Million Neighborhoods Last-Mile Access (JSON)", desc: "8,545 OSM buildings vs 3,811 padded motorable ways (506.8 km): p90 distance, dead-end ratio & access tiers.", href: "/outputs/street_connectivity.json" },
+    { title: "Google Open Buildings & GHSL Readiness (JSON)", desc: "S2 token 3a5, 2.5D Temporal V1 (2016–2023), GHSL R8_C26 (s3://jrc-ghsl COGs 1975–2030) & OSM footprint gap audit.", href: "/outputs/gob_ghsl_inventory.json" },
     { title: "3-Year Spectral Trend (JSON)", desc: "Measured 2024 → 2025 → 2026 NDVI, NDBI, ΔNDBI & persistence across 35 patches.", href: "/outputs/trend_3yr.json" },
     { title: "OSM Commercial Polygons (GeoJSON)", desc: "225 commercial/retail/marketplace polygons + 12 point markers.", href: "/outputs/osm_commercial_polygons.geojson" },
     { title: "Road Regularity Entropy (JSON)", desc: "14,020 road segments (388.21 km) & bearing entropy per patch.", href: "/outputs/osm_road_regularity.json" },
@@ -79,6 +83,10 @@ export default function MethodPage() {
      + 0.18·BldgDensity_scaled + 0.10·(1 - BldgMeanArea_scaled) + 0.10·CorridorProximity
 
 Priority_Score (0-100) = 100 × (0.35·ISLI_norm + 0.25·logArea_norm + 0.25·FloodProx_norm + 0.15·Heat_norm)`}
+      </div>
+
+      <div className="callout-note" style={{ background: "var(--teal-soft)", borderColor: "#b5dfd7", color: "#0b4f4a" }}>
+        <strong>Community Field Kit (<Link href="/field-kit" style={{ color: "var(--teal)", fontWeight: 700 }}>/field-kit</Link>):</strong> Ready-to-print Know Your City (SDI) A4 survey sheet, header-only 41-column non-PII KoboToolbox/ODK CSV template (0 fabricated rows), blank Missing Maps (HOT) OSM toilet/water GeoJSON audit template, OSM iD Editor deep link, and a 6-pillar Ethical Mapping &amp; Non-Harm Charter.
       </div>
 
       <div className="callout-note">
