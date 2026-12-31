@@ -46,13 +46,6 @@ export default function MethodPage() {
       label: "Download GeoJSON",
       external: false,
     },
-    {
-      title: "Full Research Data & Code",
-      desc: "Scripts, raw datasets, technical formulas, and methodology logs on GitHub.",
-      href: "https://github.com/YBNKGIT/map",
-      label: "View on GitHub",
-      external: true,
-    },
   ];
 
   return (
