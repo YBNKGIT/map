@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Compass, Download, FileText, Home, Layers, Play, Users } from "lucide-react";
+import { Compass, Download, FileText, Home, Layers, Play, Printer, Users } from "lucide-react";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -75,6 +75,9 @@ export default function Sidebar() {
         </button>
         <button type="button" className="icon-btn" onClick={exportCsv} data-tip="Export CSV" aria-label="Export CSV">
           <Download size={18} />
+        </button>
+        <button type="button" className="icon-btn" onClick={() => window.print()} data-tip="Print / PDF" aria-label="Print Report">
+          <Printer size={18} />
         </button>
         <button type="button" onClick={resetHome} className="icon-btn dark-badge" data-tip="Reset AOI" aria-label="Reset AOI">
           CH
