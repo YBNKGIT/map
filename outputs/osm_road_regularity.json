@@ -1,0 +1,2286 @@
+{
+  "metadata": {
+    "source": "OpenStreetMap Overpass API",
+    "generated_at_utc": "2026-12-31T09:29:20.053960+00:00",
+    "aoi_bbox_wgs84": [
+      80.2495,
+      13.05,
+      80.2865,
+      13.0862
+    ],
+    "query_bbox_overpass": "13.05,80.2495,13.0862,80.2865",
+    "patch_count": 35,
+    "buffer_radius_m": 250.0,
+    "projection": "local equirectangular centered on AOI",
+    "orientation_entropy_method": {
+      "domain_deg": "0-90 (undirected bearing mod 90 deg)",
+      "bins": 18,
+      "bin_width_deg": 5.0,
+      "weighting": "clipped segment length (m) inside 250 m circle",
+      "interpretation": "Lower normalized entropy (<0.65) indicates grid-aligned planned blocks; higher (>=0.80) indicates organic/irregular lanes."
+    },
+    "commercial_edge_risk_rules": {
+      "high_commercial_overlap": "direct overlap with any commercial/retail/market polygon (dist == 0 m), OR approx overlap area >= 2500 m2, OR >= 5 polygons within 50 m",
+      "mixed_commercial_edge": "not high_commercial_overlap, AND (nearest polygon <= 150 m OR >= 3 polygons within 250 m)",
+      "residential_candidate": "otherwise"
+    },
+    "api_status": {
+      "commercial": {
+        "status": "ok",
+        "endpoint": "https://overpass-api.de/api/interpreter",
+        "attempts": 1,
+        "elapsed_s": 1.27,
+        "element_count": 236,
+        "errors_before_success": []
+      },
+      "roads": {
+        "status": "ok",
+        "endpoint": "https://overpass-api.de/api/interpreter",
+        "attempts": 1,
+        "elapsed_s": 2.09,
+        "element_count": 2915,
+        "errors_before_success": []
+      },
+      "sanitation_civic": {
+        "status": "ok",
+        "endpoint": "https://overpass-api.de/api/interpreter",
+        "attempts": 1,
+        "elapsed_s": 0.6,
+        "element_count": 22,
+        "errors_before_success": []
+      }
+    }
+  },
+  "aoi_summary": {
+    "commercial_polygons_total": 225,
+    "commercial_nodes_total": 12,
+    "commercial_polygon_categories": {
+      "commercial": 193,
+      "mall": 2,
+      "marketplace": 5,
+      "retail": 25
+    },
+    "commercial_node_categories": {
+      "commercial": 4,
+      "department_store": 3,
+      "mall": 3,
+      "marketplace": 1,
+      "retail": 1
+    },
+    "road_ways_total": 2915,
+    "road_segments_total": 14020,
+    "road_total_length_km": 388.21,
+    "road_way_class_counts": {
+      "living_street": 235,
+      "pedestrian": 37,
+      "primary": 160,
+      "residential": 1031,
+      "secondary": 340,
+      "service": 1009,
+      "tertiary": 97,
+      "unclassified": 6
+    },
+    "sanitation_civic_counts": {
+      "amenity_toilets": 12,
+      "sanitation_tagged": 0,
+      "amenity_drinking_water": 10
+    },
+    "commercial_edge_risk_counts": {
+      "high_commercial_overlap": 17,
+      "mixed_commercial_edge": 16,
+      "residential_candidate": 2
+    },
+    "road_regularity_class_counts": {
+      "organic_irregular": 6,
+      "planned_grid": 18,
+      "semi_regular": 11
+    },
+    "road_entropy_norm_stats": {
+      "min": 0.2253,
+      "median": 0.6417,
+      "mean": 0.6426,
+      "max": 0.8648
+    },
+    "patch_250m_road_length_m_stats": {
+      "min": 2797.6,
+      "median": 4915.1,
+      "max": 6723.3
+    },
+    "patch_250m_segment_count_stats": {
+      "min": 82,
+      "median": 171.0,
+      "max": 355
+    },
+    "patches_with_toilet_500m": 5,
+    "patches_with_drinking_water_500m": 8,
+    "patches_with_sanitation_tag_500m": 0
+  },
+  "patches": [
+    {
+      "patch_id": "INF-01",
+      "nearest_locality": "Thanappa Mudali Street",
+      "priority_tier": "Critical",
+      "priority_score": 70.1,
+      "area_ha": 78.89,
+      "centroid_lat": 13.05807,
+      "centroid_lon": 80.27129,
+      "commercial_context": {
+        "prev_commercial_features_250m": 3,
+        "prev_landuse_check": "Verify (Nearby Market/Retail)",
+        "polygon_count_overlap": 11,
+        "polygon_count_50m": 22,
+        "polygon_count_100m": 29,
+        "polygon_count_250m": 44,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 1039.2,
+        "approx_overlap_area_m2": 16765.8,
+        "overlapping_commercial_names": [
+          "commercial",
+          "Zam Bazaar Market",
+          "retail"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 135,
+        "total_road_length_m": 5172.2,
+        "mean_segment_length_m": 38.3,
+        "mean_unclipped_segment_length_m": 42.5,
+        "road_density_km_per_km2": 26.34,
+        "orientation_entropy_nats": 1.4017,
+        "orientation_entropy_bits": 2.0222,
+        "orientation_entropy_norm": 0.485,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.5053,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 21,
+          "residential": 75,
+          "service": 16,
+          "tertiary": 23
+        },
+        "road_class_length_m": {
+          "living_street": 666.3,
+          "residential": 3548.9,
+          "service": 125.6,
+          "tertiary": 831.5
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1214.6,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 767.5,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-02",
+      "nearest_locality": "Ayya Mudali Street",
+      "priority_tier": "Critical",
+      "priority_score": 72.0,
+      "area_ha": 38.64,
+      "centroid_lat": 13.07423,
+      "centroid_lon": 80.26971,
+      "commercial_context": {
+        "prev_commercial_features_250m": 2,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 16,
+        "polygon_count_50m": 21,
+        "polygon_count_100m": 21,
+        "polygon_count_250m": 31,
+        "node_count_250m_centroid": 1,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "Kasturi & Sons",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 74.5,
+        "approx_overlap_area_m2": 61961.5,
+        "overlapping_commercial_names": [
+          "Kasturi & Sons",
+          "Chennai Metro Water",
+          "commercial",
+          "Fish Market",
+          "retail",
+          "Ritchie Street Electronics Market",
+          "Fathima Complex",
+          "Nakoda Pride",
+          "Nawab Habibullah Complex"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 87,
+        "total_road_length_m": 4821.0,
+        "mean_segment_length_m": 55.4,
+        "mean_unclipped_segment_length_m": 63.9,
+        "road_density_km_per_km2": 24.55,
+        "orientation_entropy_nats": 1.1704,
+        "orientation_entropy_bits": 1.6885,
+        "orientation_entropy_norm": 0.4049,
+        "dominant_bearing_mod90_deg": 12.5,
+        "dominant_bearing_share": 0.4643,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 4,
+          "pedestrian": 1,
+          "residential": 71,
+          "secondary": 9,
+          "tertiary": 2
+        },
+        "road_class_length_m": {
+          "living_street": 165.3,
+          "pedestrian": 51.1,
+          "residential": 4044.8,
+          "secondary": 432.8,
+          "tertiary": 127.1
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 620.7,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1059.5,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-03",
+      "nearest_locality": "Adithanar Road",
+      "priority_tier": "High",
+      "priority_score": 64.6,
+      "area_ha": 18.53,
+      "centroid_lat": 13.0701,
+      "centroid_lon": 80.26554,
+      "commercial_context": {
+        "prev_commercial_features_250m": 1,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 3,
+        "polygon_count_50m": 5,
+        "polygon_count_100m": 8,
+        "polygon_count_250m": 22,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 554.1,
+        "approx_overlap_area_m2": 1126.5,
+        "overlapping_commercial_names": [
+          "commercial",
+          "retail"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 225,
+        "total_road_length_m": 6723.3,
+        "mean_segment_length_m": 29.9,
+        "mean_unclipped_segment_length_m": 34.5,
+        "road_density_km_per_km2": 34.24,
+        "orientation_entropy_nats": 1.8498,
+        "orientation_entropy_bits": 2.6687,
+        "orientation_entropy_norm": 0.64,
+        "dominant_bearing_mod90_deg": 2.5,
+        "dominant_bearing_share": 0.338,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 54,
+          "pedestrian": 1,
+          "residential": 117,
+          "secondary": 37,
+          "service": 16
+        },
+        "road_class_length_m": {
+          "living_street": 2057.8,
+          "pedestrian": 27.6,
+          "residential": 3641.9,
+          "secondary": 785.5,
+          "service": 210.6
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 742.9,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1002.8,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-04",
+      "nearest_locality": "Perianna Maistry Street",
+      "priority_tier": "Moderate",
+      "priority_score": 50.3,
+      "area_ha": 14.94,
+      "centroid_lat": 13.08302,
+      "centroid_lon": 80.26848,
+      "commercial_context": {
+        "prev_commercial_features_250m": 2,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 3,
+        "polygon_count_50m": 4,
+        "polygon_count_100m": 4,
+        "polygon_count_250m": 6,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 443.9,
+        "approx_overlap_area_m2": 12497.8,
+        "overlapping_commercial_names": [
+          "commercial"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 171,
+        "total_road_length_m": 6296.7,
+        "mean_segment_length_m": 36.8,
+        "mean_unclipped_segment_length_m": 41.5,
+        "road_density_km_per_km2": 32.07,
+        "orientation_entropy_nats": 1.7624,
+        "orientation_entropy_bits": 2.5426,
+        "orientation_entropy_norm": 0.6097,
+        "dominant_bearing_mod90_deg": 2.5,
+        "dominant_bearing_share": 0.3079,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 10,
+          "primary": 2,
+          "residential": 111,
+          "secondary": 32,
+          "service": 2,
+          "tertiary": 14
+        },
+        "road_class_length_m": {
+          "living_street": 557.7,
+          "primary": 69.2,
+          "residential": 4308.8,
+          "secondary": 988.8,
+          "service": 18.6,
+          "tertiary": 353.6
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 739.1,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 689.1,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-05",
+      "nearest_locality": "Naniappa Street",
+      "priority_tier": "Critical",
+      "priority_score": 79.5,
+      "area_ha": 12.68,
+      "centroid_lat": 13.08499,
+      "centroid_lon": 80.27768,
+      "commercial_context": {
+        "prev_commercial_features_250m": 10,
+        "prev_landuse_check": "Mixed / Commercial Edge",
+        "polygon_count_overlap": 11,
+        "polygon_count_50m": 13,
+        "polygon_count_100m": 13,
+        "polygon_count_250m": 14,
+        "node_count_250m_centroid": 1,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "Southern Railways",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 189.8,
+        "approx_overlap_area_m2": 56110.6,
+        "overlapping_commercial_names": [
+          "Southern Railways",
+          "retail",
+          "marketplace",
+          "commercial",
+          "The Cubic Stays"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 137,
+        "total_road_length_m": 4993.7,
+        "mean_segment_length_m": 36.5,
+        "mean_unclipped_segment_length_m": 40.1,
+        "road_density_km_per_km2": 25.43,
+        "orientation_entropy_nats": 1.7578,
+        "orientation_entropy_bits": 2.5359,
+        "orientation_entropy_norm": 0.6081,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.4543,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 21,
+          "residential": 50,
+          "secondary": 23,
+          "service": 34,
+          "tertiary": 9
+        },
+        "road_class_length_m": {
+          "living_street": 1099.3,
+          "residential": 2139.5,
+          "secondary": 734.6,
+          "service": 612.6,
+          "tertiary": 407.8
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 3,
+        "nearest_toilet_m": 377.0,
+        "drinking_water_count_500m": 8,
+        "nearest_drinking_water_m": 329.8,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-06",
+      "nearest_locality": "Poosala Gangu Reddy Street",
+      "priority_tier": "Moderate",
+      "priority_score": 45.3,
+      "area_ha": 10.45,
+      "centroid_lat": 13.07496,
+      "centroid_lon": 80.25501,
+      "commercial_context": {
+        "prev_commercial_features_250m": 2,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 2,
+        "polygon_count_50m": 6,
+        "polygon_count_100m": 7,
+        "polygon_count_250m": 14,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 688.6,
+        "approx_overlap_area_m2": 3805.4,
+        "overlapping_commercial_names": [
+          "commercial"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 216,
+        "total_road_length_m": 4792.4,
+        "mean_segment_length_m": 22.2,
+        "mean_unclipped_segment_length_m": 24.1,
+        "road_density_km_per_km2": 24.41,
+        "orientation_entropy_nats": 2.2749,
+        "orientation_entropy_bits": 3.2821,
+        "orientation_entropy_norm": 0.7871,
+        "dominant_bearing_mod90_deg": 87.5,
+        "dominant_bearing_share": 0.2248,
+        "regularity_class": "semi_regular",
+        "road_class_counts": {
+          "living_street": 2,
+          "residential": 160,
+          "secondary": 21,
+          "service": 33
+        },
+        "road_class_length_m": {
+          "living_street": 34.5,
+          "residential": 3830.6,
+          "secondary": 718.0,
+          "service": 209.4
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 822.7,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 686.0,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-07",
+      "nearest_locality": "Aziz Muluk 3rd Street",
+      "priority_tier": "Moderate",
+      "priority_score": 38.7,
+      "area_ha": 10.04,
+      "centroid_lat": 13.05644,
+      "centroid_lon": 80.25358,
+      "commercial_context": {
+        "prev_commercial_features_250m": 9,
+        "prev_landuse_check": "Verify (Nearby Market/Retail)",
+        "polygon_count_overlap": 6,
+        "polygon_count_50m": 14,
+        "polygon_count_100m": 20,
+        "polygon_count_250m": 40,
+        "node_count_250m_centroid": 1,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "HCL",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 220.1,
+        "approx_overlap_area_m2": 20249.2,
+        "overlapping_commercial_names": [
+          "HCL",
+          "commercial",
+          "OZONE MICROSYSTEMS"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 197,
+        "total_road_length_m": 6234.1,
+        "mean_segment_length_m": 31.6,
+        "mean_unclipped_segment_length_m": 35.6,
+        "road_density_km_per_km2": 31.75,
+        "orientation_entropy_nats": 2.2594,
+        "orientation_entropy_bits": 3.2596,
+        "orientation_entropy_norm": 0.7817,
+        "dominant_bearing_mod90_deg": 82.5,
+        "dominant_bearing_share": 0.2484,
+        "regularity_class": "semi_regular",
+        "road_class_counts": {
+          "living_street": 14,
+          "primary": 17,
+          "residential": 66,
+          "secondary": 8,
+          "service": 44,
+          "tertiary": 44,
+          "unclassified": 4
+        },
+        "road_class_length_m": {
+          "living_street": 524.4,
+          "primary": 625.5,
+          "residential": 2593.6,
+          "secondary": 148.2,
+          "service": 976.0,
+          "tertiary": 1184.2,
+          "unclassified": 182.2
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 658.0,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 2482.7,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-08",
+      "nearest_locality": "Thakker street",
+      "priority_tier": "High",
+      "priority_score": 62.5,
+      "area_ha": 7.77,
+      "centroid_lat": 13.08523,
+      "centroid_lon": 80.25615,
+      "commercial_context": {
+        "prev_commercial_features_250m": 2,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 2,
+        "polygon_count_50m": 2,
+        "polygon_count_100m": 2,
+        "polygon_count_250m": 2,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "retail",
+        "nearest_commercial_poly_type": "retail",
+        "nearest_commercial_node_dist_m": 696.7,
+        "approx_overlap_area_m2": 20568.6,
+        "overlapping_commercial_names": [
+          "retail",
+          "Saravana stores"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 135,
+        "total_road_length_m": 4387.8,
+        "mean_segment_length_m": 32.5,
+        "mean_unclipped_segment_length_m": 36.4,
+        "road_density_km_per_km2": 22.35,
+        "orientation_entropy_nats": 1.5918,
+        "orientation_entropy_bits": 2.2965,
+        "orientation_entropy_norm": 0.5507,
+        "dominant_bearing_mod90_deg": 77.5,
+        "dominant_bearing_share": 0.3109,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 8,
+          "primary": 12,
+          "residential": 67,
+          "secondary": 14,
+          "service": 24,
+          "tertiary": 10
+        },
+        "road_class_length_m": {
+          "living_street": 267.9,
+          "primary": 308.7,
+          "residential": 2559.8,
+          "secondary": 454.4,
+          "service": 524.1,
+          "tertiary": 273.0
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1946.3,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 956.6,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-09",
+      "nearest_locality": "Ammai Appan Street",
+      "priority_tier": "Moderate",
+      "priority_score": 25.1,
+      "area_ha": 7.36,
+      "centroid_lat": 13.05213,
+      "centroid_lon": 80.26206,
+      "commercial_context": {
+        "prev_commercial_features_250m": 0,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 0,
+        "polygon_count_100m": 1,
+        "polygon_count_250m": 3,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 65.6,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 906.3,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 154,
+        "total_road_length_m": 5169.1,
+        "mean_segment_length_m": 33.6,
+        "mean_unclipped_segment_length_m": 40.9,
+        "road_density_km_per_km2": 26.33,
+        "orientation_entropy_nats": 1.8129,
+        "orientation_entropy_bits": 2.6155,
+        "orientation_entropy_norm": 0.6272,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.4453,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 9,
+          "residential": 78,
+          "secondary": 46,
+          "service": 21
+        },
+        "road_class_length_m": {
+          "living_street": 289.0,
+          "residential": 2791.2,
+          "secondary": 1600.8,
+          "service": 488.0
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1094.2,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1617.9,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-10",
+      "nearest_locality": "South Tank Square Street",
+      "priority_tier": "High",
+      "priority_score": 60.4,
+      "area_ha": 7.19,
+      "centroid_lat": 13.05289,
+      "centroid_lon": 80.27825,
+      "commercial_context": {
+        "prev_commercial_features_250m": 2,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 1,
+        "polygon_count_100m": 2,
+        "polygon_count_250m": 2,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 1.4,
+        "nearest_commercial_poly_name": "Corporation Office",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 1791.9,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 185,
+        "total_road_length_m": 5310.2,
+        "mean_segment_length_m": 28.7,
+        "mean_unclipped_segment_length_m": 31.9,
+        "road_density_km_per_km2": 27.04,
+        "orientation_entropy_nats": 1.9066,
+        "orientation_entropy_bits": 2.7507,
+        "orientation_entropy_norm": 0.6596,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.265,
+        "regularity_class": "semi_regular",
+        "road_class_counts": {
+          "living_street": 18,
+          "residential": 155,
+          "secondary": 11,
+          "service": 1
+        },
+        "road_class_length_m": {
+          "living_street": 583.6,
+          "residential": 4376.1,
+          "secondary": 344.8,
+          "service": 5.7
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 1,
+        "nearest_toilet_m": 415.0,
+        "drinking_water_count_500m": 1,
+        "nearest_drinking_water_m": 180.5,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-11",
+      "nearest_locality": "Veerasamy Street",
+      "priority_tier": "Moderate",
+      "priority_score": 34.5,
+      "area_ha": 5.31,
+      "centroid_lat": 13.05832,
+      "centroid_lon": 80.2772,
+      "commercial_context": {
+        "prev_commercial_features_250m": 1,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 2,
+        "polygon_count_100m": 3,
+        "polygon_count_250m": 5,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 9.3,
+        "nearest_commercial_poly_name": "SBI",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 1212.4,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 167,
+        "total_road_length_m": 5363.0,
+        "mean_segment_length_m": 32.1,
+        "mean_unclipped_segment_length_m": 36.4,
+        "road_density_km_per_km2": 27.31,
+        "orientation_entropy_nats": 1.5124,
+        "orientation_entropy_bits": 2.1819,
+        "orientation_entropy_norm": 0.5232,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.4678,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 15,
+          "residential": 93,
+          "service": 41,
+          "tertiary": 18
+        },
+        "road_class_length_m": {
+          "living_street": 301.0,
+          "residential": 3561.9,
+          "service": 733.2,
+          "tertiary": 766.9
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 669.6,
+        "drinking_water_count_500m": 1,
+        "nearest_drinking_water_m": 499.7,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-12",
+      "nearest_locality": "Flowers Road",
+      "priority_tier": "Moderate",
+      "priority_score": 40.1,
+      "area_ha": 5.24,
+      "centroid_lat": 13.08168,
+      "centroid_lon": 80.25083,
+      "commercial_context": {
+        "prev_commercial_features_250m": 0,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 4,
+        "polygon_count_100m": 5,
+        "polygon_count_250m": 9,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 0.4,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 1298.4,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 152,
+        "total_road_length_m": 4460.5,
+        "mean_segment_length_m": 29.3,
+        "mean_unclipped_segment_length_m": 34.6,
+        "road_density_km_per_km2": 22.72,
+        "orientation_entropy_nats": 1.9303,
+        "orientation_entropy_bits": 2.7848,
+        "orientation_entropy_norm": 0.6678,
+        "dominant_bearing_mod90_deg": 87.5,
+        "dominant_bearing_share": 0.3113,
+        "regularity_class": "semi_regular",
+        "road_class_counts": {
+          "living_street": 7,
+          "primary": 12,
+          "residential": 63,
+          "secondary": 15,
+          "service": 31,
+          "tertiary": 24
+        },
+        "road_class_length_m": {
+          "living_street": 418.5,
+          "primary": 386.0,
+          "residential": 2022.9,
+          "secondary": 420.2,
+          "service": 684.4,
+          "tertiary": 528.6
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1664.4,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1147.8,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-13",
+      "nearest_locality": "Pilot Lane",
+      "priority_tier": "Moderate",
+      "priority_score": 21.0,
+      "area_ha": 3.75,
+      "centroid_lat": 13.05125,
+      "centroid_lon": 80.26495,
+      "commercial_context": {
+        "prev_commercial_features_250m": 1,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 1,
+        "polygon_count_50m": 1,
+        "polygon_count_100m": 1,
+        "polygon_count_250m": 2,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "Color Systems",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 1218.9,
+        "approx_overlap_area_m2": 236.5,
+        "overlapping_commercial_names": [
+          "Color Systems"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 140,
+        "total_road_length_m": 4618.1,
+        "mean_segment_length_m": 33.0,
+        "mean_unclipped_segment_length_m": 35.7,
+        "road_density_km_per_km2": 23.52,
+        "orientation_entropy_nats": 1.5712,
+        "orientation_entropy_bits": 2.2668,
+        "orientation_entropy_norm": 0.5436,
+        "dominant_bearing_mod90_deg": 2.5,
+        "dominant_bearing_share": 0.5399,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 7,
+          "residential": 76,
+          "secondary": 44,
+          "service": 13
+        },
+        "road_class_length_m": {
+          "living_street": 223.3,
+          "residential": 2853.9,
+          "secondary": 1249.1,
+          "service": 291.8
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1397.2,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1324.4,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-14",
+      "nearest_locality": "Purasawalkam High Road",
+      "priority_tier": "Moderate",
+      "priority_score": 42.9,
+      "area_ha": 3.52,
+      "centroid_lat": 13.08477,
+      "centroid_lon": 80.25249,
+      "commercial_context": {
+        "prev_commercial_features_250m": 1,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 1,
+        "polygon_count_50m": 1,
+        "polygon_count_100m": 2,
+        "polygon_count_250m": 3,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "retail",
+        "nearest_commercial_poly_type": "retail",
+        "nearest_commercial_node_dist_m": 1087.1,
+        "approx_overlap_area_m2": 14000.0,
+        "overlapping_commercial_names": [
+          "retail"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 82,
+        "total_road_length_m": 3871.1,
+        "mean_segment_length_m": 47.2,
+        "mean_unclipped_segment_length_m": 57.2,
+        "road_density_km_per_km2": 19.72,
+        "orientation_entropy_nats": 1.7294,
+        "orientation_entropy_bits": 2.495,
+        "orientation_entropy_norm": 0.5983,
+        "dominant_bearing_mod90_deg": 2.5,
+        "dominant_bearing_share": 0.3207,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 7,
+          "primary": 20,
+          "residential": 47,
+          "secondary": 1,
+          "service": 7
+        },
+        "road_class_length_m": {
+          "living_street": 336.2,
+          "primary": 745.2,
+          "residential": 2578.5,
+          "secondary": 19.2,
+          "service": 192.1
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1940.7,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1173.9,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-15",
+      "nearest_locality": "ROB Main Street",
+      "priority_tier": "Moderate",
+      "priority_score": 18.2,
+      "area_ha": 2.79,
+      "centroid_lat": 13.05603,
+      "centroid_lon": 80.25994,
+      "commercial_context": {
+        "prev_commercial_features_250m": 5,
+        "prev_landuse_check": "Verify (Nearby Market/Retail)",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 3,
+        "polygon_count_100m": 6,
+        "polygon_count_250m": 27,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 6.1,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 500.9,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 152,
+        "total_road_length_m": 4244.8,
+        "mean_segment_length_m": 27.9,
+        "mean_unclipped_segment_length_m": 35.0,
+        "road_density_km_per_km2": 21.62,
+        "orientation_entropy_nats": 1.9879,
+        "orientation_entropy_bits": 2.8679,
+        "orientation_entropy_norm": 0.6878,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.2538,
+        "regularity_class": "semi_regular",
+        "road_class_counts": {
+          "living_street": 10,
+          "residential": 42,
+          "secondary": 35,
+          "service": 54,
+          "tertiary": 10,
+          "unclassified": 1
+        },
+        "road_class_length_m": {
+          "living_street": 382.8,
+          "residential": 1304.9,
+          "secondary": 1199.5,
+          "service": 1113.6,
+          "tertiary": 183.1,
+          "unclassified": 60.9
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1037.9,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1853.3,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-16",
+      "nearest_locality": "Mirza Hyder Ali Khan Street",
+      "priority_tier": "Moderate",
+      "priority_score": 12.7,
+      "area_ha": 1.54,
+      "centroid_lat": 13.05447,
+      "centroid_lon": 80.26696,
+      "commercial_context": {
+        "prev_commercial_features_250m": 0,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 0,
+        "polygon_count_100m": 0,
+        "polygon_count_250m": 1,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 167.8,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 1211.7,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "residential_candidate"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 171,
+        "total_road_length_m": 4356.0,
+        "mean_segment_length_m": 25.5,
+        "mean_unclipped_segment_length_m": 28.2,
+        "road_density_km_per_km2": 22.18,
+        "orientation_entropy_nats": 1.0321,
+        "orientation_entropy_bits": 1.4891,
+        "orientation_entropy_norm": 0.3571,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.609,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 17,
+          "residential": 55,
+          "secondary": 26,
+          "service": 73
+        },
+        "road_class_length_m": {
+          "living_street": 897.6,
+          "residential": 1350.1,
+          "secondary": 870.4,
+          "service": 1237.9
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1609.8,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1078.1,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-17",
+      "nearest_locality": "OVM Street",
+      "priority_tier": "Moderate",
+      "priority_score": 17.2,
+      "area_ha": 1.52,
+      "centroid_lat": 13.06262,
+      "centroid_lon": 80.2772,
+      "commercial_context": {
+        "prev_commercial_features_250m": 0,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 0,
+        "polygon_count_100m": 0,
+        "polygon_count_250m": 8,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 144.8,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 856.8,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 156,
+        "total_road_length_m": 4551.3,
+        "mean_segment_length_m": 29.2,
+        "mean_unclipped_segment_length_m": 34.5,
+        "road_density_km_per_km2": 23.18,
+        "orientation_entropy_nats": 1.8548,
+        "orientation_entropy_bits": 2.6759,
+        "orientation_entropy_norm": 0.6417,
+        "dominant_bearing_mod90_deg": 2.5,
+        "dominant_bearing_share": 0.3429,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 11,
+          "residential": 103,
+          "service": 32,
+          "tertiary": 10
+        },
+        "road_class_length_m": {
+          "living_street": 317.1,
+          "residential": 3310.4,
+          "service": 416.6,
+          "tertiary": 507.2
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 903.1,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 974.9,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-18",
+      "nearest_locality": "Pycrofts 2nd Street",
+      "priority_tier": "Moderate",
+      "priority_score": 14.3,
+      "area_ha": 1.45,
+      "centroid_lat": 13.05819,
+      "centroid_lon": 80.26637,
+      "commercial_context": {
+        "prev_commercial_features_250m": 1,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 0,
+        "polygon_count_100m": 2,
+        "polygon_count_250m": 5,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 57.1,
+        "nearest_commercial_poly_name": "Express Avenue Mall",
+        "nearest_commercial_poly_type": "retail",
+        "nearest_commercial_node_dist_m": 796.3,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 172,
+        "total_road_length_m": 4741.3,
+        "mean_segment_length_m": 27.6,
+        "mean_unclipped_segment_length_m": 31.6,
+        "road_density_km_per_km2": 24.15,
+        "orientation_entropy_nats": 2.0592,
+        "orientation_entropy_bits": 2.9708,
+        "orientation_entropy_norm": 0.7124,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.402,
+        "regularity_class": "semi_regular",
+        "road_class_counts": {
+          "residential": 97,
+          "secondary": 46,
+          "service": 19,
+          "tertiary": 10
+        },
+        "road_class_length_m": {
+          "residential": 2528.0,
+          "secondary": 1108.2,
+          "service": 750.5,
+          "tertiary": 354.5
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1383.4,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1238.2,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-19",
+      "nearest_locality": "Buckingham Canal",
+      "priority_tier": "High",
+      "priority_score": 58.9,
+      "area_ha": 1.37,
+      "centroid_lat": 13.0821,
+      "centroid_lon": 80.27478,
+      "commercial_context": {
+        "prev_commercial_features_250m": 0,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 1,
+        "polygon_count_100m": 1,
+        "polygon_count_250m": 6,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 49.2,
+        "nearest_commercial_poly_name": "Southern Railways",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 276.5,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 322,
+        "total_road_length_m": 5607.0,
+        "mean_segment_length_m": 17.4,
+        "mean_unclipped_segment_length_m": 19.2,
+        "road_density_km_per_km2": 28.56,
+        "orientation_entropy_nats": 1.9716,
+        "orientation_entropy_bits": 2.8444,
+        "orientation_entropy_norm": 0.6821,
+        "dominant_bearing_mod90_deg": 82.5,
+        "dominant_bearing_share": 0.3411,
+        "regularity_class": "semi_regular",
+        "road_class_counts": {
+          "living_street": 3,
+          "pedestrian": 101,
+          "primary": 37,
+          "residential": 4,
+          "secondary": 13,
+          "service": 157,
+          "tertiary": 7
+        },
+        "road_class_length_m": {
+          "living_street": 29.5,
+          "pedestrian": 991.2,
+          "primary": 979.6,
+          "residential": 72.0,
+          "secondary": 408.2,
+          "service": 2934.1,
+          "tertiary": 192.3
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 2,
+        "nearest_toilet_m": 69.3,
+        "drinking_water_count_500m": 8,
+        "nearest_drinking_water_m": 112.5,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-20",
+      "nearest_locality": "Halls Road",
+      "priority_tier": "Moderate",
+      "priority_score": 14.0,
+      "area_ha": 1.23,
+      "centroid_lat": 13.07495,
+      "centroid_lon": 80.25775,
+      "commercial_context": {
+        "prev_commercial_features_250m": 3,
+        "prev_landuse_check": "Verify (Nearby Market/Retail)",
+        "polygon_count_overlap": 1,
+        "polygon_count_50m": 3,
+        "polygon_count_100m": 3,
+        "polygon_count_250m": 5,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 657.9,
+        "approx_overlap_area_m2": 4800.0,
+        "overlapping_commercial_names": [
+          "commercial"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 281,
+        "total_road_length_m": 5051.7,
+        "mean_segment_length_m": 18.0,
+        "mean_unclipped_segment_length_m": 19.7,
+        "road_density_km_per_km2": 25.73,
+        "orientation_entropy_nats": 2.4995,
+        "orientation_entropy_bits": 3.6061,
+        "orientation_entropy_norm": 0.8648,
+        "dominant_bearing_mod90_deg": 47.5,
+        "dominant_bearing_share": 0.2224,
+        "regularity_class": "organic_irregular",
+        "road_class_counts": {
+          "living_street": 3,
+          "residential": 70,
+          "secondary": 136,
+          "service": 72
+        },
+        "road_class_length_m": {
+          "living_street": 72.7,
+          "residential": 1803.7,
+          "secondary": 2030.6,
+          "service": 1144.8
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 823.2,
+        "drinking_water_count_500m": 1,
+        "nearest_drinking_water_m": 443.6,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-21",
+      "nearest_locality": "P.T. Street",
+      "priority_tier": "Moderate",
+      "priority_score": 39.4,
+      "area_ha": 1.23,
+      "centroid_lat": 13.06167,
+      "centroid_lon": 80.25513,
+      "commercial_context": {
+        "prev_commercial_features_250m": 5,
+        "prev_landuse_check": "Verify (Nearby Market/Retail)",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 3,
+        "polygon_count_100m": 8,
+        "polygon_count_250m": 15,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 18.4,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 333.6,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 207,
+        "total_road_length_m": 4839.9,
+        "mean_segment_length_m": 23.4,
+        "mean_unclipped_segment_length_m": 25.7,
+        "road_density_km_per_km2": 24.65,
+        "orientation_entropy_nats": 2.3442,
+        "orientation_entropy_bits": 3.382,
+        "orientation_entropy_norm": 0.8111,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.2689,
+        "regularity_class": "organic_irregular",
+        "road_class_counts": {
+          "residential": 109,
+          "secondary": 7,
+          "service": 68,
+          "tertiary": 23
+        },
+        "road_class_length_m": {
+          "residential": 2281.4,
+          "secondary": 200.9,
+          "service": 1582.0,
+          "tertiary": 775.5
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 673.2,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1880.5,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-22",
+      "nearest_locality": "Chennakulanthia Street",
+      "priority_tier": "Moderate",
+      "priority_score": 41.7,
+      "area_ha": 1.21,
+      "centroid_lat": 13.07494,
+      "centroid_lon": 80.26463,
+      "commercial_context": {
+        "prev_commercial_features_250m": 3,
+        "prev_landuse_check": "Verify (Nearby Market/Retail)",
+        "polygon_count_overlap": 1,
+        "polygon_count_50m": 1,
+        "polygon_count_100m": 3,
+        "polygon_count_250m": 8,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "Comissioner Office of Police",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 267.4,
+        "approx_overlap_area_m2": 1591.5,
+        "overlapping_commercial_names": [
+          "Comissioner Office of Police"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 355,
+        "total_road_length_m": 5665.7,
+        "mean_segment_length_m": 16.0,
+        "mean_unclipped_segment_length_m": 17.8,
+        "road_density_km_per_km2": 28.86,
+        "orientation_entropy_nats": 2.4754,
+        "orientation_entropy_bits": 3.5712,
+        "orientation_entropy_norm": 0.8564,
+        "dominant_bearing_mod90_deg": 82.5,
+        "dominant_bearing_share": 0.251,
+        "regularity_class": "organic_irregular",
+        "road_class_counts": {
+          "living_street": 23,
+          "residential": 30,
+          "secondary": 116,
+          "service": 145,
+          "tertiary": 41
+        },
+        "road_class_length_m": {
+          "living_street": 623.9,
+          "residential": 719.3,
+          "secondary": 1643.5,
+          "service": 1939.1,
+          "tertiary": 739.8
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1046.5,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 535.2,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-23",
+      "nearest_locality": "Halls Road",
+      "priority_tier": "Moderate",
+      "priority_score": 32.8,
+      "area_ha": 1.16,
+      "centroid_lat": 13.07047,
+      "centroid_lon": 80.25374,
+      "commercial_context": {
+        "prev_commercial_features_250m": 3,
+        "prev_landuse_check": "Verify (Nearby Market/Retail)",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 2,
+        "polygon_count_100m": 2,
+        "polygon_count_250m": 9,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 11.0,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 387.0,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 109,
+        "total_road_length_m": 2797.6,
+        "mean_segment_length_m": 25.7,
+        "mean_unclipped_segment_length_m": 27.4,
+        "road_density_km_per_km2": 14.25,
+        "orientation_entropy_nats": 2.1386,
+        "orientation_entropy_bits": 3.0854,
+        "orientation_entropy_norm": 0.7399,
+        "dominant_bearing_mod90_deg": 47.5,
+        "dominant_bearing_share": 0.3371,
+        "regularity_class": "semi_regular",
+        "road_class_counts": {
+          "residential": 52,
+          "secondary": 27,
+          "service": 30
+        },
+        "road_class_length_m": {
+          "residential": 1477.6,
+          "secondary": 713.4,
+          "service": 606.6
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 1,
+        "nearest_toilet_m": 421.4,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1102.4,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-24",
+      "nearest_locality": "Woods Road",
+      "priority_tier": "Moderate",
+      "priority_score": 20.2,
+      "area_ha": 1.08,
+      "centroid_lat": 13.06228,
+      "centroid_lon": 80.26465,
+      "commercial_context": {
+        "prev_commercial_features_250m": 10,
+        "prev_landuse_check": "Mixed / Commercial Edge",
+        "polygon_count_overlap": 3,
+        "polygon_count_50m": 8,
+        "polygon_count_100m": 10,
+        "polygon_count_250m": 16,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "Raheja Towers",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 320.4,
+        "approx_overlap_area_m2": 9786.9,
+        "overlapping_commercial_names": [
+          "Raheja Towers",
+          "commercial"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 224,
+        "total_road_length_m": 5658.3,
+        "mean_segment_length_m": 25.3,
+        "mean_unclipped_segment_length_m": 27.4,
+        "road_density_km_per_km2": 28.82,
+        "orientation_entropy_nats": 1.9253,
+        "orientation_entropy_bits": 2.7776,
+        "orientation_entropy_norm": 0.6661,
+        "dominant_bearing_mod90_deg": 52.5,
+        "dominant_bearing_share": 0.4277,
+        "regularity_class": "semi_regular",
+        "road_class_counts": {
+          "living_street": 8,
+          "primary": 21,
+          "residential": 58,
+          "secondary": 41,
+          "service": 96
+        },
+        "road_class_length_m": {
+          "living_street": 436.0,
+          "primary": 922.9,
+          "residential": 1314.8,
+          "secondary": 929.4,
+          "service": 2055.3
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1078.8,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1623.6,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-25",
+      "nearest_locality": "Buddi Begum Street",
+      "priority_tier": "Moderate",
+      "priority_score": 28.5,
+      "area_ha": 0.93,
+      "centroid_lat": 13.05516,
+      "centroid_lon": 80.25639,
+      "commercial_context": {
+        "prev_commercial_features_250m": 10,
+        "prev_landuse_check": "Mixed / Commercial Edge",
+        "polygon_count_overlap": 2,
+        "polygon_count_50m": 3,
+        "polygon_count_100m": 8,
+        "polygon_count_250m": 15,
+        "node_count_250m_centroid": 1,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 243.4,
+        "approx_overlap_area_m2": 1641.1,
+        "overlapping_commercial_names": [
+          "commercial"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 190,
+        "total_road_length_m": 5470.3,
+        "mean_segment_length_m": 28.8,
+        "mean_unclipped_segment_length_m": 33.1,
+        "road_density_km_per_km2": 27.86,
+        "orientation_entropy_nats": 2.4032,
+        "orientation_entropy_bits": 3.4671,
+        "orientation_entropy_norm": 0.8315,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.2272,
+        "regularity_class": "organic_irregular",
+        "road_class_counts": {
+          "living_street": 9,
+          "primary": 27,
+          "residential": 37,
+          "secondary": 26,
+          "service": 66,
+          "tertiary": 25
+        },
+        "road_class_length_m": {
+          "living_street": 286.4,
+          "primary": 890.8,
+          "residential": 1290.3,
+          "secondary": 1358.1,
+          "service": 1070.0,
+          "tertiary": 574.8
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 681.5,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 2227.0,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-26",
+      "nearest_locality": "Balaji Nagar 2nd Street",
+      "priority_tier": "Moderate",
+      "priority_score": 5.7,
+      "area_ha": 0.87,
+      "centroid_lat": 13.05102,
+      "centroid_lon": 80.26739,
+      "commercial_context": {
+        "prev_commercial_features_250m": 1,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 0,
+        "polygon_count_100m": 0,
+        "polygon_count_250m": 1,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 142.0,
+        "nearest_commercial_poly_name": "Color Systems",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 1460.7,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 138,
+        "total_road_length_m": 3916.2,
+        "mean_segment_length_m": 28.4,
+        "mean_unclipped_segment_length_m": 31.0,
+        "road_density_km_per_km2": 19.94,
+        "orientation_entropy_nats": 0.6513,
+        "orientation_entropy_bits": 0.9396,
+        "orientation_entropy_norm": 0.2253,
+        "dominant_bearing_mod90_deg": 2.5,
+        "dominant_bearing_share": 0.8362,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "residential": 116,
+          "service": 12,
+          "tertiary": 10
+        },
+        "road_class_length_m": {
+          "residential": 3477.1,
+          "service": 127.6,
+          "tertiary": 311.5
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1604.3,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1074.5,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-27",
+      "nearest_locality": "Atkinson Road",
+      "priority_tier": "Moderate",
+      "priority_score": 3.6,
+      "area_ha": 0.84,
+      "centroid_lat": 13.08253,
+      "centroid_lon": 80.26305,
+      "commercial_context": {
+        "prev_commercial_features_250m": 2,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 2,
+        "polygon_count_100m": 2,
+        "polygon_count_250m": 3,
+        "node_count_250m_centroid": 2,
+        "nearest_commercial_poly_dist_m": 10.1,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 195.4,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 193,
+        "total_road_length_m": 4975.2,
+        "mean_segment_length_m": 25.8,
+        "mean_unclipped_segment_length_m": 29.0,
+        "road_density_km_per_km2": 25.34,
+        "orientation_entropy_nats": 1.8173,
+        "orientation_entropy_bits": 2.6218,
+        "orientation_entropy_norm": 0.6287,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.3297,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "primary": 4,
+          "residential": 38,
+          "service": 123,
+          "tertiary": 28
+        },
+        "road_class_length_m": {
+          "primary": 239.9,
+          "residential": 1441.8,
+          "service": 2783.0,
+          "tertiary": 510.5
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1325.9,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 586.2,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-28",
+      "nearest_locality": "Chennai Metro Line 2",
+      "priority_tier": "Moderate",
+      "priority_score": 32.9,
+      "area_ha": 0.82,
+      "centroid_lat": 13.07726,
+      "centroid_lon": 80.24981,
+      "commercial_context": {
+        "prev_commercial_features_250m": 2,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 0,
+        "polygon_count_100m": 0,
+        "polygon_count_250m": 5,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 104.3,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 1197.2,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 130,
+        "total_road_length_m": 3390.0,
+        "mean_segment_length_m": 26.1,
+        "mean_unclipped_segment_length_m": 29.5,
+        "road_density_km_per_km2": 17.27,
+        "orientation_entropy_nats": 1.6712,
+        "orientation_entropy_bits": 2.4111,
+        "orientation_entropy_norm": 0.5782,
+        "dominant_bearing_mod90_deg": 72.5,
+        "dominant_bearing_share": 0.389,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 35,
+          "primary": 26,
+          "residential": 6,
+          "secondary": 5,
+          "service": 55,
+          "tertiary": 3
+        },
+        "road_class_length_m": {
+          "living_street": 1514.9,
+          "primary": 812.5,
+          "residential": 236.0,
+          "secondary": 211.7,
+          "service": 543.5,
+          "tertiary": 71.4
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1278.5,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1176.0,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-29",
+      "nearest_locality": "Casa Major Road",
+      "priority_tier": "Moderate",
+      "priority_score": 32.9,
+      "area_ha": 0.81,
+      "centroid_lat": 13.07168,
+      "centroid_lon": 80.25244,
+      "commercial_context": {
+        "prev_commercial_features_250m": 5,
+        "prev_landuse_check": "Verify (Nearby Market/Retail)",
+        "polygon_count_overlap": 1,
+        "polygon_count_50m": 3,
+        "polygon_count_100m": 3,
+        "polygon_count_250m": 8,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 573.9,
+        "approx_overlap_area_m2": 78.8,
+        "overlapping_commercial_names": [
+          "commercial"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 179,
+        "total_road_length_m": 3540.1,
+        "mean_segment_length_m": 19.8,
+        "mean_unclipped_segment_length_m": 21.2,
+        "road_density_km_per_km2": 18.03,
+        "orientation_entropy_nats": 2.4026,
+        "orientation_entropy_bits": 3.4662,
+        "orientation_entropy_norm": 0.8312,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.2435,
+        "regularity_class": "organic_irregular",
+        "road_class_counts": {
+          "living_street": 1,
+          "residential": 47,
+          "secondary": 83,
+          "service": 48
+        },
+        "road_class_length_m": {
+          "living_street": 47.4,
+          "residential": 1593.2,
+          "secondary": 1342.3,
+          "service": 557.2
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 615.4,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1116.9,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-30",
+      "nearest_locality": "Anna Salai (Mount Road)",
+      "priority_tier": "Moderate",
+      "priority_score": 30.6,
+      "area_ha": 0.57,
+      "centroid_lat": 13.058,
+      "centroid_lon": 80.25812,
+      "commercial_context": {
+        "prev_commercial_features_250m": 7,
+        "prev_landuse_check": "Verify (Nearby Market/Retail)",
+        "polygon_count_overlap": 3,
+        "polygon_count_50m": 5,
+        "polygon_count_100m": 6,
+        "polygon_count_250m": 23,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 301.9,
+        "approx_overlap_area_m2": 1746.8,
+        "overlapping_commercial_names": [
+          "commercial"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 174,
+        "total_road_length_m": 4427.5,
+        "mean_segment_length_m": 25.4,
+        "mean_unclipped_segment_length_m": 29.6,
+        "road_density_km_per_km2": 22.55,
+        "orientation_entropy_nats": 2.4043,
+        "orientation_entropy_bits": 3.4687,
+        "orientation_entropy_norm": 0.8318,
+        "dominant_bearing_mod90_deg": 52.5,
+        "dominant_bearing_share": 0.167,
+        "regularity_class": "organic_irregular",
+        "road_class_counts": {
+          "living_street": 6,
+          "primary": 25,
+          "residential": 15,
+          "secondary": 6,
+          "service": 111,
+          "tertiary": 11
+        },
+        "road_class_length_m": {
+          "living_street": 176.8,
+          "primary": 1001.9,
+          "residential": 517.5,
+          "secondary": 205.9,
+          "service": 2306.6,
+          "tertiary": 218.7
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1041.8,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 2086.5,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-31",
+      "nearest_locality": "Gopal Doss Road",
+      "priority_tier": "Moderate",
+      "priority_score": 29.2,
+      "area_ha": 0.54,
+      "centroid_lat": 13.06049,
+      "centroid_lon": 80.26686,
+      "commercial_context": {
+        "prev_commercial_features_250m": 2,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 1,
+        "polygon_count_100m": 1,
+        "polygon_count_250m": 10,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 20.4,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 573.3,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 224,
+        "total_road_length_m": 5669.0,
+        "mean_segment_length_m": 25.3,
+        "mean_unclipped_segment_length_m": 28.2,
+        "road_density_km_per_km2": 28.87,
+        "orientation_entropy_nats": 2.0819,
+        "orientation_entropy_bits": 3.0036,
+        "orientation_entropy_norm": 0.7203,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.3702,
+        "regularity_class": "semi_regular",
+        "road_class_counts": {
+          "living_street": 4,
+          "residential": 125,
+          "secondary": 47,
+          "service": 44,
+          "tertiary": 4
+        },
+        "road_class_length_m": {
+          "living_street": 208.9,
+          "residential": 3540.8,
+          "secondary": 1113.0,
+          "service": 646.5,
+          "tertiary": 159.8
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1135.9,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1313.8,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-32",
+      "nearest_locality": "Singarachari Street",
+      "priority_tier": "Moderate",
+      "priority_score": 31.1,
+      "area_ha": 0.54,
+      "centroid_lat": 13.05552,
+      "centroid_lon": 80.27605,
+      "commercial_context": {
+        "prev_commercial_features_250m": 1,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 0,
+        "polygon_count_100m": 1,
+        "polygon_count_250m": 1,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 87.8,
+        "nearest_commercial_poly_name": "retail",
+        "nearest_commercial_poly_type": "retail",
+        "nearest_commercial_node_dist_m": 1428.6,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 152,
+        "total_road_length_m": 5072.8,
+        "mean_segment_length_m": 33.4,
+        "mean_unclipped_segment_length_m": 37.7,
+        "road_density_km_per_km2": 25.84,
+        "orientation_entropy_nats": 1.4882,
+        "orientation_entropy_bits": 2.147,
+        "orientation_entropy_norm": 0.5149,
+        "dominant_bearing_mod90_deg": 2.5,
+        "dominant_bearing_share": 0.4415,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 8,
+          "residential": 119,
+          "secondary": 4,
+          "service": 21
+        },
+        "road_class_length_m": {
+          "living_street": 216.7,
+          "residential": 4348.2,
+          "secondary": 142.6,
+          "service": 365.3
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 638.6,
+        "drinking_water_count_500m": 1,
+        "nearest_drinking_water_m": 209.0,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-33",
+      "nearest_locality": "Gandhi Irwin Road",
+      "priority_tier": "Moderate",
+      "priority_score": 17.5,
+      "area_ha": 0.52,
+      "centroid_lat": 13.07766,
+      "centroid_lon": 80.263,
+      "commercial_context": {
+        "prev_commercial_features_250m": 5,
+        "prev_landuse_check": "Verify (Nearby Market/Retail)",
+        "polygon_count_overlap": 2,
+        "polygon_count_50m": 3,
+        "polygon_count_100m": 3,
+        "polygon_count_250m": 6,
+        "node_count_250m_centroid": 1,
+        "nearest_commercial_poly_dist_m": 0.0,
+        "nearest_commercial_poly_name": "commercial",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 231.7,
+        "approx_overlap_area_m2": 4191.7,
+        "overlapping_commercial_names": [
+          "commercial"
+        ],
+        "commercial_edge_risk": "high_commercial_overlap"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 324,
+        "total_road_length_m": 4915.1,
+        "mean_segment_length_m": 15.2,
+        "mean_unclipped_segment_length_m": 16.8,
+        "road_density_km_per_km2": 25.03,
+        "orientation_entropy_nats": 2.194,
+        "orientation_entropy_bits": 3.1653,
+        "orientation_entropy_norm": 0.7591,
+        "dominant_bearing_mod90_deg": 82.5,
+        "dominant_bearing_share": 0.2947,
+        "regularity_class": "semi_regular",
+        "road_class_counts": {
+          "residential": 9,
+          "secondary": 108,
+          "service": 207
+        },
+        "road_class_length_m": {
+          "residential": 335.6,
+          "secondary": 1752.2,
+          "service": 2827.3
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 1323.3,
+        "drinking_water_count_500m": 1,
+        "nearest_drinking_water_m": 256.4,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-34",
+      "nearest_locality": "Besant Road",
+      "priority_tier": "Moderate",
+      "priority_score": 24.9,
+      "area_ha": 0.52,
+      "centroid_lat": 13.05164,
+      "centroid_lon": 80.2801,
+      "commercial_context": {
+        "prev_commercial_features_250m": 0,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 0,
+        "polygon_count_100m": 0,
+        "polygon_count_250m": 1,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 233.9,
+        "nearest_commercial_poly_name": "Corporation Office",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 2007.5,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "residential_candidate"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 148,
+        "total_road_length_m": 5093.3,
+        "mean_segment_length_m": 34.4,
+        "mean_unclipped_segment_length_m": 43.2,
+        "road_density_km_per_km2": 25.94,
+        "orientation_entropy_nats": 1.7239,
+        "orientation_entropy_bits": 2.487,
+        "orientation_entropy_norm": 0.5964,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.4766,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 16,
+          "primary": 16,
+          "residential": 75,
+          "secondary": 22,
+          "service": 19
+        },
+        "road_class_length_m": {
+          "living_street": 574.8,
+          "primary": 921.7,
+          "residential": 2333.3,
+          "secondary": 477.9,
+          "service": 785.6
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 1,
+        "nearest_toilet_m": 346.0,
+        "drinking_water_count_500m": 1,
+        "nearest_drinking_water_m": 424.2,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    },
+    {
+      "patch_id": "INF-35",
+      "nearest_locality": "3rd Street",
+      "priority_tier": "Moderate",
+      "priority_score": 12.5,
+      "area_ha": 0.5,
+      "centroid_lat": 13.05183,
+      "centroid_lon": 80.26004,
+      "commercial_context": {
+        "prev_commercial_features_250m": 1,
+        "prev_landuse_check": "Predominantly Residential",
+        "polygon_count_overlap": 0,
+        "polygon_count_50m": 0,
+        "polygon_count_100m": 0,
+        "polygon_count_250m": 1,
+        "node_count_250m_centroid": 0,
+        "nearest_commercial_poly_dist_m": 103.4,
+        "nearest_commercial_poly_name": "Tamilnadu Civil Supplies Corporation - Gopalapuram Godown",
+        "nearest_commercial_poly_type": "commercial",
+        "nearest_commercial_node_dist_m": 770.9,
+        "approx_overlap_area_m2": 0.0,
+        "overlapping_commercial_names": [],
+        "commercial_edge_risk": "mixed_commercial_edge"
+      },
+      "road_regularity": {
+        "buffer_radius_m": 250.0,
+        "segment_count": 109,
+        "total_road_length_m": 3779.4,
+        "mean_segment_length_m": 34.7,
+        "mean_unclipped_segment_length_m": 37.9,
+        "road_density_km_per_km2": 19.25,
+        "orientation_entropy_nats": 1.3539,
+        "orientation_entropy_bits": 1.9532,
+        "orientation_entropy_norm": 0.4684,
+        "dominant_bearing_mod90_deg": 7.5,
+        "dominant_bearing_share": 0.5666,
+        "regularity_class": "planned_grid",
+        "road_class_counts": {
+          "living_street": 4,
+          "residential": 68,
+          "service": 37
+        },
+        "road_class_length_m": {
+          "living_street": 132.9,
+          "residential": 2755.1,
+          "service": 891.5
+        }
+      },
+      "sanitation_civic_500m": {
+        "toilets_count_500m": 0,
+        "nearest_toilet_m": 872.6,
+        "drinking_water_count_500m": 0,
+        "nearest_drinking_water_m": 1839.3,
+        "sanitation_tag_count_500m": 0,
+        "nearest_sanitation_tag_m": null
+      }
+    }
+  ]
+}

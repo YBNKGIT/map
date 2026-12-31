@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Compass, Download, FileText, Home, Layers, Play, Printer } from "lucide-react";
+import { ClipboardCheck, Compass, Download, FileText, Home, Layers, Play, Printer } from "lucide-react";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -63,6 +63,9 @@ export default function Sidebar() {
         </Link>
         <Link href="/method" className={`icon-btn ${pathname === "/method" ? "active" : ""}`} data-tip="Method & Downloads" aria-label="Method and Downloads">
           <Layers size={18} />
+        </Link>
+        <Link href="/label" className={`icon-btn ${pathname === "/label" ? "active" : ""}`} data-tip="60-Point Labeller" aria-label="60-Point Labelling Helper">
+          <ClipboardCheck size={18} />
         </Link>
       </nav>
 
