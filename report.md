@@ -261,3 +261,24 @@ After visually inspecting a real laptop screenshot (`1366×680`) and Playwright 
 ### Remaining External Item (Non-Code)
 - Live **Gemini API** calls return `HTTP 403 PERMISSION_DENIED` on the user's current local key because the Google project requires billing to be enabled (or an OpenAI key added in `config.local.js`). Offline fallback works cleanly for both Chatbot and `AI Vision`.
 
+
+
+---
+
+## 8. Open-Data Accuracy Upgrades, `/label` Helper & UI Integration (2026-12-31, `297dd4e`+)
+
+### Added Data & Scripts
+- **`01c_fetch_2024_s2.py` & `09_trend_3yr.py` → `outputs/trend_3yr.json`**
+  - Downloaded actual **2024 Sentinel-2 L2A raster** (`data/sentinel2_chennai_2024.tif`, `S2B_44PMV_20240330_0_L2A`, **`99.94%` valid**, exact `402×402 EPSG:32644` grid).
+  - Measured 3-year informal-class trend (`2024 → 2025 → 2026`, `26,050 px`): NDBI `0.1323 → 0.1240 → 0.1440` (`ΔNDBI +0.0117`), NDVI `0.1132 → 0.1234 → 0.1014` (`ΔNDVI -0.0118`), **3-year persistence `84.45%`** (`93.79%` 24→25, `88.63%` 25→26).
+  - Top densifying patches (2024→2026): `INF-22` Chennakulanthia St (`+0.0365`), `INF-25` Buddi Begum St (`+0.0270`, *Steadily Densifying*), `INF-33` Gandhi Irwin Rd (`+0.0263`, *Steadily Densifying*).
+- **`09_enrich_osm_context.py` → `outputs/osm_commercial_polygons.geojson` & `outputs/osm_road_regularity.json`**
+  - Pulled **225 commercial/retail/marketplace polygons** + **12 point markers** and **14,020 road segments (`388.21 km`)** from Overpass API.
+  - **Key scientific insight:** `17/35` patches have `high_commercial_overlap`, `16/35` `mixed_commercial_edge`, and only `2/35` `residential_candidate` (`INF-16`, `INF-34`). All **3 Critical patches (`INF-01`, `INF-02`, `INF-05`)** are both `high_commercial_overlap` AND `planned_grid` (`H_norm` `0.40–0.61`), explaining weak-supervision false positives against OpenCity boundaries. Meanwhile `INF-22` (`0.856`) and `INF-25` (`0.832`) are both organic-irregular roads AND top densifying.
+- **`10_check_stac_flood.py` → `outputs/stac_flood_dem_inventory.json`**
+  - Verified **`cop-dem-glo-30` (30 m COG)** availability (`1` tile) and **`sentinel-1-grd`** (`VV`/`VH`) scenes across 2015 Chennai floods (`5` scenes incl. `2015-12-06`), 2024 dry (`6`), 2024 NE monsoon (`8`), 2025 dry (`8`), and 2025 NE monsoon (`10`).
+- **Blinded 60-Point Labelling Helper (`/label` & `GET /api/field-points`)**
+  - Added `web/src/app/label/page.tsx`, `web/src/app/api/field-points/route.ts`, `web/src/components/LabelPreviewMap.tsx`, `web/tests/field-points.test.ts` (strictly blinded, keyboard shortcuts `1`/`2`/`3`, `localStorage` autosave, `08_validate_ground_truth.py`-compatible CSV export).
+- **Dashboard UI Integration**
+  - Wired `trend_3yr.json`, `osm_road_regularity.json`, and `stac_flood_dem_inventory.json` into **`/analytics`** (Chart.js 3-yr line chart + OSM summary + measured 2024 card), **`/patches`** (Commercial Poly, Road Layout + `H_norm`, 3-Yr ΔNDBI columns), and **`/method`** (all 13 API routes, Sentinel-1/DEM STAC card, 4 new downloads).
+  - Silenced Turbopack static-analysis warning in `web/src/app/api/field-points/route.ts` with `/*turbopackIgnore: true*/`.

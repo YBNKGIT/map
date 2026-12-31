@@ -79,7 +79,7 @@ export async function GET() {
     return NextResponse.json({ error: "field_points.csv not found" }, { status: 404 });
   }
 
-  const raw = fs.readFileSync(located.path, "utf8").replace(/^\uFEFF/, "");
+  const raw = fs.readFileSync(/*turbopackIgnore: true*/ located.path, "utf8").replace(/^\uFEFF/, "");
   const rows = parseCsvRows(raw);
   if (rows.length < 2) {
     return NextResponse.json({ points: [], total: 0, source: located.source });

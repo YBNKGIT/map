@@ -10,12 +10,15 @@ const CLASS_LABELS = ["Water", "Vegetation & open", "Other built-up", "Dense bui
 export default function AnalyticsPage() {
   const [bundle, setBundle] = useState<any>(null);
   const [slums, setSlums] = useState<OfficialSlumFeature["properties"][]>([]);
+  const [trend3yr, setTrend3yr] = useState<any>(null);
+  const [roadReg, setRoadReg] = useState<any>(null);
   const [error, setError] = useState("");
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const gapsRef = useRef<HTMLCanvasElement>(null);
   const areaRef = useRef<HTMLCanvasElement>(null);
   const floodRef = useRef<HTMLCanvasElement>(null);
   const featRef = useRef<HTMLCanvasElement>(null);
+  const trendRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setLightboxSrc(null); };
@@ -29,9 +32,24 @@ export default function AnalyticsPage() {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.json();
     };
-    Promise.all([load("/api/metrics"), load("/api/official-slums")])
-      .then(([m, s]) => {
+    const loadOpt = async (url: string) => {
+      try {
+        const r = await fetch(url);
+        return r.ok ? r.json() : null;
+      } catch {
+        return null;
+      }
+    };
+    Promise.all([
+      load("/api/metrics"),
+      load("/api/official-slums"),
+      loadOpt("/outputs/trend_3yr.json"),
+      loadOpt("/outputs/osm_road_regularity.json"),
+    ])
+      .then(([m, s, t3, rr]) => {
         setSlums(s.features.map((f: OfficialSlumFeature) => f.properties));
+        setTrend3yr(t3);
+        setRoadReg(rr);
         setBundle(m);
       })
       .catch((err) => setError(err.message || "Failed to load metrics."));
@@ -97,9 +115,25 @@ export default function AnalyticsPage() {
         })
       );
     }
+    if (trendRef.current && trend3yr?.informal_class_overall) {
+      const ov = trend3yr.informal_class_overall;
+      instances.push(
+        new Chart(trendRef.current, {
+          type: "line",
+          data: {
+            labels: ["2024-03-30", "2025-02-13", "2026-03-05"],
+            datasets: [
+              { label: "Mean NDBI (Built-up)", data: ov.ndbi_series, borderColor: "#b45309", backgroundColor: "#eea923", tension: 0.25, pointRadius: 5 },
+              { label: "Mean NDVI (Vegetation)", data: ov.ndvi_series, borderColor: "#15803d", backgroundColor: "#15803d", tension: 0.25, pointRadius: 5 },
+            ],
+          },
+          options: { plugins: { legend: { position: "bottom" } }, scales: { y: { min: 0.08, max: 0.16 } } },
+        })
+      );
+    }
 
     return () => instances.forEach((c) => c.destroy());
-  }, [bundle, slums]);
+  }, [bundle, slums, trend3yr]);
 
   if (error) return <div className="page-scroll" style={{ color: "var(--danger)" }}>Error loading analytics: {error}</div>;
   if (!bundle) return <div className="page-scroll">Loading analytics from /api/metrics…</div>;
@@ -173,21 +207,47 @@ export default function AnalyticsPage() {
 
       <div className="timeline-row">
         {["2024", "2025", "2026"].map((yr) => {
-          const scene = v3.scenes_3yr[yr] || {};
+          const scene = trend3yr?.scenes?.[yr] || v3.scenes_3yr[yr] || {};
           const cloud = scene.tile_cloud_cover_pct ?? scene.cloud_pct ?? "—";
           return (
             <div key={yr} className="card">
               <div style={{ fontSize: 11, fontWeight: 800, color: "var(--amber-deep)" }}>
-                {yr} SENTINEL-2{yr === "2024" ? " (METADATA)" : ""}
+                {yr} SENTINEL-2{trend3yr?.scenes?.[yr] ? " (MEASURED)" : ""}
               </div>
               <div style={{ fontSize: 18, fontWeight: 800, marginTop: 2 }}>{scene.date || "—"}</div>
               <div style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 3 }}>
-                {scene.scene_id || "STAC"} • Cloud {cloud}%
+                {scene.scene_id || "STAC"} • Cloud {typeof cloud === "number" ? cloud.toFixed(2) : cloud}%
               </div>
             </div>
           );
         })}
       </div>
+
+      {trend3yr?.informal_class_overall && (
+        <div className="charts-grid">
+          <div className="card">
+            <h2>3-Year Spectral Trend (2024 → 2026, Measured)</h2>
+            <canvas ref={trendRef} height={175} />
+            <p style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 8 }}>
+              Informal-class mean (26,050 px): ΔNDBI <b>{trend3yr.informal_class_overall.dndbi_2024_2026 >= 0 ? "+" : ""}{trend3yr.informal_class_overall.dndbi_2024_2026.toFixed(4)}</b> • ΔNDVI <b>{trend3yr.informal_class_overall.dndvi_2024_2026.toFixed(4)}</b> • 3-yr persistence <b>{trend3yr.informal_class_overall.persistence_3yr_pct}%</b>.
+            </p>
+          </div>
+          {roadReg?.aoi_summary && (
+            <div className="card">
+              <h2>OSM Commercial Polygons &amp; Road Regularity</h2>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                <div className="r-box"><div className="k">Commercial Polygons</div><div className="v">{roadReg.aoi_summary.commercial_polygons_total} (+{roadReg.aoi_summary.commercial_nodes_total} pts)</div></div>
+                <div className="r-box"><div className="k">Road Network (OSM)</div><div className="v">{roadReg.aoi_summary.road_total_length_km} km</div></div>
+                <div className="r-box"><div className="k">High Comm. Overlap</div><div className="v">{roadReg.aoi_summary.commercial_edge_risk_counts.high_commercial_overlap} / 35 patches</div></div>
+                <div className="r-box"><div className="k">Organic / Planned Grid</div><div className="v">{roadReg.aoi_summary.road_regularity_class_counts.organic_irregular} / {roadReg.aoi_summary.road_regularity_class_counts.planned_grid}</div></div>
+              </div>
+              <p style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 8 }}>
+                Road bearing entropy (median H<sub>norm</sub> = <b>{roadReg.aoi_summary.road_entropy_norm_stats.median.toFixed(3)}</b>): all 3 Critical patches are both <code>high_commercial_overlap</code> and <code>planned_grid</code>, while <code>INF-22</code> &amp; <code>INF-25</code> are both organic-road and top 2024→2026 densifying.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="charts-grid">
         <div className="card"><h2>No Mapped Service Within 500 m</h2><canvas ref={gapsRef} height={190} /></div>

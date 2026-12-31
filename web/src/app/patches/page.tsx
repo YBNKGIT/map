@@ -8,6 +8,8 @@ export default function PatchesPage() {
   const router = useRouter();
   const [features, setFeatures] = useState<PatchFeature[]>([]);
   const [slums, setSlums] = useState<OfficialSlumFeature[]>([]);
+  const [roadMap, setRoadMap] = useState<Record<string, any>>({});
+  const [trendMap, setTrendMap] = useState<Record<string, any>>({});
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
   const [tier, setTier] = useState("ALL");
@@ -20,6 +22,24 @@ export default function PatchesPage() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((d) => setSlums(d.features || []))
       .catch(() => setError("Failed to load official slum areas."));
+    fetch("/outputs/osm_road_regularity.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d?.patches) return;
+        const m: Record<string, any> = {};
+        for (const p of d.patches) m[p.patch_id] = p;
+        setRoadMap(m);
+      })
+      .catch(() => {});
+    fetch("/outputs/trend_3yr.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d?.patches) return;
+        const m: Record<string, any> = {};
+        for (const p of d.patches) m[p.patch_id] = p;
+        setTrendMap(m);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -115,15 +135,35 @@ export default function PatchesPage() {
           <thead>
             <tr>
               <th>Patch</th><th>Nearest Locality</th><th>Tier</th><th>Priority</th>
-              <th>Area (ha)</th><th>Elev (m)</th><th>Flood Risk</th><th>Commercial Check</th><th>Persistence</th><th>In Official Slum</th>
+              <th>Area (ha)</th><th>Elev (m)</th><th>Flood Risk</th><th>Commercial Poly</th><th>Road Layout</th><th>3-Yr ΔNDBI</th><th>Persistence</th><th>In Official Slum</th>
             </tr>
           </thead>
           <tbody>
             {!loading && features.length === 0 ? (
-              <tr><td colSpan={10} style={{ textAlign: "center", color: "var(--muted)", padding: 20 }}>No matching patches found.</td></tr>
+              <tr><td colSpan={12} style={{ textAlign: "center", color: "var(--muted)", padding: 20 }}>No matching patches found.</td></tr>
             ) : (
               features.map((f) => {
                 const p = f.properties;
+                const rr = roadMap[p.patch_id];
+                const tr = trendMap[p.patch_id];
+                const commRisk = rr?.commercial_context?.commercial_edge_risk;
+                const commLabel = commRisk === "high_commercial_overlap"
+                  ? "High overlap"
+                  : commRisk === "mixed_commercial_edge"
+                  ? "Mixed edge"
+                  : commRisk === "residential_candidate"
+                  ? "Residential"
+                  : (p.landuse_check ?? "—");
+                const regClass = rr?.road_regularity?.regularity_class;
+                const hNorm = rr?.road_regularity?.orientation_entropy_norm;
+                const regLabel = regClass === "organic_irregular"
+                  ? `Organic (${hNorm?.toFixed(2)})`
+                  : regClass === "planned_grid"
+                  ? `Grid (${hNorm?.toFixed(2)})`
+                  : regClass === "semi_regular"
+                  ? `Semi (${hNorm?.toFixed(2)})`
+                  : "—";
+                const dndbi = tr?.dndbi_2024_2026;
                 const go = () => router.push(`/?patch=${p.patch_id}`);
                 return (
                   <tr
@@ -142,8 +182,10 @@ export default function PatchesPage() {
                     <td>{p.area_ha.toFixed(2)}</td>
                     <td>{p.elevation_m ?? "—"}</td>
                     <td>{p.flood_risk_level ?? "—"}</td>
-                    <td>{p.landuse_check ?? "—"}</td>
-                    <td>{p.persistence_pct.toFixed(1)}%</td>
+                    <td>{commLabel}</td>
+                    <td style={regClass === "organic_irregular" ? { color: "#b45309", fontWeight: 700 } : undefined}>{regLabel}</td>
+                    <td style={typeof dndbi === "number" && dndbi >= 0.02 ? { color: "var(--danger)", fontWeight: 700 } : undefined}>{typeof dndbi === "number" ? `${dndbi >= 0 ? "+" : ""}${dndbi.toFixed(3)}` : "—"}</td>
+                    <td>{tr?.persistence_3yr_pct != null ? `${tr.persistence_3yr_pct.toFixed(1)}%` : `${p.persistence_pct.toFixed(1)}%`}</td>
                     <td>{p.official_match_pct == null ? "—" : p.official_match_pct >= 50 ? <span className="tier-pill tier-Critical">{p.official_match_pct.toFixed(0)}% match</span> : `${p.official_match_pct.toFixed(0)}%`}</td>
                   </tr>
                 );
